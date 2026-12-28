@@ -67,6 +67,51 @@ describe('useOutputCards — the card beside a model', () => {
     expect((await infoOf('12')).stars?.quality).toBeUndefined()
   })
 
+  it("stands under the register's name and facts where the chunk's values did not come", async () => {
+    getOutputCards.mockResolvedValueOnce({})
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({
+      models: {},
+      profiles: {
+        roles: [], place_roles: {}, aliases: {},
+        families: { stable_diffusion: { maker: 'Stability AI', country: 'GB', sources: [], variants: ['sd35_large'] } },
+        variants: { sd35_large: { name: 'Stable Diffusion 3.5 Large', year: 2024, openness: 'weights', family_id: 'stable_diffusion' } },
+      },
+    }) }))
+    const m = await fresh()
+    const { registerLoaded } = await import('../useModelRegister')
+    m.ensure(['sd35_large'])
+    await registerLoaded()
+    const t = (k: string) => k
+    expect(m.infoFor('sd35_large', 'en', t)).toEqual({
+      name: 'Stable Diffusion 3.5 Large',
+      line: 'Stability AI · 2024',
+      mark: { level: 'partial', text: 'modelInfo.openness.weights' },
+      modelKey: 'sd35_large',
+    })
+    expect(m.infoFor('no model', 'en', t)).toBeUndefined()
+    vi.unstubAllGlobals()
+  })
+
+  it('names the configured model where a config is named after what it writes', async () => {
+    getOutputCards.mockResolvedValueOnce({ p5js_code: card('0') })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({
+      models: {},
+      configured: { coding: 'local/coder' },
+      profiles: {
+        roles: [], place_roles: {}, aliases: { p5js_code: '@active_coding_model' },
+        families: { f: { maker: 'Maker', country: 'DE', sources: [], variants: ['coder'] } },
+        variants: { coder: { name: 'Coder 1', year: 2026, openness: 'weights', family_id: 'f' } },
+      },
+    }) }))
+    const m = await fresh()
+    const { registerLoaded } = await import('../useModelRegister')
+    m.ensure(['p5js_code'])
+    await registerLoaded()
+    await vi.waitFor(() => expect(m.infoFor('p5js_code', 'en', (k: string) => k)?.name).toBe('Name'))
+    expect(m.infoFor('p5js_code', 'en', (k: string) => k)?.line).toBe('Coder 1 · Maker · 2026')
+    vi.unstubAllGlobals()
+  })
+
   it('asks for a config once, and again after a failed question', async () => {
     const m = await fresh()
     getOutputCards.mockRejectedValueOnce(new Error('down'))

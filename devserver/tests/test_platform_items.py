@@ -152,3 +152,19 @@ def test_page_blocks_of_the_system_prompt_name_the_page_in_the_conversation_lang
     assert (USE_REPORT_HEADER + "Stereotypen-Analyse (Stereotype Analysis)"
             in _use_report_block_for(sent, "de"))
     assert USE_REPORT_HEADER + "Stereotype Analysis (" in _use_report_block_for(sent, "en")
+
+
+def test_the_explanation_of_every_instrument_reaches_help():
+    """Every view with an explanation (components/InstrumentNote.vue) has its
+    text and its titles in the catalogue help reads."""
+    from my_app.services import platform_items as pi
+    build = _build_script()
+    listed = {view for view, _, _ in build.NOTES.values()}
+    carrying = {str(p.relative_to(build.VIEWS)) for p in build.VIEWS.rglob("*.vue")
+                if "<InstrumentNote" in p.read_text(encoding="utf-8")}
+    assert listed == carrying
+    en, references = build.load_en(), build.load_references()
+    for item_id in build.NOTES:
+        note = pi.get(item_id)["technical"]["note"]
+        assert note == build.note_for(item_id, en, references), f"{item_id}: run the build script"
+        assert note in pi.render(pi.get(item_id))

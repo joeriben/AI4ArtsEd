@@ -92,6 +92,7 @@
                 class="output-image"
                 @click="primaryOutput.url && showFullscreen(primaryOutput.url)"
               />
+              <AiSign :src="primaryOutput.url" />
 
               <!-- Action Toolbar (vertical, right side) -->
               <div class="action-toolbar">
@@ -141,6 +142,7 @@
 // Nothing links here; only the route /direct reaches it. Surrealization
 // runs in the Image Lab's Encoder Fusion tab (surrealizer_flow.vue). The
 // one thing this page has that the tab does not is the output-config select.
+import AiSign from '@/components/AiSign.vue'
 import { ref, computed, watch, onUnmounted } from 'vue'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import { useI18n } from 'vue-i18n'
@@ -899,6 +901,10 @@ function extractInsights(analysisText: string): string[] {
 
 .output-image:hover {
   transform: scale(1.02);
+}
+/* With a band below it the picture stays in its place (AiSign). */
+.image-with-actions:has(> .ai-sign.band) > .output-image:hover {
+  transform: none;
 }
 
 /* Action Toolbar */

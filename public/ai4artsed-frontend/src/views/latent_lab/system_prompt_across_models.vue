@@ -101,12 +101,12 @@
           {{ t('latentLab.textLab.error.gpuUnreachable') }}
         </p>
 
-        <!-- The explanation box at the foot of the preparing column, the
-             platform's `.lab-note` (docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
+        <!-- The explanation of the instrument, read in the quick guide
+             (InstrumentNote, docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
              heading is the menu title of this surface, its text is
              `latentLab.textLab.systempromptModels.noteBody`, cut into paragraphs at the blank line,
              and the titles it cites stand under it in LabReferences. -->
-        <aside class="lab-note">
+        <InstrumentNote :label="t('latentLab.textLab.systempromptModels.referencesTitle')">
           <h3>{{ t('compare.tabs.model') }}</h3>
           <p
             v-for="(para, i) in t('latentLab.textLab.systempromptModels.noteBody').split('\n\n')"
@@ -121,7 +121,7 @@
             :items="REFERENCES"
             flat
           />
-        </aside>
+        </InstrumentNote>
       </section>
 
       <!-- 3 columns, a model in the head of each. -->
@@ -195,6 +195,7 @@ import SystemPromptField from '@/components/SystemPromptField.vue'
 import { reconcileStoredPreset } from '@/views/compare/system_prompt_presets'
 import ShellRun from '@/components/ShellRun.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 

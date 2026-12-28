@@ -200,8 +200,7 @@
                  91 px off the SHORT side of a square that is bound by height
                  while its surface has width to spare (measured at 1512 x 900:
                  the picture went 578 instead of 669). It reads the run, so it
-                 stands under what sets the run and over the note box at the
-                 foot of the column. -->
+                 stands under what sets the run, at the foot of the column. -->
             <!-- Only once there IS a run. A greyed-out slider among controls
                  that all work reads as a fault, and it stood there through the
                  whole of the setting-up. Under the placeholder image, where it
@@ -227,12 +226,10 @@
               />
             </div>
 
-            <!-- What is the case on this surface, in the platform's own note box
-                 at the foot of the preparing column, with the titles it stands
-                 on open INSIDE it (docs/ELEMENT_STRUCTURE_REGISTRY.md,
-                 `Erklaerkasten am Spaltenfuss`). Before, the titles stood here
-                 alone, as a closed disclosure without the box around them. -->
-            <aside class="lab-note">
+            <!-- What is the case on this surface, with the titles it stands on,
+                 read in the quick guide (InstrumentNote,
+                 docs/ELEMENT_STRUCTURE_REGISTRY.md). -->
+            <InstrumentNote :label="t('latentLab.archaeology.referencesTitle')">
               <h3>{{ t('latentLab.imageLab.tabs.archaeology.label') }}</h3>
               <p>{{ t('latentLab.archaeology.noteBody') }}</p>
               <LabReferences
@@ -240,7 +237,7 @@
                 :title="t('latentLab.archaeology.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- The sequence: the chosen frame, as large as the surface allows.
@@ -264,6 +261,7 @@
                     @keydown.space.prevent="fullscreenImage = selectedSrc"
                     @error="frameFailed"
                   />
+                  <AiSign :src="selectedSrc" />
                   <div class="da-frame-cap">{{ selectedCaption }}</div>
                 </div>
               </div>
@@ -335,6 +333,7 @@
 </template>
 
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
 import { ref, computed, inject, watch, nextTick, onUnmounted, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'
@@ -347,6 +346,7 @@ import { useRawEncoderPromptPresets } from '@/lib/promptPresets'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
 import { downloadMedia } from '@/lib/downloadMedia'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 
 import ChipSelect from '@/components/ChipSelect.vue'
@@ -1567,6 +1567,8 @@ onUnmounted(() => {
   white-space: nowrap;
   pointer-events: none;
 }
+/* The lower edge belongs to the AI sign where there is one (AiSign). */
+.ai-sign ~ .da-frame-cap { bottom: auto; top: 6px; }
 
 /* Die Achse steht in der linken Spalte, an der Stelle, an der bis zum
    2026-08-31 der Shift-Regler stand. */

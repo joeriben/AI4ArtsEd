@@ -168,6 +168,7 @@
           >
             <i></i>
             <img :src="card.src" alt="" />
+            <AiSign v-if="!card.busy" :src="card.src" />
             <span v-if="card.busy" class="s3d-waits wait-ring" role="status" :aria-label="t('mediaInput.loading')"></span>
           </button>
         </div>
@@ -279,13 +280,15 @@ import { NoFilm } from '@/lib/scene3dFilm'
 import { SECONDS, type Travel } from '@/lib/scene3dPath'
 import { useScene3dMaking } from '@/composables/useScene3dMaking'
 import { BUILT, GENERATED, useScene3dWanted, type Entry as Wanted, type KeptEntry, type ListedObject } from '@/composables/useScene3dWanted'
-import { downloadBlob } from '@/lib/downloadMedia'
+import AiSign from '@/components/AiSign.vue'
+import { markBlob } from '@/composables/useMediaMarking'
+import { downloadBlob, unmarkedName } from '@/lib/downloadMedia'
 import { llmPlace } from '@/lib/modelPlace'
 import { DRAWING, type DrawingName } from '@/lib/scene3dDrawings'
 import { ownKindOf, ownThing, type OwnThing } from '@/lib/scene3dFavorites'
 import type { Flat } from '@/lib/scene3dSheets'
 import type { Side } from '@/lib/scene3dSpace'
-import { isAbortError, serverSentence } from '@/services/directRun'
+import { isAbortError, RunAbortedError, serverSentence } from '@/services/directRun'
 import { apiBase } from '@/services/labApi'
 import { blendFile, type KeptFile, type SceneFilm, type SeenScene } from '@/services/scene3dFiles'
 
@@ -333,15 +336,17 @@ const props = defineProps<{
   /** Lays the view on the table. False where it was not taken in. */
   takePicture: (file: File) => Promise<boolean>
   /** Has the scene rendered and lays that picture on the table: its address, or
-   *  an empty one where it was refused. Throws where none came about. */
-  renderPicture: (scene: SeenScene) => Promise<string>
+   *  an empty one where it was refused. Throws where none came about, and an
+   *  `AbortError` where `signal` stopped it. */
+  renderPicture: (scene: SeenScene, signal: AbortSignal) => Promise<string>
   /** Lays the scene on the table as a 3D card. Throws where it did not arrive. */
   keepModel: (kept: KeptModel) => Promise<void>
   /** Puts single things into the favourites. Throws where they did not arrive. */
   keepObject: (kept: KeptFile) => Promise<void>
   /** Lays the camera travelling through the scene on the table as a video
-   *  card. Throws where it did not arrive, a refusal as the window reads one. */
-  takeFilm: (film: SceneFilm) => Promise<void>
+   *  card. Throws where it did not arrive, a refusal as the window reads one,
+   *  and an `AbortError` where `signal` stopped it. */
+  takeFilm: (film: SceneFilm, signal: AbortSignal) => Promise<void>
 }>()
 const emit = defineEmits<{
   close: []
@@ -578,7 +583,7 @@ onBeforeUnmount(() => {
   FILE_EVENTS.forEach((name) => window.removeEventListener(name, keepFilesOut, true))
   window.removeEventListener('keydown', onKey, true)
   clearTimeout(nudgeEnds)
-  playing.value?.abort()
+  endTravel()
   stage?.dispose()
   stage = null
 })
@@ -790,11 +795,14 @@ const TOOLBAR: Tool3d[][] = [
   [opens('sun', 'light'), { name: 'camera', label: x('viewAsCard'), press: takeView }],
 ]
 const empty = () => !inScene.value.some((thing) => !thing.hidden)
-const BLENDER: Tool3d[] = [
-  { name: 'picture', label: x('render'), off: () => rendering.value || empty(), press: render },
+/** While Blender renders, the button that started it stops it. */
+const blenderbar = computed<Tool3d[]>(() => [
+  rendering.value
+    ? { name: 'stop', label: 'common.stop', press: () => rendering.value?.abort() }
+    : { name: 'picture', label: x('render'), off: empty, press: render },
   { name: 'save', label: x('blendFile'), off: () => filing.value || empty(), press: saveBlend },
-]
-const toolbar = computed(() => (blender.value ? [...TOOLBAR, BLENDER] : TOOLBAR))
+])
+const toolbar = computed(() => (blender.value ? [...TOOLBAR, blenderbar.value] : TOOLBAR))
 const VIEWBAR: Tool3d[] = [
   { name: 'hand', label: x('keys.panView'), on: () => shifting.value, press: switchShifting },
   { name: 'less', label: x('zoomOut'), key: '−', press: () => stage?.zoom(1.35) },
@@ -952,7 +960,7 @@ async function starNow() {
   try {
     const still = await stage.picture(some)
     const made = await stage.model({ excerpt: true }, some)
-    if (made) await props.keepObject({ mesh: made.mesh, still, names: made.names })
+    if (made) await props.keepObject({ ...made, still })
     starred.value = selected.value === was[0] && seen.value === was[1]
   } catch (e) {
     console.error('[SCENE3D] an object did not reach the favourites:', e)
@@ -1184,7 +1192,7 @@ function onKey(e: KeyboardEvent) {
   const run = (does: () => void) => { taken(); does() }
 
   if (key === 'Escape') {
-    if (playing.value) return run(stopTravel)
+    if (playing.value) return run(endTravel)
     if (stage.abandon()) { live.value = ''; return taken() }
     if (viewsOpen.value) return run(() => { viewsOpen.value = false })
     if (panel.value) return run(() => { panel.value = null })
@@ -1248,7 +1256,8 @@ function endHandwork() {
 
 const lens = ref<number>(LENS.first)
 const travel = ref<Travel>({ stops: [], seconds: SECONDS.first })
-/** While the camera travels, in the window or into a video. */
+/** While the camera travels, in the window or into a video, and until that
+ *  video has arrived on the table. */
 const playing = shallowRef<AbortController | null>(null)
 /** How much of the video is written, while one is. */
 const filming = ref<number | null>(null)
@@ -1322,6 +1331,11 @@ async function play() {
 function stopTravel() {
   playing.value?.abort()
 }
+/** The travel ends with the window and with Escape. A video that is written goes
+ *  on to the table; only its own button stops it there. */
+function endTravel() {
+  if (!sending.value) stopTravel()
+}
 
 /** The travel as a video, on the table as a video card. A video the check
  *  refuses is said by the safety window. */
@@ -1337,9 +1351,9 @@ async function filmTravel() {
     filming.value = null
     sending.value = true
     const names = inScene.value.filter((thing) => !thing.hidden).map((thing) => thing.title)
-    await props.takeFilm({ video: blob, ending, names })
+    await props.takeFilm({ video: blob, ending, names, own: stage.hasOwn() }, run.signal)
   } catch (e) {
-    if (run.signal.aborted && !sending.value) return
+    if (run.signal.aborted) return
     console.error('[SCENE3D] no video on the table:', e)
     if (e instanceof NoFilm) failure.value = t(x('filmNone'))
     else if (!reportRefusal(e)) failure.value = t(x('filmFailed'), { cause: causeOf(e) })
@@ -1745,13 +1759,19 @@ async function layCard(make: (still: Blob, id: number) => Promise<string | boole
     if (src !== view) URL.revokeObjectURL(view)
     cards.value = cards.value.map((c) => (c.id === id ? { id, src, busy: false } : c))
   } catch (e) {
-    console.error('[SCENE3D] no picture on the table:', e)
     drop(id)
+    if (isAbortError(e)) return
+    console.error('[SCENE3D] no picture on the table:', e)
     if (!reportRefusal(e)) failure.value = t(`x2xFlow.scene3d.${failed}`, { cause: causeOf(e) })
   }
 }
 function takeView() {
-  void layCard((still, id) => props.takePicture(new File([still], `scene-${id}.jpg`, { type: 'image/jpeg' })), 'viewFailed')
+  void layCard(async (still, id) => {
+    // Marked as the picture Blender renders of the same scene is.
+    const { blob } = await markBlob(still, stage?.hasOwn())
+    const laid = await props.takePicture(new File([blob], `scene-${id}.jpg`, { type: 'image/jpeg' }))
+    return laid && URL.createObjectURL(blob)
+  }, 'viewFailed')
 }
 
 /** The picture that is looked at large. */
@@ -1759,7 +1779,8 @@ const large = ref<string | null>(null)
 
 // ── Blender ─────────────────────────────────────────────────────────────────
 
-const rendering = ref(false)
+/** The stop of the picture Blender renders, while it does. */
+const rendering = shallowRef<AbortController | null>(null)
 const filing = ref(false)
 
 /** The scene and how it is seen, as Blender reads it; for the Blender file with
@@ -1772,9 +1793,13 @@ async function asSeen(still: Blob, travelling = false): Promise<SeenScene> {
 }
 
 async function render() {
-  rendering.value = true
-  await layCard(async (still) => props.renderPicture(await asSeen(still)), 'renderFailed')
-  rendering.value = false
+  const { signal } = (rendering.value = new AbortController())
+  await layCard(async (still) => {
+    const scene = await asSeen(still)
+    if (signal.aborted) throw new RunAbortedError()
+    return props.renderPicture(scene, signal)
+  }, 'renderFailed')
+  rendering.value = null
 }
 
 async function saveBlend() {
@@ -1782,7 +1807,7 @@ async function saveBlend() {
   failure.value = ''
   filing.value = true
   try {
-    const cause = downloadBlob(await blendFile(await asSeen(await stage.picture(), true)), 'scene.blend')
+    const cause = downloadBlob(await blendFile(await asSeen(await stage.picture(), true)), unmarkedName('scene.blend'))
     if (cause) throw new Error(cause)
   } catch (e) {
     console.error('[SCENE3D] no Blender file:', e)
@@ -1821,7 +1846,7 @@ const listNow = () => wanted.kept(inScene.value.filter((thing) => !thing.hidden)
 async function leave() {
   if (keeping.value) return
   // Nothing more comes into what is being kept.
-  stopTravel()
+  endTravel()
   stopMaking()
   endHandwork()
   if (starring.value) {
@@ -1843,7 +1868,7 @@ async function leave() {
       camera: { lens: stage.lens(), ...(way.stops.length ? { travel: way } : {}) },
     })
     if (made) {
-      await props.keepModel({ mesh: made.mesh, still: await stage.picture(), names: made.names, replaces: replaces() })
+      await props.keepModel({ ...made, still: await stage.picture(), replaces: replaces() })
     }
     // With nothing in the scene there is no model the list could go with.
     if (ours) emit('update:list', made ? [] : list)

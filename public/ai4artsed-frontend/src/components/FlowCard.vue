@@ -447,4 +447,6 @@ defineExpose({ flipped })
    video in it lifts the corner clear of the bar. x2x-flow did this per medium
    (`.asm-resize.video`); the card now does it by what is inside it. */
 .face:has(video) .asm-resize { bottom: 34px; }
+/* Below the bar where the AI sign stands as a band under the film (AiSign). */
+.face:has(video):has(.ai-sign.band) .asm-resize { bottom: 0; }
 </style>

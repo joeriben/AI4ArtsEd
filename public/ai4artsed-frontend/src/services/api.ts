@@ -2,6 +2,7 @@ import axios, { type AxiosInstance } from 'axios'
 import { watchAxios } from '@/lib/signInLapse'
 import { installCsrfAxios } from '@/services/labApi'
 import type { SupportedLanguage, LocalizedString } from '@/i18n'
+import type { RunChoices } from '@/lib/runChoices'
 
 /**
  * Centralized API Service for ATELIER
@@ -295,7 +296,8 @@ export async function getModelAvailability(): Promise<ModelAvailabilityResponse>
 /**
  * What the card beside an output config says: its name by language, and from
  * the output chunk it names the quality rating, the estimated duration and the
- * VRAM it loads (`GET /api/schema/output-cards`,
+ * VRAM it loads, and from the config the values a run may be set to
+ * (`GET /api/schema/output-cards`,
  * devserver/my_app/routes/schema_pipeline_routes.py). A value the chunk does
  * not carry is null.
  */
@@ -304,6 +306,8 @@ export interface OutputCard {
   quality_rating: number | null
   estimated_duration_seconds: string | number | null
   gpu_vram_mb: number | null
+  /** What the model chip of the Flow offers (lib/runChoices.ts). */
+  choices: RunChoices | null
 }
 
 /** The cards of these configs. Throws when the question fails, so the caller

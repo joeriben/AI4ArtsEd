@@ -1,22 +1,20 @@
 <template>
-  <!-- The documentation's tab row and body, shared by the overlay
-       (components/DokumentationModal.vue, inside OverlayFrame) and the page at
-       /dokumentation (views/DokumentationView.vue). Two roots on purpose: the
-       row and the body sit directly in the frame's column, so the body scrolls
-       under a fixed row. -->
+  <!-- The texts about the platform itself on the page at /dokumentation
+       (views/DokumentationView.vue). How the platform is operated stands in the
+       quick guide (components/help/HelpGuide.vue). -->
   <div class="tab-nav">
     <button
       v-for="tab in tabs"
       :key="tab.id"
       :class="['tab-button', { active: activeTab === tab.id }]"
-      @click="activeTab = tab.id"
+      @click="router.replace({ query: { tab: tab.id } })"
     >
       {{ t(tab.labelKey) }}
     </button>
   </div>
 
   <div class="modal-body">
-    <component :is="activeTabComponent" @navigate="emit('navigate')" />
+    <component :is="tabComponents[activeTab]" />
 
     <div class="disclaimer">
       <p>{{ t('docs.aiDisclaimer') }}</p>
@@ -25,41 +23,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, type Component } from 'vue'
+import { computed, type Component } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
-import DocDirectory from './DocDirectory.vue'
 import DocPrinciples from './DocPrinciples.vue'
 import DocWelcome from './DocWelcome.vue'
 import DocNews from './DocNews.vue'
 import DocWorkshop from './DocWorkshop.vue'
 import DocLicense from './DocLicense.vue'
 
-interface TextTab {
-  id: string
-  labelKey: string
-}
-
-const props = withDefaults(
-  defineProps<{
-    initialTab?: string
-  }>(),
-  { initialTab: 'directory' },
-)
-
-const emit = defineEmits<{ navigate: [] }>()
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 
-const activeTab = ref(props.initialTab || 'directory')
-watch(
-  () => props.initialTab,
-  (next) => {
-    if (next && tabComponents[next]) activeTab.value = next
-  },
-)
-
-const tabs: TextTab[] = [
-  { id: 'directory', labelKey: 'docs.tabs.directory' },
+const tabs = [
   { id: 'welcome', labelKey: 'docs.tabs.welcome' },
   { id: 'principles', labelKey: 'docs.tabs.principles' },
   { id: 'workshop', labelKey: 'docs.tabs.workshop' },
@@ -68,7 +46,6 @@ const tabs: TextTab[] = [
 ]
 
 const tabComponents: Record<string, Component> = {
-  directory: DocDirectory,
   welcome: DocWelcome,
   principles: DocPrinciples,
   workshop: DocWorkshop,
@@ -76,7 +53,11 @@ const tabComponents: Record<string, Component> = {
   license: DocLicense,
 }
 
-const activeTabComponent = computed(() => tabComponents[activeTab.value] ?? DocDirectory)
+/** In the address, so that the menu in the header leads to one of them. */
+const activeTab = computed(() => {
+  const asked = String(route.query.tab ?? '')
+  return asked in tabComponents ? asked : 'welcome'
+})
 </script>
 
 <style scoped>

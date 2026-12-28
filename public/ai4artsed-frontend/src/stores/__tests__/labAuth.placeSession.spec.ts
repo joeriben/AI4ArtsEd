@@ -91,6 +91,19 @@ describe('checkPlaceSession', () => {
     expect(auth.endedPlace).toBeNull()
   })
 
+  it('follows the AI sign the leader switches, and nothing else of the course', async () => {
+    const auth = await enteredAt(3)
+    const course = auth.course
+    get.mockResolvedValue({ data: { ...atPlace(3).data, course: { id: 4, name: 'other' }, ai_sign: 'chip' } })
+    await auth.checkPlaceSession()
+    expect(auth.course).toBe(course)
+    expect(auth.course?.name).not.toBe('other')
+    expect(auth.aiSign).toBe('chip')
+    get.mockResolvedValue({ data: { ...atPlace(3).data, course: { id: 4, name: 'other' }, ai_sign: null } })
+    await auth.checkPlaceSession()
+    expect(auth.aiSign).toBeNull()
+  })
+
   it('reads another place, another account, or a leader in this browser as the end', async () => {
     const answers = [
       atPlace(5),

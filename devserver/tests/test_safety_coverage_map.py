@@ -315,7 +315,8 @@ WAYS = {
     ("schema_pipeline_routes.py", "compare_analyze_image"): way(INTAKE, RESULT_TEXT),
     ("schema_pipeline_routes.py", "analyze_image_endpoint"): way(INTAKE, RESULT_TEXT),
     ("schema_pipeline_routes.py", "_stream_image_reading"): step("the reading of a picture, piecewise"),
-    ("schema_pipeline_routes.py", "_stream_image_reading._reading_frames"): step("its frames"),
+    ("schema_pipeline_routes.py", "_stream_image_reading._reading_events"):
+        step("its frames, of the local language models and of the media table's reader alike"),
     ("schema_pipeline_routes.py", "_image_reader_backends"): nothing("asks which station serves a model"),
     ("schema_pipeline_routes.py", "_generator_fields"): nothing("names the generator of a finished file"),
     ("schema_pipeline_routes.py", "_cancel_diffusers_for"): nothing("ends a run, starts none"),
@@ -389,7 +390,10 @@ WAYS = {
     ("mean_images_routes.py", "_run_variants"): way(INTAKE, RESULT_TEXT),
     ("mean_images_routes.py", "overlay"): way(RESULT_IMAGE),
     ("mean_images_routes.py", "latent_preview"): delivery("draws runs of the browser's choosing"),
-    ("speech_routes.py", "speak"): hands_to("_speak"),
+    ("speech_routes.py", "speak"): hands_to("_utterance"),
+    # The same utterance as the last frame of a stream (UCD-965).
+    ("speech_routes.py", "_utterance_in_a_frame"): hands_to("_utterance"),
+    ("speech_routes.py", "_utterance"): hands_to("_speak"),
     ("speech_routes.py", "_speak"): way(INTAKE, BEFORE_MODEL, sound="#116"),
     ("speech_routes.py", "_translate_to_english"): step("the sentence into a language the voice speaks"),
     ("speech_routes.py", "status"): nothing("which voices are available"),
@@ -433,6 +437,7 @@ WAYS = {
     ("canvas_routes.py", "list_canvas_presets"): nothing("lists the platform's boards"),
     ("canvas_routes.py", "get_interception_config"): nothing("a perspective preset of the platform"),
     ("canvas_routes.py", "abort_batch"): nothing("stops a batch"),
+    ("canvas_routes.py", "cancel_canvas_run"): nothing("stops a run and answers its state"),
     # --- Chats and the text instruments --------------------------------------
     ("chat_routes.py", "chat"): hands_to("_chat_events"),
     ("chat_routes.py", "chat_stream"): hands_to("_chat_events"),
@@ -602,6 +607,8 @@ WAYS = {
     ("scene3d_routes.py", "render"): hands_to("_run_render"),
     ("scene3d_routes.py", "_run_render"): way(INTAKE, RESULT_IMAGE),
     ("scene3d_routes.py", "blend"): way(INTAKE, RESULT_IMAGE),
+    ("scene3d_routes.py", "film"): hands_to("_run_film"),
+    ("scene3d_routes.py", "_run_film"): way(INTAKE, RESULT_VIDEO),
     ("scene3d_routes.py", "library"): nothing("the installed objects of a fixed catalogue"),
     ("scene3d_routes.py", "library_file"): nothing("a file of a fixed catalogue of models, each looked at"),
     # --- Delivery, favourites, composition -------------------------------------
@@ -620,7 +627,12 @@ WAYS = {
     ("media_routes.py", "get_midi"): sound("#116", "a run's notation"),
     ("media_routes.py", "mark_media"):
         nothing("marks bytes the browser made and hands them straight back; nothing is kept"),
+    ("media_routes.py", "sign_media"):
+        nothing("puts the AI sign into bytes the page holds and hands them straight back; nothing is kept"),
     ("media_routes.py", "get_media_disclosure"): nothing("the disclosure text"),
+    ("media_routes.py", "get_upload_disclosure"): nothing("the disclosure text"),
+    ("media_routes.py", "get_media_sheet"):
+        delivery("what a run records about one of its media, its words only where the level opens the run"),
     ("media_routes.py", "get_media_info"): nothing("sizes and names"),
     ("media_routes.py", "compose_media"):
         nothing("composes a run's media with ffmpeg; the composite's verdict follows its sources"),
@@ -717,10 +729,10 @@ EXITS = {
     ("schema_pipeline_routes.py", "execute_pipeline_streaming", "event", "stage_start"): nothing("a state"),
     ("schema_pipeline_routes.py", "execute_pipeline_streaming", "event", "error"): nothing("a fault"),
     ("schema_pipeline_routes.py", "execute_pipeline_streaming", "event", "blocked"): nothing("the block message"),
-    ("schema_pipeline_routes.py", "_stream_image_reading._reading_frames", "type", "token"): (RESULT_TEXT,),
-    ("schema_pipeline_routes.py", "_stream_image_reading._reading_frames", "type", "done"): (RESULT_TEXT,),
-    ("schema_pipeline_routes.py", "_stream_image_reading._reading_frames", "type", "error"): nothing("a fault"),
-    ("schema_pipeline_routes.py", "_stream_image_reading._reading_frames", "type", "blocked"):
+    ("schema_pipeline_routes.py", "_stream_image_reading._reading_events", "type", "token"): (RESULT_TEXT,),
+    ("schema_pipeline_routes.py", "_stream_image_reading._reading_events", "type", "done"): (RESULT_TEXT,),
+    ("schema_pipeline_routes.py", "_stream_image_reading._reading_events", "type", "error"): nothing("a fault"),
+    ("schema_pipeline_routes.py", "_stream_image_reading._reading_events", "type", "blocked"):
         nothing("the block message"),
     ("text_routes.py", "_live_events", "type", "words"): (RESULT_TEXT,),
     ("text_routes.py", "_live_events", "type", "run"): nothing("the id and the seed of the run"),
@@ -777,6 +789,7 @@ EXITS = {
     ("pipeline_routes.py", "get_file_by_name", "file", "send_file"): delivery("a run's file by its name"),
     ("settings_routes.py", "get_session_thumbnail", "file", "send_file"): delivery("a session's picture"),
     ("static_routes.py", "serve_exports", "file", "send_file"): delivery("a file of the export folder"),
+    ("static_routes.py", "serve_doc_pdf", "file", "send_file"): nothing("the platform's own documentation PDFs"),
     ("static_routes.py", "serve_spa", "file", "send_from_directory"): nothing("the built interface"),
 }
 
@@ -818,6 +831,9 @@ FIELDS = {
     "source": _R,
     # settings, numbers, ids, choices
     "seed": _C, "base_seed": _C, "cfg": _C, "width": _C, "height": _C, "denoise": _C,
+    # The values of the Flow's model chip, held to the course leader's limits;
+    # what is then no step of the config is refused (services/run_choices.py).
+    "aspect_ratio": _C, "size": _C, "seconds": _C, "chosen_params": _C,
     "sampler_name": _C, "scheduler": _C, "alpha": _C, "alpha_factor": _C, "alphas": _C,
     "factor_a": _C, "factor_b": _C, "factor_c": _C, "scale_add": _C, "scale_sub": _C,
     "shift": _C, "model": _C, "model_id": _C, "interception_model": _C, "output_config": _C,
@@ -866,6 +882,8 @@ FIELDS_BY_FILE = {
     # wants variants newly written instead of the kept ones; kept or new, each
     # passes the check at the result.
     ("mean_images_routes.py", "repeat"): _C,
+    # The form of the visible AI sign, one of two words (services/ai_sign.FORMS).
+    ("media_routes.py", "form"): _C,
     # The played text: the words of its axes are the user's own, and pass the
     # intake under this name with the prompt and, where the direction is read
     # from them, the contrast pairs. The mode is one of two words and the
@@ -889,6 +907,11 @@ FIELDS_BY_FILE = {
     # names people wrote, and numbers; what is selected is an id checked against
     # the scene.
     ("scene3d_routes.py", "scene"): _I,
+    # Whether a picture somebody brought in stands in the scene: a flag that
+    # chooses the value of the AI-origin marking (`made_of`), as in /mark.
+    ("scene3d_routes.py", "own_picture"): _C,
+    ("scene3d_routes.py", "made_of"): _C,
+    ("media_routes.py", "own_picture"): _C,
     ("scene3d_routes.py", "library"): _I,
     ("scene3d_routes.py", "selected"): _C,
     ("scene3d_routes.py", "there"): _I,
@@ -897,6 +920,9 @@ FIELDS_BY_FILE = {
     # which go into the record of the picture.
     ("scene3d_routes.py", "view"): _C,
     ("scene3d_routes.py", "origins"): _C,
+    # The video of the camera travelling through the scene: kept as a run and
+    # checked at the result by check_result_video, as a generated video is.
+    ("scene3d_routes.py", "film"): _R,
     # The stage of a Together conversation, the same kind of save
     # (resona_routes.journal_board_put). `hint` names the conversation the
     # page kept open before 2026-12-08, an id the server checks against the

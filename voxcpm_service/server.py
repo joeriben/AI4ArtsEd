@@ -19,7 +19,10 @@ process stays up and holds it.
 WHAT IT ANSWERS
 
     GET  /health   {"ok": true, "loaded": bool, "gate": "waiting"|"held"|..., ...}
-    POST /speak    {"text": "...", "description": "..."} -> audio/wav
+    POST /speak    {"text": "...", "description": "...", "run_label": "..."} -> audio/wav
+    POST /cancel   {"run_label": "..."} -> {"cancelled": true}; the utterance of
+                   that run ends at the model's next step, and its /speak
+                   answers 499
 
 The audio comes back as the model wrote it: 48 kHz, no loudness applied.
 Finishing it is the platform's job and happens for all three synthesisers in
@@ -102,6 +105,75 @@ DEFAULT_TIMESTEPS = int(os.environ.get("VOXCPM_TIMESTEPS", "10"))
 # independent handler threads; two concurrent generate() calls would share the
 # model's mutable state.
 _gpu_lock = threading.Lock()
+
+# --- the stop ----------------------------------------------------------------
+# The runs whose utterance is not wanted any more, by the label their /speak
+# carries (the platform's run id), with the time the stop was asked for. The
+# shape of the GPU service's stop (gpu_service/services/generation_cancel.py):
+# a stop names a run and never a slot, so one that comes a moment too late
+# cannot end the next reader's utterance. Marks nobody read are swept.
+_stop_lock = threading.Lock()
+_stops = {}
+STOP_TTL_S = 1800.0
+STOPPED_STATUS = 499
+# Whose utterance the model is at work on. Written under _gpu_lock.
+_speaking_for = ""
+
+
+class Stopped(Exception):
+    """The utterance was stopped on request. Nothing broke."""
+
+
+def request_stop(run_label):
+    now = time.time()
+    with _stop_lock:
+        for stale in [k for k, asked in _stops.items() if now - asked > STOP_TTL_S]:
+            del _stops[stale]
+        _stops[run_label] = now
+    logger.info("Stop asked for run %s", run_label)
+
+
+@contextlib.contextmanager
+def _speaking(run_label):
+    """What runs inside is this run's utterance. Entered under _gpu_lock."""
+    global _speaking_for
+    _speaking_for = run_label
+    try:
+        yield
+    finally:
+        _speaking_for = ""
+
+
+def _end_if_stopped(*_hook_arguments):
+    """Leave the utterance the model is at work on if its run was stopped.
+
+    Also the hook the model asks before each of its steps
+    (_ask_before_every_step), hence the arguments it takes and does not read.
+    """
+    if not _speaking_for:
+        return
+    with _stop_lock:
+        stopped = _speaking_for in _stops
+    if stopped:
+        raise Stopped("the run was stopped")
+
+
+def _ask_before_every_step(tts_model):
+    """Hang the stop into the model's own loop.
+
+    The library writes an utterance in one call without a callback; its loop
+    (voxcpm/model/voxcpm2.py, `_inference`) passes the language model's state
+    through this one projection exactly once per step of 160 ms of sound. An
+    exception raised there leaves the loop the way an abandoned stream does,
+    and the next utterance fills the caches anew before it begins.
+    """
+    projection = getattr(tts_model, "lm_to_dit_proj", None)
+    register = getattr(projection, "register_forward_pre_hook", None)
+    if register is None:
+        logger.warning("This model has no projection to hang the stop into; "
+                       "a stop takes effect only between two segments")
+        return
+    register(_end_if_stopped)
 
 # --- the card's gate ---------------------------------------------------------
 # What this process holds once its model is up, measured on the dev card
@@ -335,6 +407,7 @@ def _load():
             # The model's own ceiling, read off the model rather than assumed.
             # Its KV cache is set up for exactly this many positions.
             _max_length = int(model.tts_model.config.max_length)
+            _ask_before_every_step(model.tts_model)
             _model = model
         logger.info(f"Loaded. {_sample_rate} Hz, {_max_length} positions.")
     except Exception as e:  # noqa: BLE001 — reported over /health, not swallowed
@@ -417,8 +490,14 @@ def _segments(text: str) -> list:
     return segments or [text]
 
 
-def _speak(text: str, description: str, cfg: float, timesteps: int) -> bytes:
+def _speak(text: str, description: str, cfg: float, timesteps: int,
+           run_label: str = "") -> bytes:
     """Speak once and return a 48 kHz WAV, unnormalised.
+
+    `run_label` names the run this utterance belongs to. Once that run is
+    stopped (`request_stop`), whatever the model is doing for it ends at its
+    next step with `Stopped`; an utterance still waiting for the model ends
+    before it begins.
 
     A short text is one pass, as before. A long one is spoken in sense units,
     each one handed the PREVIOUS one as its anchor — the library's continuation
@@ -448,10 +527,11 @@ def _speak(text: str, description: str, cfg: float, timesteps: int) -> bytes:
 
     waves = []
     cache = None
-    with _gpu_lock:
+    with _gpu_lock, _speaking(run_label):
         # No timeout anywhere on these calls: they are model calls, and a cap
         # here would cut an utterance off mid-sentence rather than let it finish.
         for index, segment in enumerate(segments):
+            _end_if_stopped()
             # The voice is described to the first segment only. After that the
             # anchor carries it — that is what the anchor is for, and repeating
             # the description would put an instruction in the middle of a
@@ -520,15 +600,25 @@ class Handler(BaseHTTPRequestHandler):
         })
 
     def do_POST(self):  # noqa: N802 — BaseHTTPRequestHandler API
-        if self.path.rstrip("/") != "/speak":
+        path = self.path.rstrip("/")
+        if path not in ("/speak", "/cancel"):
             self._json(404, {"error": "not found"})
             return
 
         try:
             length = int(self.headers.get("Content-Length") or 0)
             data = json.loads(self.rfile.read(length) or b"{}")
+            run_label = str(data.get("run_label") or "")
         except Exception as e:  # noqa: BLE001
             self._json(400, {"error": f"unreadable request: {e}"})
+            return
+
+        if path == "/cancel":
+            if not run_label:
+                self._json(400, {"cancelled": False, "error": "run_label required"})
+                return
+            request_stop(run_label)
+            self._json(200, {"cancelled": True, "run_label": run_label})
             return
 
         try:
@@ -537,7 +627,12 @@ class Handler(BaseHTTPRequestHandler):
                 str(data.get("description") or ""),
                 float(data.get("cfg_value") or DEFAULT_CFG),
                 int(data.get("inference_timesteps") or DEFAULT_TIMESTEPS),
+                run_label,
             )
+        except Stopped:
+            logger.info("Run %s was stopped; its utterance ended", run_label)
+            self._json(STOPPED_STATUS, {"error": "the run was stopped", "cancelled": True})
+            return
         except ValueError as e:
             # The caller's sentence, not a failure of the model.
             self._json(400, {"error": str(e)})

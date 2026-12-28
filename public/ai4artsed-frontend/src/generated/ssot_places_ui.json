@@ -1,7 +1,73 @@
 {
   "schema": "atelier.ssot_places_ui.v1",
   "version": "2026-12-20",
+  "register": [
+    {
+      "chapter_key": "I",
+      "title": {
+        "de": "Einstieg & Grundorientierung",
+        "en": "Getting Started & Orientation"
+      }
+    },
+    {
+      "chapter_key": "1",
+      "title": {
+        "de": "Together",
+        "en": "Together"
+      }
+    },
+    {
+      "chapter_key": "2",
+      "title": {
+        "de": "Challenge",
+        "en": "Challenge"
+      }
+    },
+    {
+      "chapter_key": "3",
+      "title": {
+        "de": "Flow",
+        "en": "Flow"
+      }
+    },
+    {
+      "chapter_key": "4",
+      "title": {
+        "de": "Latent Lab",
+        "en": "Latent Lab"
+      }
+    },
+    {
+      "chapter_key": "5",
+      "title": {
+        "de": "Canvas Workflow",
+        "en": "Canvas Workflow"
+      }
+    }
+  ],
   "entry": {
+    "chapter_key": "I",
+    "kicker_top": {
+      "de": "Plattformweit",
+      "en": "Platform-wide"
+    },
+    "kicker_sub": {
+      "de": "Seite 2 von 13",
+      "en": "Page 2 of 13"
+    },
+    "figure": {
+      "file": "00_startseite.webp",
+      "source": "abbildungen/00_startseite.png",
+      "source_sha": "d4345c25bd5552c8",
+      "alt": {
+        "de": "Startseite von ATELIER im Modus Eigene Nutzung",
+        "en": "ATELIER start page in Own Use mode"
+      },
+      "caption": {
+        "de": "Startseite im persönlichen Modus **Eigene Nutzung** (ohne aktiven Kurs) mit Kopfzeile oben, den Arbeitsbereichen in der Mitte und Fördervermerk unten.",
+        "en": "Start page in personal **Own Use** mode (without an active course), showing the header at the top, the work areas in the center, and the funding notice below."
+      }
+    },
     "title": {
       "de": "Einstieg & Grundorientierung",
       "en": "Getting Started & Orientation"
@@ -64,10 +130,40 @@
       "de": "**Teil I · Einleitung** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
       "en": "**Part I · Introduction** · **Help** {{icon:help_mask}} and **Directory**."
     },
-    "route": "/"
+    "route": "/",
+    "project_context": {
+      "de": "ATELIER wurde im Teilprojekt Allgemeine Pädagogik (TPap) an der Friedrich-Alexander-Universität Erlangen-Nürnberg im Forschungsverbund **AI4ArtsEd** (*Artificial Intelligence for Arts Education*) entwickelt. Ergänzend ist das Teilprojekt *ComeArts Across* des Verbunds **COMeARTS** im Kompetenzverbund *lernen:digital* für ausgewählte medienübergreifende Klanginstrumente der Instrumentengruppe *Crossmodal Lab* (Seite 10 · Handbuch Kapitel 4.5) verantwortlich.",
+      "en": "ATELIER was developed in the General Pedagogy subproject (TPap) at Friedrich-Alexander-Universität Erlangen-Nürnberg within the research consortium **AI4ArtsEd** (*Artificial Intelligence for Arts Education*). In addition, the subproject *ComeArts Across* of the **COMeARTS** consortium within the competence network *lernen:digital* is responsible for selected crossmodal audio instruments in the *Crossmodal Lab* instrument group (page 10 · Handbook Chapter 4.5)."
+    },
+    "funding_notice": {
+      "de": "Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkennzeichen **01JKT2408A**) wird im Rahmen der Förderrichtlinie „Kulturelle Bildung in gesellschaftlichen Transformationen“ vom **Bundesministerium für Bildung, Familie, Senioren, Frauen und Jugend (BMBFSFJ)** gefördert.",
+      "en": "The **German Federal Ministry for Education, Family Affairs, Senior Citizens, Women and Youth (BMBFSFJ)** funds the collaborative research project **AI4ArtsEd** (Subproject General Pedagogy, grant reference **01JKT2408A**) under the funding guideline “Kulturelle Bildung in gesellschaftlichen Transformationen”."
+    }
   },
   "work_areas": [
     {
+      "chapter_key": "1",
+      "kicker_top": {
+        "de": "Modus 1",
+        "en": "Mode 1"
+      },
+      "kicker_sub": {
+        "de": "/together",
+        "en": "/together"
+      },
+      "figure": {
+        "file": "02_together_arbeitsflaeche.webp",
+        "source": "abbildungen/02_together_arbeitsflaeche.png",
+        "source_sha": "ef12d2bd3b649f6e",
+        "alt": {
+          "de": "Arbeitsfläche von Together mit Eigenem Regal, Mittelfläche und Agent-Regal",
+          "en": "Together workspace with Own Shelf, center surface, and Agent Shelf"
+        },
+        "caption": {
+          "de": "*Together* mit dem Bereich **Eigenes Regal** links, der Mittelfläche samt Literaturkarten und Dialogzone mittig sowie dem Bereich **Agent-Regal · Verlauf** rechts.",
+          "en": "*Together* with **Own Shelf** on the left, the center surface with literature cards and dialogue zone in the middle, and **Agent Shelf · History** on the right."
+        }
+      },
       "title": {
         "de": "Together",
         "en": "Together"
@@ -152,6 +248,28 @@
       }
     },
     {
+      "chapter_key": "2",
+      "kicker_top": {
+        "de": "Modus 2",
+        "en": "Mode 2"
+      },
+      "kicker_sub": {
+        "de": "/challenge",
+        "en": "/challenge"
+      },
+      "figure": {
+        "file": "03_contesting_medien.webp",
+        "source": "abbildungen/03_contesting_medien.jpg",
+        "source_sha": "8ed496792f20d82b",
+        "alt": {
+          "de": "Gesprächsraum Challenge mit kritischer Rückfrage und erzeugter Bildkarte",
+          "en": "Challenge space with critical follow-up question and generated image card"
+        },
+        "caption": {
+          "de": "*Challenge* mit dem eigenen Textbeitrag, der kritischen Rückfrage des Chatbots und einer von ihm erzeugten schwebenden Bildkarte links.",
+          "en": "*Challenge* with the user's text contribution, the chatbot's critical follow-up question, and, on the left, a floating image card generated by the chatbot."
+        }
+      },
       "title": {
         "de": "Challenge",
         "en": "Challenge"
@@ -238,6 +356,28 @@
       }
     },
     {
+      "chapter_key": "3",
+      "kicker_top": {
+        "de": "Modus 3",
+        "en": "Mode 3"
+      },
+      "kicker_sub": {
+        "de": "/x2x-flow",
+        "en": "/x2x-flow"
+      },
+      "figure": {
+        "file": "01_flow_kurzanleitung_4k.webp",
+        "source": "abbildungen/01_flow_kurzanleitung_4k.png",
+        "source_sha": "c10903cc4c3f1a05",
+        "alt": {
+          "de": "Arbeitsfläche Flow mit Aktivzone, Perspektive Eine Welt, Ausgangsbild und umgeschriebenem Prompt",
+          "en": "Flow workspace with active zone, One World perspective, initial image, and rewritten prompt"
+        },
+        "caption": {
+          "de": "*Flow* mit Funktionsleiste oben, *Aktivzone* samt Textprompt zu einem Marktplatz und gewählter Perspektive *Eine Welt*, Ausgangsbild `#1` links, Karte **Prompt Interception** `#2` (*Marché HLM*, Dakar) und Bild `#2` rechts.",
+          "en": "*Flow* with the top action bar, the *active zone* holding a marketplace text prompt and the *One World* perspective, initial image `#1` on the left, the **Prompt Interception** `#2` card (*Marché HLM*, Dakar), and image `#2` on the right."
+        }
+      },
       "title": {
         "de": "Flow",
         "en": "Flow"
@@ -314,6 +454,28 @@
       }
     },
     {
+      "chapter_key": "4",
+      "kicker_top": {
+        "de": "Modus 4",
+        "en": "Mode 4"
+      },
+      "kicker_sub": {
+        "de": "/latent-lab",
+        "en": "/latent-lab"
+      },
+      "figure": {
+        "file": "05_ueberblick_karte.webp",
+        "source": "abbildungen/05_ueberblick_karte.png",
+        "source_sha": "626a216bb179034e",
+        "alt": {
+          "de": "Seite Überblick des Latent Lab mit linker Seitenleiste und zwölf Kacheln der Überblickskarte",
+          "en": "Latent Lab Overview page with left sidebar and twelve overview map tiles"
+        },
+        "caption": {
+          "de": "Seite **Überblick** mit der linken Seitenleiste (Eintrag **Überblick** am Haus-Symbol {{icon:home}} sowie die Instrumentengruppen) neben der interaktiven Überblickskarte.",
+          "en": "**Overview** page with the left sidebar (**Overview** entry at the home icon {{icon:home}} and the instrument groups) beside the interactive overview map."
+        }
+      },
       "title": {
         "de": "Latent Lab: Überblick",
         "en": "Latent Lab: Overview"
@@ -392,6 +554,28 @@
       }
     },
     {
+      "chapter_key": "5",
+      "kicker_top": {
+        "de": "Modus 5",
+        "en": "Mode 5"
+      },
+      "kicker_sub": {
+        "de": "/canvas",
+        "en": "/canvas"
+      },
+      "figure": {
+        "file": "04_canvas_kurzanleitung_4k.webp",
+        "source": "abbildungen/04_canvas_kurzanleitung_4k.png",
+        "source_sha": "69a7698fb76adfa1",
+        "alt": {
+          "de": "Canvas Workflow Prüfschleife gegen Klischees mit Modulpalette, roter Rückkanalleitung und Ausgaben-Schublade",
+          "en": "Canvas Workflow feedback loop against clichés with module palette, red feedback wire, and Outputs drawer"
+        },
+        "caption": {
+          "de": "*Canvas Workflow* „Prüfschleife gegen Klischees“ mit geöffneter **Module**-Liste links, verschalteten Bausteinen samt roter Rückkanalleitung über *Kritik → neuer Prompt* unten links und den gespeicherten Durchläufen in der Schublade **Ausgaben** unten.",
+          "en": "*Canvas Workflow* “Prüfschleife gegen Klischees” (feedback loop against clichés) with the open **Modules** list on the left, wired blocks including the red feedback wire through *Kritik → neuer Prompt* (critique → new prompt) at the lower left, and stored runs in the **Outputs** drawer below."
+        }
+      },
       "title": {
         "de": "Canvas Workflow",
         "en": "Canvas Workflow"
@@ -468,6 +652,28 @@
   ],
   "groups": [
     {
+      "chapter_key": "4",
+      "kicker_top": {
+        "de": "Latent Lab",
+        "en": "Latent Lab"
+      },
+      "kicker_sub": {
+        "de": "Gruppe 1",
+        "en": "Group 1"
+      },
+      "figure": {
+        "file": "07_stereotypen_analyse.webp",
+        "source": "abbildungen/07_stereotypen_analyse.jpg",
+        "source_sha": "a992daa90f69321a",
+        "alt": {
+          "de": "Stereotypen-Analyse über SDXL, SD 3.5 Large und Flux 2",
+          "en": "Stereotype Analysis across SDXL, SD 3.5 Large, and Flux 2"
+        },
+        "caption": {
+          "de": "*Stereotypen-Analyse* zum englischen Basis-Prompt „a `*` person in modern clothing“ mit den Spalten *Basis-Prompt* (ohne Herkunftsangabe), *Yoruba* und *Franconian* über *SDXL*, *SD 3.5 Large* und *Flux 2*.",
+          "en": "*Stereotype Analysis* for the English base prompt “a `*` person in modern clothing” with the columns *Base prompt* (no origin specified), *Yoruba*, and *Franconian* across *SDXL*, *SD 3.5 Large*, and *Flux 2*."
+        }
+      },
       "title": {
         "de": "Cultural Knowledge & Stereotypes",
         "en": "Cultural Knowledge & Stereotypes"
@@ -545,6 +751,28 @@
       ]
     },
     {
+      "chapter_key": "4",
+      "kicker_top": {
+        "de": "Latent Lab",
+        "en": "Latent Lab"
+      },
+      "kicker_sub": {
+        "de": "Gruppe 2",
+        "en": "Group 2"
+      },
+      "figure": {
+        "file": "22_composable_diffusion.webp",
+        "source": "abbildungen/22_composable_diffusion.jpg",
+        "source_sha": "4c91e9fee0edee16",
+        "alt": {
+          "de": "Composable Diffusion mit zwei gewichteten Textprompts und kombiniertem Ergebnisbild",
+          "en": "Composable Diffusion with two weighted text prompts and combined output image"
+        },
+        "caption": {
+          "de": "*Composable Diffusion* mit zwei gewichteten Textprompts („ein rotes Haus auf einem Hügel“ mit `1,70` und „ein blaues Schiff auf dem Meer“ mit `1,00`) links und dem kombinierten Bild rechts.",
+          "en": "*Composable Diffusion* with two weighted text prompts (“ein rotes Haus auf einem Hügel” at `1.70` and “ein blaues Schiff auf dem Meer” at `1.00`) on the left and the combined image on the right."
+        }
+      },
       "title": {
         "de": "Diffusion Lab",
         "en": "Diffusion Lab"
@@ -611,6 +839,28 @@
       ]
     },
     {
+      "chapter_key": "4",
+      "kicker_top": {
+        "de": "Latent Lab",
+        "en": "Latent Lab"
+      },
+      "kicker_sub": {
+        "de": "Gruppe 3",
+        "en": "Group 3"
+      },
+      "figure": {
+        "file": "27_tokenizer.webp",
+        "source": "abbildungen/27_tokenizer.png",
+        "source_sha": "01a45a0f3597d8fa",
+        "alt": {
+          "de": "Tokenizer am Bild-Encoder CLIP mit farbigen Wortstücken und Sprachvergleich",
+          "en": "Tokenizer for the CLIP image encoder with colored word pieces and language comparison"
+        },
+        "caption": {
+          "de": "*Tokenizer* am Bild-Encoder *CLIP* mit farbigen Wortstücken (*Token*), Kontextfenster-Anzeige sowie Satz- und Einzelwort-Vergleich („Werkstatt“) über die Sprachen der Plattform.",
+          "en": "*Tokenizer* for the *CLIP* image encoder with colored word pieces (*tokens*), a context-window indicator, and a sentence and single-word comparison (“Werkstatt”) across the platform's languages."
+        }
+      },
       "title": {
         "de": "Transformers Lab",
         "en": "Transformers Lab"
@@ -684,6 +934,28 @@
       ]
     },
     {
+      "chapter_key": "4",
+      "kicker_top": {
+        "de": "Latent Lab",
+        "en": "Latent Lab"
+      },
+      "kicker_sub": {
+        "de": "Gruppe 4",
+        "en": "Group 4"
+      },
+      "figure": {
+        "file": "28_latent_audio_synth.webp",
+        "source": "abbildungen/28_latent_audio_synth.png",
+        "source_sha": "f923ce7ecf682f04",
+        "alt": {
+          "de": "Latent Audio Synth mit Klang-Prompts, Vektorreglern und Looper / Sequenzer",
+          "en": "Latent Audio Synth with sound prompts, vector controls, and Looper / Sequencer"
+        },
+        "caption": {
+          "de": "*Latent Audio Synth* mit zwei Klang-Prompts und Vektorreglern links neben der erzeugten Wellenform im *Looper / Sequenzer* rechts.",
+          "en": "*Latent Audio Synth* with two sound prompts and vector controls on the left beside the generated waveform in the *Looper / Sequencer* on the right."
+        }
+      },
       "title": {
         "de": "Crossmodal Lab",
         "en": "Crossmodal Lab"
@@ -747,6 +1019,28 @@
       ]
     },
     {
+      "chapter_key": "4",
+      "kicker_top": {
+        "de": "Latent Lab",
+        "en": "Latent Lab"
+      },
+      "kicker_sub": {
+        "de": "Gruppe 5",
+        "en": "Group 5"
+      },
+      "figure": {
+        "file": "15_aesthetische_pole.webp",
+        "source": "abbildungen/15_aesthetische_pole.jpg",
+        "source_sha": "50e0ac156c330102",
+        "alt": {
+          "de": "Ästhetische Pole mit Schnellwahlen zwischen best und worst sowie Vergleichsreihe",
+          "en": "Aesthetic Poles with quick presets between best and worst and comparison grid"
+        },
+        "caption": {
+          "de": "*Ästhetische Pole* zum Ausgangsprompt einer nebligen Flussbrücke mit Schnellwahlen zwischen „best“ und „worst“ und einzelnen Eigenschaftsreglern links sowie der Vergleichsreihe (**Referenzbild**, **Zeile 1**, **Zeile 2**) rechts.",
+          "en": "*Aesthetic Poles* for a foggy river-bridge prompt with quick selections between “best” and “worst” and individual attribute sliders on the left, and the comparison grid (**Reference image**, **Row 1**, **Row 2**) on the right."
+        }
+      },
       "title": {
         "de": "Prompt Interception Lab",
         "en": "Prompt Interception Lab"
@@ -819,6 +1113,28 @@
       ]
     },
     {
+      "chapter_key": "4",
+      "kicker_top": {
+        "de": "Latent Lab",
+        "en": "Latent Lab"
+      },
+      "kicker_sub": {
+        "de": "Gruppe 6",
+        "en": "Group 6"
+      },
+      "figure": {
+        "file": "33_lora_explorer.webp",
+        "source": "abbildungen/33_lora_explorer.jpg",
+        "source_sha": "01538c87fbab5fe1",
+        "alt": {
+          "de": "LoRA Explorer im Vergleich zwischen Basismodell und Adapter solarization",
+          "en": "LoRA Explorer comparing base model and solarization adapter"
+        },
+        "caption": {
+          "de": "*LoRA Explorer* für den vorinstallierten Fotografie-Adapter `solarization` (`100 %` **Adapter-Stärke**) im Vergleich zwischen **Modell** und **Adapter**, jeweils mit und ohne **Trigger-Wort**.",
+          "en": "*LoRA Explorer* for the preinstalled photography adapter `solarization` (`100%` **Adapter strength**), comparing **Model** and **Adapter**, each with and without the **Trigger word**."
+        }
+      },
       "title": {
         "de": "LoRA Training",
         "en": "LoRA Training"

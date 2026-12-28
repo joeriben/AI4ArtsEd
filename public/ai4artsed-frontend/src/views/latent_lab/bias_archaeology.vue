@@ -152,7 +152,7 @@
               </p>
             </div>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.textLab.bias.referencesTitle')">
               <h3>{{ t('latentLab.textLab.tabs.bias.label') }}</h3>
               <p>{{ t('latentLab.textLab.bias.noteBody', { shown: openCount, total: openTotalText }) }}</p>
               <!-- The note REFERS to the corpus in prose; the title, the DOI and
@@ -166,7 +166,7 @@
                 :title="t('latentLab.textLab.bias.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="ba-plot">
@@ -225,6 +225,7 @@ import axios from 'axios'
 import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { useRunCancel } from '@/composables/useRunCancel'
 import ShellRun from '@/components/ShellRun.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import { placeRoleId } from '@/composables/useModelRegister'

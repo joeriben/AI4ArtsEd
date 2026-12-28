@@ -19,6 +19,7 @@ import { clearCrossmodalPicture } from '@/composables/useCrossmodalPicture'
 import axios from 'axios'
 import { apiBase, forgetCsrfToken, type TogetherProfile } from '@/services/labApi'
 import { isSignInRequired } from '@/lib/signInLapse'
+import type { BandPart } from '@/lib/printBand'
 
 export type Role = 'admin' | 'educator' | 'participant'
 
@@ -38,6 +39,23 @@ export interface ActiveCourse {
   id: number
   name: string
   together_profile?: TogetherProfile
+}
+
+/** The form of the visible AI sign (devserver/my_app/services/ai_sign): a
+ *  chip in the picture, or a band below it. */
+export type AiSignForm = 'chip' | 'band'
+
+/** What the band under a printed picture says, or null for no band
+ *  (devserver/my_app/lab/print_band.py). */
+export type PrintBand = BandPart[] | null
+
+/** How far the model chip of the Flow goes: the largest picture and video, and
+ *  whether the length of a video or sound may be chosen
+ *  (devserver/my_app/lab/output_limits.py). */
+export interface OutputLimits {
+  image: '1k' | '1.5k' | '2k'
+  video: '480p' | '720p'
+  seconds: boolean
 }
 
 /** When an account with a password agreed to which version of the conditions
@@ -118,7 +136,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
    *  null for a leader's own use and for no sign-in. */
   const course = ref<ActiveCourse | null>(null)
   /** The account's latest agreement to the conditions of use; null for a place
-   *  and for no sign-in (views/AccountView.vue shows it). */
+   *  and for no sign-in (components/LeaderSettings.vue shows it). */
   const terms = ref<TermsAgreement | null>(null)
   /** The version of the conditions the server asks this account to agree to
    *  before it signs in (`login`, 409 `terms_required`); null otherwise. The
@@ -131,8 +149,24 @@ export const useLabAuthStore = defineStore('labAuth', () => {
   const passwordChange = ref<string | null>(null)
   /** A course leader's password, as /api/auth/me names it: when it was last
    *  set or changed (null for one from before 2026-11-20), and the length a
-   *  new one needs; null for every other session ("My area" shows it). */
+   *  new one needs; null for every other session
+   *  (components/LeaderSettings.vue shows it). */
   const password = ref<{ changed_at: string | null; minimum: number } | null>(null)
+  /** The form of the visible AI sign that holds for what this session makes
+   *  and takes home (lib/aiSign.ts), or null where there is none: in a course
+   *  its leader's setting, in a leader's own use the account's. */
+  const aiSign = ref<AiSignForm | null>(null)
+  /** The setting of this account itself, which an admin at work in somebody
+   *  else's course does not see in `aiSign`. */
+  const ownAiSign = ref<AiSignForm | null>(null)
+  /** What the band under a printed picture says (lib/printMedia.ts), and the
+   *  setting of this account itself; whose setting holds is as for `aiSign`. */
+  const printBand = ref<PrintBand>(null)
+  const ownPrintBand = ref<PrintBand>(null)
+  /** How far the model chip of the Flow goes, and the setting of this account
+   *  itself; whose setting holds is as for `aiSign`. Null without a sign-in. */
+  const outputLimits = ref<OutputLimits | null>(null)
+  const ownOutputLimits = ref<OutputLimits | null>(null)
   /** Counts the sign-ins that ended while the page stood open, as the server
    *  answered a check (`fetchMe`); a sign-out on this page is not one. App.vue
    *  sends a page that needs a sign-in to the sign-in page when it changes. */
@@ -164,6 +198,9 @@ export const useLabAuthStore = defineStore('labAuth', () => {
   let signInCheck: Promise<void> | null = null
   /** The choice of course that is out (`chooseCourse`); a sign-out waits for it. */
   let choiceOut: Promise<string | null> | null = null
+  /** The setting of the AI sign that is out (`chooseAiSign`), done either way:
+   *  a sign-out and a choice of course wait for it, for its cookie. */
+  let signOut: Promise<void> | null = null
 
   // v2: explicit active-course selection (decision 1). Since 2026-11-14 the
   // server holds it (`chooseCourse`); this is its mirror on the page.
@@ -260,6 +297,12 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     if (!same(terms.value, agreed)) terms.value = agreed
     const held = data.user ? (data.password ?? null) : null
     if (!same(password.value, held)) password.value = held
+    aiSign.value = data.ai_sign ?? null
+    ownAiSign.value = data.own_ai_sign ?? null
+    printBand.value = data.print_band ?? null
+    ownPrintBand.value = data.own_print_band ?? null
+    outputLimits.value = data.output_limits ?? null
+    ownOutputLimits.value = data.own_output_limits ?? null
     courseClosed.value = !data.user && data.course_closed === true
     if (was !== null && !data.user) sessionLost.value++
     if (!data.user) {
@@ -352,7 +395,13 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     const at = place.value
     const data = await askMe()
     if (data === 'stale' || data === 'unknown') return
-    if (data.user?.role === 'participant' && data.user.id === was?.id && data.place === at) return
+    if (data.user?.role === 'participant' && data.user.id === was?.id && data.place === at) {
+      // The leader switches the AI sign while the course is at work.
+      aiSign.value = data.ai_sign ?? null
+      printBand.value = data.print_band ?? null
+      outputLimits.value = data.output_limits ?? null
+      return
+    }
     if (!data.user && data.course_closed === true) {
       take(data)
       return
@@ -449,6 +498,9 @@ export const useLabAuthStore = defineStore('labAuth', () => {
       // field of the header.
       setActiveCourse(null)
       course.value = null
+      aiSign.value = ownAiSign.value = data.ai_sign ?? null
+      printBand.value = ownPrintBand.value = data.print_band ?? null
+      outputLimits.value = ownOutputLimits.value = data.output_limits ?? null
       await useSafetyLevelStore().fetchLevel()
       return true
     } catch (e: any) {
@@ -505,6 +557,12 @@ export const useLabAuthStore = defineStore('labAuth', () => {
             together_profile: data.course.together_profile ?? 'workshop',
           }
         : null
+      aiSign.value = data.ai_sign ?? null
+      ownAiSign.value = null
+      printBand.value = data.print_band ?? null
+      ownPrintBand.value = null
+      outputLimits.value = data.output_limits ?? null
+      ownOutputLimits.value = null
       // The server has just pinned the session to this course, and the course
       // may enforce a stricter safety level than the installation. The gating
       // store read the level at app boot, before any of this — without a
@@ -529,6 +587,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     // A choice of course still out goes first: its answer carries the cookie
     // of the signed-in session and would put it back after the sign-out.
     if (choiceOut !== null) await choiceOut
+    if (signOut !== null) await signOut
     if (beforeChange.size) await sendWhatIsOut()
     beginSigning()
     try {
@@ -540,6 +599,9 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     }
     user.value = null
     terms.value = null
+    aiSign.value = ownAiSign.value = null
+    printBand.value = ownPrintBand.value = null
+    outputLimits.value = ownOutputLimits.value = null
     newSession(null)
     // What this participant brought with them goes with them — see the watch
     // above; said here as well, because a sign-out with no course active
@@ -573,6 +635,7 @@ export const useLabAuthStore = defineStore('labAuth', () => {
   }
 
   async function sendChoice(id: number | null): Promise<string | null> {
+    if (signOut !== null) await signOut
     if (beforeChange.size) await sendWhatIsOut()
     beginSigning()
     const mine = sessions
@@ -599,6 +662,12 @@ export const useLabAuthStore = defineStore('labAuth', () => {
       newSession(null)
       activeCourseId.value = data.course_id ?? null
       course.value = data.course ?? null
+      aiSign.value = data.ai_sign ?? null
+      ownAiSign.value = data.own_ai_sign ?? null
+      printBand.value = data.print_band ?? null
+      ownPrintBand.value = data.own_print_band ?? null
+      outputLimits.value = data.output_limits ?? null
+      ownOutputLimits.value = data.own_output_limits ?? null
       // A course can only tighten the installation's level, and the own use
       // runs at that level: the gate follows either way.
       await useSafetyLevelStore().fetchLevel()
@@ -613,9 +682,63 @@ export const useLabAuthStore = defineStore('labAuth', () => {
     }
   }
 
+  /** How what this account and its courses make carries the visible AI sign;
+   *  null switches it off (POST /api/auth/ai-sign). Throws where the server
+   *  or the network refuses it; the setting then stands as it did. */
+  function chooseAiSign(form: AiSignForm | null): Promise<void> {
+    return changeSetting('ai-sign', { form })
+  }
+
+  /** What the band under a printed picture says for this account and its
+   *  courses; null switches it off (POST /api/auth/print-band). Throws as
+   *  `chooseAiSign` does. */
+  function choosePrintBand(parts: PrintBand): Promise<void> {
+    return changeSetting('print-band', { parts })
+  }
+
+  /** How far the model chip of the Flow goes for this account and its courses
+   *  (POST /api/auth/output-limits). Throws as `chooseAiSign` does. */
+  function chooseOutputLimits(limits: OutputLimits): Promise<void> {
+    return changeSetting('output-limits', { limits })
+  }
+
+  function changeSetting(route: string, body: object): Promise<void> {
+    const out = sendSetting(route, body)
+    const done = out.catch(() => undefined).finally(() => {
+      if (signOut === done) signOut = null
+    })
+    signOut = done
+    return out
+  }
+
+  async function sendSetting(route: string, body: object): Promise<void> {
+    if (choiceOut !== null) await choiceOut
+    beginSigning()
+    const mine = sessions
+    let refused = false
+    try {
+      const answer = await axios.post(
+        `${apiBase()}/api/auth/${route}`, body, { withCredentials: true },
+      )
+      if (!isMeAnswer(answer.data)) {
+        throw new Error(`HTTP ${answer.status} ${String(answer.headers?.['content-type'] ?? '')}`.trim())
+      }
+      if (mine === sessions) take(answer.data)
+    } catch (e: any) {
+      sessionUnknown = true
+      refused = isSignInRequired(e?.response?.status, e?.response?.data)
+      throw e
+    } finally {
+      signing--
+      if (refused) void fetchMe()
+    }
+  }
+
   return {
     user, loading, error, retryAfter, place, endedPlace, courseClosed,
     activeCourseId, course, terms, termsRequired, passwordChange, password, sessionLost,
+    aiSign, ownAiSign, chooseAiSign, printBand, ownPrintBand, choosePrintBand,
+    outputLimits, ownOutputLimits, chooseOutputLimits,
     isAuthenticated, role, isAdmin, isEducator, isParticipant,
     setActiveCourse,
     fetchMe, login, participantLogin, logout, chooseCourse, checkPlaceSession, checkLeaderSession,

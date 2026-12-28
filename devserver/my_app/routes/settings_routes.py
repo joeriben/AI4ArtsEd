@@ -2126,6 +2126,7 @@ def get_session_detail(run_id):
             metadata = json.load(f)
 
         # Read all entity files
+        from my_app.services.run_sheet import sheet_of
         entities_with_content = []
         for entity in metadata.get('entities', []):
             from my_app.services.pipeline_recorder import public_entity
@@ -2157,9 +2158,18 @@ def get_session_detail(run_id):
                                 entity_copy['content'] = f.read()
                         except:
                             entity_copy['content'] = None
+            if entity_copy.get('media_type') in ('image', 'video'):
+                # What the band under it says in the PDF export.
+                entity_copy['sheet'] = sheet_of(metadata, entity, session_dir / "final", words=False)
             entities_with_content.append(entity_copy)
 
         metadata['entities'] = entities_with_content
+        # The form of the visible AI sign that holds for the run, or None: the
+        # export then asks for the signed copies (services/ai_sign).
+        from my_app.services.run_scope import ai_sign_of_run, print_band_of_run
+        metadata['ai_sign'] = ai_sign_of_run(metadata)
+        # What the band under the pictures of the PDF export says, or None.
+        metadata['print_band'] = print_band_of_run(metadata)
 
         return jsonify(metadata), 200
 

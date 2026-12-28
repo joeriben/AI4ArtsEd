@@ -14,6 +14,7 @@ running backend: „…kurzer harter Anschlag.\\nDURATION: 12" came back as „�
 hard impact.\\nDURATION: 12", the line untouched. The parser is tolerant anyway,
 because a translation is a model and models are not promises.
 """
+import asyncio
 import sys
 from pathlib import Path
 
@@ -99,6 +100,30 @@ def test_the_frame_matches_the_platform_ceiling():
             assert sa3.DURATION_MAX_SECONDS <= ceiling
             return
     pytest.fail("STABLE_AUDIO_MAX_DURATION not found in gpu_service/config.py")
+
+
+@pytest.mark.parametrize("asked, made", [({"chosen_seconds": 5}, 5.0), ({}, 60.0)])
+def test_a_chosen_length_holds_over_the_one_in_the_prompt(monkeypatch, asked, made):
+    """Chosen at the model chip of the Flow (services/run_choices.py); the line
+    the adaption wrote leaves the prompt either way."""
+    from my_app.services import backend_registry, stable_audio_client
+    calls = []
+
+    class Client:
+        async def is_available(self):
+            return True
+
+        async def generate_audio(self, **kw):
+            calls.append(kw)
+            return b"mp3", "model"
+
+    monkeypatch.setattr(stable_audio_client, "get_stable_audio_client", Client)
+    monkeypatch.setattr(backend_registry, "get_backend_registry",
+                        lambda: type("Registry", (), {"is_enabled": lambda self, name: True})())
+    made_by = asyncio.run(sa3.execute(TEXT_1="a door\nDURATION: 60", SECONDS=47.6, seed=1, **asked))
+    assert [(c["prompt"], c["duration_seconds"]) for c in calls] == [("a door", made)]
+    assert made_by["parameters"]["duration_seconds"] == made
+
 
 # --- Was die Prüfläufe am 2026-08-12 gebrochen haben ------------------------
 # Drei adversariale Durchgänge haben genau diese Eingaben gefunden. Sie sind

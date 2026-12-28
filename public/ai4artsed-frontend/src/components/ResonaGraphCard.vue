@@ -52,9 +52,10 @@
             class="result-image"
             @click="emitImageClick(r.url)"
           />
+          <AiSign :src="r.url" />
         </template>
         <template v-else-if="r.kind === 'media' && r.url">
-          <a :href="r.url" target="_blank" rel="noopener" class="result-media-link">
+          <a :href="fileAddress(r.url)" target="_blank" rel="noopener" class="result-media-link">
             {{ r.meta?.display_name || r.nodeType }}: {{ r.url }}
           </a>
         </template>
@@ -85,6 +86,7 @@
           class="result-image"
           @click="emitImageClick(r.url)"
         />
+        <AiSign :src="r.url" />
       </div>
       <p class="partial-note">{{ t('resonaGraphCard.connectionLost') }}</p>
       <p class="partial-count">
@@ -108,6 +110,7 @@
               class="result-image"
               @click="emitImageClick(r.url)"
             />
+            <AiSign :src="r.url" />
           </div>
         </div>
       </template>
@@ -116,6 +119,8 @@
 </template>
 
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
+import { signWish, signedAddress } from '@/lib/aiSign'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { GraphRunBox } from '@/views/resona_graph_types'
@@ -142,6 +147,13 @@ function toggleText(nodeId: string) {
 
 function isClampable(text: string): boolean {
   return text.length > 220 || text.split('\n').length > 4
+}
+
+/** A film or a sound opens as a file of its own, with the sign in it where the
+ *  course shows it. */
+function fileAddress(url: string): string {
+  const wish = signWish()
+  return wish ? signedAddress(url, wish) : url
 }
 
 function emitImageClick(url: string) {
@@ -304,6 +316,7 @@ const recoveredTotal = computed(() => {
 }
 
 .result-item {
+  position: relative;
   min-width: 0;
 }
 

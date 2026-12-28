@@ -135,12 +135,12 @@
               </template>
             </FlowCard>
 
-            <!-- The explanation box at the foot of the preparing column, the
-                 platform's `.lab-note` (docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
+            <!-- The explanation of the instrument, read in the quick guide
+                 (InstrumentNote, docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
                  heading is the menu title of this surface, its text is
                  `coverBand.noteBody`, cut into paragraphs at the blank line,
                  and the titles it cites stand under it in LabReferences. -->
-            <aside class="lab-note">
+            <InstrumentNote :label="t('coverBand.referencesTitle')">
               <h3>{{ t('coverBand.modeTitle') }}</h3>
               <p
                 v-for="(para, i) in t('coverBand.noteBody').split('\n\n')"
@@ -151,7 +151,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- The three steps between the recording and the song, one column
@@ -280,6 +280,7 @@
 import { computed, onBeforeUnmount, ref, watchEffect } from 'vue'
 import ChipSelect from '@/components/ChipSelect.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import FlowCard from '@/components/FlowCard.vue'
 import PlayerStack from '@/components/PlayerStack.vue'

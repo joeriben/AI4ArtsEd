@@ -33,6 +33,9 @@ export type CanvasRunOutcome =
   | { kind: 'complete' }
   /** Terminal SSE `error` received. */
   | { kind: 'server_error' }
+  /** Terminal SSE `cancelled` received: the run was stopped (`stop()`), and the
+   *  event carries what had finished before. Not a failure. */
+  | { kind: 'cancelled' }
   /** Stream ended/tore without a terminal event. `error` present = thrown
    *  network tear; absent = clean EOF, reconnects exhausted/disabled. The
    *  Error type is safe: the tear predicate only matches Error instances. */
@@ -64,8 +67,20 @@ export interface CanvasRunHandle {
   readonly runId: string | null
   /** Highest SSE `id:` seen; -1 before the first indexed event. */
   readonly lastEventIndex: number
-  /** Abort the POST/GET transport and the reconnect loop. */
+  /** Abort the POST/GET transport and the reconnect loop. The RUN goes on: it
+   *  is a job of the server's own. */
   cancel(): void
+  /**
+   * End the run itself (POST /api/canvas/runs/<runId>/cancel, UCD-965). The
+   * stream stays open and ends with `cancelled`, so what had finished arrives.
+   *
+   * Asked before the run has its id, the stop goes out with `run_started`: the
+   * board is still at its intake, and a stream closed at that moment could
+   * leave a run behind that nobody holds. False where the stop was not taken
+   * (no run came of it, no connection, not this seat's run); true where the
+   * run is ended, also where it had ended by itself.
+   */
+  stop(): Promise<boolean>
 }
 
 const DEFAULT_RECONNECT_BACKOFFS_MS = [1000, 2000, 4000, 8000, 15000]
@@ -93,10 +108,13 @@ export function startCanvasRun(
 
   let runId: string | null = null
   let lastEventIndex = -1
+  // Settled with the run's id, or with null where the stream ended without one.
+  let toldRunId: (id: string | null) => void = () => {}
+  const whenRunId = new Promise<string | null>((resolve) => { toldRunId = resolve })
 
   // Outcome of one connection attempt. torn → the stream died without a
   // terminal event (e.g. server restart mid-run).
-  type ConsumeOutcome = 'complete' | 'server_error' | 'torn'
+  type ConsumeOutcome = 'complete' | 'server_error' | 'cancelled' | 'torn'
 
   // Drive one live connection to exhaustion. The backend sends run_started
   // FIRST (carrying run_id) so a torn stream can reconnect/recover by run_id
@@ -113,7 +131,10 @@ export function startCanvasRun(
       }
       if (event.type === 'run_started') {
         const d = event.data as { run_id?: unknown } | null
-        if (d && typeof d.run_id === 'string') runId = d.run_id
+        if (d && typeof d.run_id === 'string') {
+          runId = d.run_id
+          toldRunId(runId)
+        }
       }
       options.onEvent(event)
       // Stop consuming immediately on a terminal event: the backend closes the
@@ -121,6 +142,7 @@ export function startCanvasRun(
       // loop here closes the reader with it.
       if (event.type === 'complete') return 'complete'
       if (event.type === 'error') return 'server_error'
+      if (event.type === 'cancelled') return 'cancelled'
     }
     // The stream ended without a terminal event: torn.
     return 'torn'
@@ -172,8 +194,8 @@ export function startCanvasRun(
         // interrupted/errored run needs no more streaming.
         for (let attempt = 0; outcome === 'torn' && attempt < backoffsMs.length; attempt++) {
           const state = runId ? await fetchCanvasRunStatus(runId, baseUrl) : 'unreachable'
-          if (state === 'complete') {
-            // It finished between our drops — reconnect once to collect `complete`.
+          if (state === 'complete' || state === 'cancelled') {
+            // It ended between our drops — reconnect once to collect the event.
           } else if (state === 'interrupted' || state === 'error') {
             break // hard stop server-side; the consumer recovers what it can
           } else if (state === 'unreachable' && attempt >= 2) {
@@ -195,6 +217,7 @@ export function startCanvasRun(
 
       if (outcome === 'complete') return { kind: 'complete' }
       if (outcome === 'server_error') return { kind: 'server_error' }
+      if (outcome === 'cancelled') return { kind: 'cancelled' }
       return thrownTear ? { kind: 'torn', error: thrownTear } : { kind: 'torn' }
     } catch (e) {
       if ((e as { name?: string })?.name === 'AbortError' || signal.aborted) {
@@ -208,8 +231,21 @@ export function startCanvasRun(
     }
   }
 
+  async function stop(): Promise<boolean> {
+    const id = runId ?? await whenRunId
+    if (!id) return false
+    try {
+      const r = await fetch(`${baseUrl}/api/canvas/runs/${id}/cancel`,
+                            { method: 'POST', credentials: 'include' })
+      return r.ok
+    } catch {
+      return false
+    }
+  }
+
   return {
-    done: run(),
+    done: run().finally(() => toldRunId(null)),
+    stop,
     get runId() {
       return runId
     },

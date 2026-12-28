@@ -672,3 +672,232 @@ entries:
     annotation_en: A system study on language-guided 3D environment generation whose appendix documents
       culturally stereotyped additions during automatic prompt decomposition (background on prohibiting
       unrequested embellishments and reviewing the Build list before loading).
+- cite_key: al_badri_2017
+  authors_year_md: Al-Badri, N., & Nelles, J. N. (2017).
+  citation_rest_md: '*NefertitiHack*. In M. Allahyari & D. Rourke (Eds.), *The 3D Additivist Cookbook* (PDF S. 264–265).
+    Amsterdam: Institute of Network Cultures. https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/'
+  url: https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/
+  usages:
+  - section_id: ch3
+    annotation_de: Künstlerische Intervention und gemeinfreie Datenfreigabe zur Kritik musealer Isolierung und kolonialer
+      Besitzordnungen (Referenz für Gegen-Denkmäler in Beispiel 7).
+    annotation_en: An artistic intervention and public-domain data release critiquing museum isolation and colonial
+      regimes of possession (reference for counter-monuments in Example 7).
+- cite_key: allahyari_2017
+  authors_year_md: Allahyari, M., & Rourke, D. (Eds.) (2017).
+  citation_rest_md: '*The 3D Additivist Cookbook*. Amsterdam: Institute of Network Cultures. https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/'
+  url: https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/
+  usages:
+  - section_id: ch3
+    annotation_de: Kompendium des *#Additivism* (ausdrücklich unabhängig vom physischen 3D-Druck), das das Rezept
+      als kräftige, politische und blicktheoretische Form des Entwerfens möglicher und unmöglicher Welten bestimmt
+      (Grundlage für Beispiel 7).
+    annotation_en: Compendium of *#Additivism* (explicitly independent of physical 3D printing) defining the recipe
+      as a powerful, political, and theoretical mode of making and revising *(im)possible worlds* (foundation for
+      Example 7).
+- cite_key: allahyari_soulellis_2017
+  authors_year_md: Allahyari, M., & Soulellis, P. (2017).
+  citation_rest_md: '*Material Speculation: ISIS* / *The Distributed Monument*. In M. Allahyari & D. Rourke (Eds.),
+    *The 3D Additivist Cookbook* (PDF S. 129–131). Amsterdam: Institute of Network Cultures.'
+  url: https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/
+  usages:
+  - section_id: ch3
+    annotation_de: Digitale Rekonstruktion zwölf 2015 in Hatra und Ninive zerstörter Skulpturen als frei zirkulierende
+      *Distributed Monuments*, die Verlust gegenwärtig halten, ohne das Original zu ersetzen (sachliche Referenz
+      in Beispiel 7).
+    annotation_en: Digital reconstruction of twelve sculptures destroyed in Hatra and Nineveh in 2015 as freely
+      circulating *Distributed Monuments* that keep loss present without claiming to replace the original (reference
+      in Example 7).
+- cite_key: deswaef_2017
+  authors_year_md: Deswaef, J., & Plummer-Fernandez, M. (2017).
+  citation_rest_md: '*Shiv Integer*. In M. Allahyari & D. Rourke (Eds.), *The 3D Additivist Cookbook* (PDF S. 79–80).
+    Amsterdam: Institute of Network Cultures.'
+  url: https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/
+  usages:
+  - section_id: ch3
+    annotation_de: Bot-Projekt, das frei lizenzierte 3D-Bestände unter Wahrung ihrer Lizenzketten zu zweckfreien
+      Assemblagen verschmilzt (Referenz für Durchdringungen bei ausgeschaltetem Festkörpermodus in Beispiel 7).
+    annotation_en: A bot project fusing openly licensed 3D assets in compliance with their licence chains into non-utilitarian
+      assemblages (reference for interpenetrating bodies with Solid objects switched off in Example 7).
+- cite_key: dixon_2007
+  authors_year_md: Dixon, S. (2007).
+  citation_rest_md: '*Digital Performance: A History of New Media in Theatre, Dance, Performance Art and Installation*.
+    Cambridge, MA: MIT Press.'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Mediengeschichtliche Darstellung des Zusammenspiels von Bühnenkörper, Projektionsfläche und virtuellem
+      Raum in Theater und Installation (Hintergrund zu Prospekten und Videotafeln in Beispiel 8).
+    annotation_en: A media-historical study of the interplay between stage body, projection surface, and virtual
+      space in theatre and installation (background on upright backdrops and video panels in Example 8).
+- cite_key: fischer_lichte_2005
+  authors_year_md: Fischer-Lichte, E., Horn, C., Umathum, S., & Warstat, M. (Hrsg.) (2005).
+  citation_rest_md: '*Diskurse des Theatralen*. Tübingen: A. Francke.'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Theaterwissenschaftlicher Referenzband zu Inszenierung, Körperkonstellation, Wahrnehmungsordnung
+      und Aufführung (Bezugspunkt für Beispiel 8).
+    annotation_en: A theatre-studies reference volume on staging, bodily constellation, regimes of perception, and
+      performance (reference point for Example 8).
+- cite_key: frolunde_2012
+  authors_year_md: Frølunde, L. (2012).
+  citation_rest_md: 'Machinima Filmmaking as Culture in Practice: Dialogical Processes of Remix. In J. Fromme &
+    A. Unger (Eds.), *Computer Games and New Media Cultures* (S. 491–507). Dordrecht: Springer. https://doi.org/10.1007/978-94-007-2777-9_31'
+  url: https://doi.org/10.1007/978-94-007-2777-9_31
+  usages:
+  - section_id: ch3
+    annotation_de: Bestimmung von *Machinima* im Anschluss an Bachtin als *dialogische Autorschaft* und Neu-Assemblage
+      vorgefundener 3D-Figuren und Medienbestände über Kamera und Montage (Grundlage für Beispiel 8).
+    annotation_en: A Bakhtinian account of *machinima* as *dialogic authorship* and re-assemblage of pre-existing
+      3D figures and media assets through camera work and montage (foundation for Example 8).
+- cite_key: joerissen_2013
+  authors_year_md: Jörissen, B. (2013).
+  citation_rest_md: 'Transgressive Artikulationen. Eine Skizze zum Zusammenhang von Kunst, Medialität und Kultureller
+    Bildung. In S. Burkhardt, T. Meyer & M. Urlaß (Hrsg.), *convention.* (Kunst Pädagogik Partizipation, Bd. 3,
+    S. 97–102). München: kopaed.'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Bildungstheoretische Bestimmung prozessualer, werkförmig-szenischer und sozial-kommunikativer
+      Artikulation (*produktive Verkennung*) sowie des abduktiven Moments der Transgression (im Forschungsregal
+      der Plattform).
+    annotation_en: Educational-theoretical account of processual, formal-scenic, and socio-communicative articulation
+      (*productive misreading*) and the abductive moment of transgression (in the platform's research library).
+- cite_key: joerissen_2020
+  authors_year_md: Jörissen, B. (2020).
+  citation_rest_md: „Ästhetische Bildung“ im Regime des Komputablen. *Zeitschrift für Pädagogik*, 66(3), 341–356.
+    https://doi.org/10.25656/01:25798
+  url: https://doi.org/10.25656/01:25798
+  usages:
+  - section_id: ch3
+    annotation_de: Analyse ästhetischer Bildung als Dissens innerhalb digitaler Sichtbarkeitsordnungen (*Aufteilung
+      des Sinnlichen*), jenseits prädigitaler Freiraum-Ideale (im Forschungsregal der Plattform).
+    annotation_en: An analysis of aesthetic education as dissensus within digital regimes of visibility (*distribution
+      of the sensible*), beyond pre-digital ideals of autonomy (in the platform's research library).
+- cite_key: joerissen_2022
+  authors_year_md: Jörissen, B. (2022).
+  citation_rest_md: Digitale Sympoiesis und kulturelle Resilienz. Alternative Perspektiven auf Digitalisierung im
+    Anthropozän. *Vierteljahrsschrift für wissenschaftliche Pädagogik*, 98, 474–489. https://doi.org/10.30965/25890581-09703066
+  url: https://doi.org/10.30965/25890581-09703066
+  usages:
+  - section_id: ch3
+    annotation_de: Kollektive Bestimmung kultureller Resilienz (*Rootedness*, *Resourcefulness*, *Resistance*) und
+      gemeinsamen Hervorbringens (*Sympoiesis*) im Umgang mit digitalen Archiven und Praktiken (im Forschungsregal
+      der Plattform).
+    annotation_en: A collective conception of cultural resilience (*rootedness*, *resourcefulness*, *resistance*)
+      and shared making (*sympoiesis*) in working with digital archives and practices (in the platform's research
+      library).
+- cite_key: joerissen_2026
+  authors_year_md: Jörissen, B. (2026).
+  citation_rest_md: 'Digitalität im erziehungstheoretischen Blick. Strukturelle und epistemische Perspektiven. In
+    T. Fuchs et al. (Hrsg.), *Digitalität. Erziehungswissenschaftliche Erkundungen einer kulturellen Transformation*
+    (S. 24–40). Weinheim: Beltz Juventa.'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Erziehungstheoretische Analyse zeugmatischer Zeigebeziehungen an einer gemeinsamen Sache (im
+      Anschluss an Sünkel), medialer Unsichtbarkeit im Vollzug und der Ordnung des Blicks (im Forschungsregal der
+      Plattform).
+    annotation_en: An educational-theoretical analysis of zeugmatic pointing relations around a shared matter (following
+      Sünkel), medial invisibility in performance, and the ordering of the gaze (in the platform's research library).
+- cite_key: joerissen_baumann_2025
+  authors_year_md: Jörissen, B., & Baumann, V. (2025).
+  citation_rest_md: 'Generative Künstliche Intelligenz: Ästhetische Medienbildung als kritische Intervention. In
+    S. Brand, S. Eder, M. Gerstmann, A. Spengler & E.-H. Tappe (Hrsg.), *Zwischen Kunst und Künstlichkeit* (Schriften
+    zur Medienpädagogik 61, S. 3–27). München: kopaed.'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Systematisierung von *Imaginary*, *Cognitive*, *Artistic* und *Cultural Reframing* als kritisch-intervenierende
+      Praxen ästhetischer Medienbildung ohne Substitution künstlerischer Subjektivität (im Forschungsregal der Plattform).
+    annotation_en: A systematization of *Imaginary*, *Cognitive*, *Artistic*, and *Cultural Reframing* as critical-intervening
+      practices of aesthetic media education without substituting artistic subjectivity (in the platform's research
+      library).
+- cite_key: joerissen_klepacki_2026
+  authors_year_md: Jörissen, B., & Klepacki, L. (2026).
+  citation_rest_md: „Cultural Resilience“ and the Cultivation of a Postdigital Planetary Dissensus. In J. Engel
+    & C. Wulf (Eds.), *Planetary Awareness in the Anthropocene. Frameworks for Action* (Manuskriptfassung im Druck,
+    S. 1–18).
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Begründung kuratorischer Sorge und kritischer Datenpraktiken gegenüber extraktiver Kommodifizierung
+      kultureller Bestände im Horizont postdigitaler Bildungstheorie.
+    annotation_en: A foundation for curatorial care and critical data practices against the extractive commodification
+      of cultural collections within postdigital educational theory.
+- cite_key: joerissen_et_al_2025
+  authors_year_md: Jörissen, B., Klepacki, L., Flasche, V., & Zahn, M. (2025).
+  citation_rest_md: 'Wahrnehmungskrisen. „Generative Künstliche Intelligenz“ als Herausforderung pädagogischer und
+    erziehungswissenschaftlicher Wahrnehmungsweisen. In T. Sturm et al. (Hrsg.), *Krisen und Transformationen: Anschlüsse
+    an den 29. Kongress der Deutschen Gesellschaft für Erziehungswissenschaft* (S. 419–430). Opladen: Verlag Barbara
+    Budrich. https://doi.org/10.2307/jj.26657240'
+  url: https://doi.org/10.2307/jj.26657240
+  usages:
+  - section_id: ch3
+    annotation_de: Analyse der Ersetzung gestalthafter Phänomenalität und des *verisimile* durch das statistische
+      *probabile* opaker Vektorräume sowie bildlicher, filmischer und performativer Formen kritischer Reflexivität
+      (im Forschungsregal der Plattform).
+    annotation_en: An analysis of the replacement of gestalt phenomenality and the *verisimile* by the statistical
+      *probabile* of opaque vector spaces, alongside pictorial, filmic, and performative modes of critical reflexivity
+      (in the platform's research library).
+- cite_key: joerissen_marotzki_2009
+  authors_year_md: Jörissen, B., & Marotzki, W. (2009).
+  citation_rest_md: '*Medienbildung. Eine Einführung. Theorie, Methoden, Analysen*. Bad Heilbrunn: Klinkhardt.'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Grundlegung der Strukturalen Medienbildung (Lernen I/II und Bildung I/II, Wissens-, Handlungs-,
+      Grenz- und Biographiebezug, Nicht-Substituierbarkeit bildlicher Artikulation und *mise-en-scène*).
+    annotation_en: Foundational work of Structural Media Education (Learning I/II and *Bildung* I/II, knowledge,
+      action, boundary, and biographical references, non-substitutability of visual articulation, and *mise-en-scène*).
+- cite_key: meyer_2014
+  authors_year_md: Meyer, T. (2014).
+  citation_rest_md: '*Postironischer Realismus. Zum Bildungspotenzial von Cultural Hacking* (Manuskriptfassung,
+    PDF S. 1–10).'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Bestimmung des *Cultural Hacking* als explorativen Eingriff in der Haltung eines *ironischen
+      Ernsts*, der bestehende Formate ernsthaft aufgreift und im Gebrauch verschiebt (im Forschungsregal der Plattform).
+    annotation_en: An account of *Cultural Hacking* as exploratory intervention in an attitude of *ironic seriousness*
+      that adopts existing formats seriously and shifts them through use (in the platform's research library).
+- cite_key: moersch_2021
+  authors_year_md: Mörsch, C. (2021).
+  citation_rest_md: '*Decolonizing Arts Education. Skizze zu einer diskriminierungskritischen Aus- und Weiterbildung
+    an der Schnittstelle von Bildung und Künsten* (Dossier in der Wissensbibliothek, aufbauend auf einem Kölner
+    Tagungsvortrag vom Mai 2017).'
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Diskriminierungskritische Befragung von Kanon, Methoden und institutionellen Strukturen in der
+      Kunst- und Kulturvermittlung (im Forschungsregal der Plattform).
+    annotation_en: An anti-discriminatory inquiry into canon, methods, and institutional structures in arts and
+      cultural education (in the platform's research library).
+- cite_key: pinkert_2017
+  authors_year_md: Pinkert, U. (2017).
+  citation_rest_md: 'Das Wissen der Künste innerhalb künstlerischer (theatraler) Verfahren. Vortrag auf der Jahrestagung
+    der Wissensplattform Kulturelle Bildung Online (PDF S. 1–11). Wolfenbüttel: Bundesakademie für Kulturelle Bildung.
+    https://doi.org/10.25529/92552.299'
+  url: https://doi.org/10.25529/92552.299
+  usages:
+  - section_id: ch3
+    annotation_de: Theaterpädagogische Grundlegung künstlerischer Forschung als *Praxis des Unterscheidens* und
+      als pädagogisch gerahmtes *Experimentalsystem* vom Nicht-Wissen zur performativen Form (im Forschungsregal
+      der Plattform).
+    annotation_en: A theatre-pedagogical foundation of artistic inquiry as a *practice of distinguishing* and a
+      pedagogically framed *experimental system* leading from not-knowing to performative form (in the platform's
+      research library).
+- cite_key: wagner_2022
+  authors_year_md: Wagner, E. (2022).
+  citation_rest_md: Von der Entmachtung des westlichen Blicks. Eine Prognose zum Ende der documenta als Ausstellungsformat.
+    *Kunst + Unterricht*, 459/460, 72–73.
+  url: null
+  usages:
+  - section_id: ch3
+    annotation_de: Kunstpädagogische Analyse der Verschiebung des westlich dominierten Kunstsystems hin zu kollektiver
+      Praxis und zur Historisierung der Trennung von autonomer Skulptur und Gebrauchsgegenstand (im Forschungsregal
+      der Plattform unter der Vorabkennung `wagner-2021`).
+    annotation_en: An art-educational analysis of the shift in the Western-dominated art system toward collective
+      practice and the historicization of separating autonomous sculpture from everyday use (filed in the platform's
+      research library under `wagner-2021`).

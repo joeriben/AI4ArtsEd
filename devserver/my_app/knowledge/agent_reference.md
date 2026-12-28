@@ -379,9 +379,11 @@ Unter **Bibliothek** stehen frei lizenzierte Objekte und Bodenflächen (**Unterg
 
 Auf Flow verbinden sich offene Werkpraxis und kritische Arbeit am medialen Apparat: Beim räumlichen Ausbreiten, Vergleichen, Verwerfen und Kuratieren ganzer Serien fällen Beteiligte fortlaufend eigene ästhetische Urteile, und über *Prompt Interception* bleibt die sprachliche Übersetzungsschicht zwischen Ausgangsidee und Generator als les- und umschreibbarer Zwischentext zugänglich. Kunst- und medienpädagogisch schließt diese Anlage an Bestimmungen des Interfaces als produktiven Spiel- und Differenzraums (Fritzsche, 2016) sowie an Perspektiven einer *Post Internet Art Education* (Meyer & Jörissen, 2018) an.
 
+Die räumliche Arbeit im **3D-Studio** steht in einer künstlerischen und bildungstheoretischen Diskussion über Kopie, Besitz, Gebrauch und die Ordnung des Blicks (Jörissen & Marotzki, 2009; Jörissen, 2013, 2020, 2026; Jörissen & Baumann, 2025). Im *3D Additivist Cookbook* gelten Rezepte als Form des Machens, Teilens und Überarbeitens möglicher und unmöglicher Welten (Allahyari & Rourke, 2017, PDF S. 5): *Material Speculation: ISIS* rekonstruiert zwölf 2015 in Hatra und Ninive zerstörte Werke als frei zirkulierende *Distributed Monuments* (Allahyari & Soulellis, 2017, PDF S. 129–131), *NefertitiHack* wendet sich gegen koloniale Besitzvorstellungen (Al-Badri & Nelles, 2017, PDF S. 264–265; vgl. Mörsch, 2021; Wagner, 2022), und *Shiv Integer* verschmilzt frei lizenzierte Modelle zu zweckfreien Assemblagen (Deswaef & Plummer-Fernandez, 2017, PDF S. 79–80; zum *ironischen Ernst* des *Cultural Hacking* Meyer, 2014). Für szenische Konstellationen und Kamerafahrten lassen sich die Geschichte digitaler Performance (Dixon, 2007; Fischer-Lichte et al., 2005) sowie die *dialogische Autorschaft* der *Machinima* (Frølunde, 2012) heranziehen, während Pinkert (2017) am Theater zeigt, wie eine pädagogische Rahmung künstlerisches Forschen aus dem Nicht-Wissen heraus trägt. Bildungstheoretisch eröffnet die bleibende, rücknehmbare Einzelsetzung im Raum (im Unterschied zur statistischen Gesamtberechnung des *probabile*, Jörissen et al., 2025, sowie zu typischen Leerstellen sprachmodellgestützter Raumentwürfe, Yang et al., 2024; Xu et al., 2026; Luo et al., 2026; Ning et al., 2026) Gelegenheiten gemeinsamer Hervorbringung und kuratorischer Sorge am Bestand (Jörissen, 2022; Jörissen & Klepacki, 2026).
+
 Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-Nutzung generativer Verfahren präsent. Anhand schulischer Wettbewerbsdebatten und manueller Nachschöpfungen arbeitet Lin (2025) heraus, dass künstlerische Tragfähigkeit innerhalb materiell-medialer Verschränkungen auf verantwortlicher Auseinandersetzung mit jeder einzelnen Werkphase beruht. Im Bildungssystem gelten die subjektzentrisch verfassten rechtlichen Vorgaben für Urheberschaft und pädagogische Verantwortung auf einer eigenen verbindlichen Ebene. Innere Modellberechnungen und systematische Verzerrungen lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen. Übergreifende gesellschaftliche, ökonomische und ökologische Bedingungen generativer Infrastruktur lassen sich nicht allein am Einzelinstrument untersuchen und werden daher begleitend (etwa ausgehend von der Leistungs- und CO₂-Anzeige in der Kopfzeile) thematisiert.
 
-*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.
+*[AI-Literacy](https://doi.org/10.1787/65cd27d4-en):* *Create* 1–4, *Engage* 3, *Manage* 1–4, *Shape* 1–3.
 
 <!-- section:latent_lab_overview -->
 ## Latent Lab: purpose, shared operation and the Overview map
@@ -802,7 +804,7 @@ In Canvas Workflow wird über das einzelne Medienergebnis hinaus die Verschaltun
 
 ## Anhang · Übersichtsmatrizen zum AI-Literacy-Referenzrahmen
 
-Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix (`docs/use_reports/v1.3/ailit_matrix.html`, Stand Fassung 1.3 aus 33 Nutzungsberichten mit 134 Unterrichtsszenarien einschließlich aller 44 Handbuch-Unterrichtsbeispiele) für den Druck wieder. Maßgeblich bleibt die Richtung von ATELIER zum Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)): Ausgewiesen ist je Zelle die Zahl der Zuordnungseinträge über alle 33 Nutzungsberichte für direkte Entsprechungen (**fett**, Kategorie *a*) und für Entsprechungen mit dokumentierter Anpassung oder Einschränkung (*+Zahl* beziehungsweise *kursiv*, Kategorie *b*). In Bericht `06` liegt für *Engage 3 Intermediate* neben dem direkten Treffer zusätzlich ein Einschränkungsvermerk vor.
+Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix (`docs/use_reports/v1.3/ailit_matrix.html`, Stand Fassung 1.3 aus 33 Nutzungsberichten mit 136 Unterrichtsszenarien einschließlich aller 46 Handbuch-Unterrichtsbeispiele) für den Druck wieder. Maßgeblich bleibt die Richtung von ATELIER zum Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)): Ausgewiesen ist je Zelle die Zahl der Zuordnungseinträge über alle 33 Nutzungsberichte für direkte Entsprechungen (**fett**, Kategorie *a*) und für Entsprechungen mit dokumentierter Anpassung oder Einschränkung (*+Zahl* beziehungsweise *kursiv*, Kategorie *b*). In Bericht `06` liegt für *Engage 3 Intermediate* neben dem direkten Treffer zusätzlich ein Einschränkungsvermerk vor.
 
 ### A.1 Matrix 1 · Kompetenzen und Niveaustufen
 
@@ -820,25 +822,25 @@ Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix 
 | Create 1 | Neue Sichtweisen und Ansätze ausgehend von eigenen Ideen erproben | **4** *+1* | **4** | **1** | **9** *+1* |
 | Create 2 | Ideen mit verschiedenen KI-Systemen entwerfen und kombinieren | **2** | **9** | **1** | **12** |
 | Create 3 | Generative KI gezielt für Rückmeldung, Überarbeitung und Reflexion steuern | · | **3** | **1** | **4** |
-| Create 4 | Authentizität von Inhalten und Urheberrecht im KI-Kontext prüfen | **4** | **1** *+1* | **3** | **8** *+1* |
+| Create 4 | Authentizität von Inhalten und Urheberrecht im KI-Kontext prüfen | **4** | **1** *+1* | **4** | **9** *+1* |
 | **Manage** | | | | | |
-| Manage 1 | Aufgabenbezogen für oder gegen den Einsatz von KI entscheiden | **1** *+1* | · | · | **1** *+1* |
-| Manage 2 | Passende KI-Verfahren durch Vergleich ihrer Funktionsweise auswählen | **1** | · | · | **1** |
+| Manage 1 | Aufgabenbezogen für oder gegen den Einsatz von KI entscheiden | **1** *+1* | · | **1** | **2** *+1* |
+| Manage 2 | Passende KI-Verfahren durch Vergleich ihrer Funktionsweise auswählen | **1** | **1** | · | **2** |
 | Manage 3 | Aufgaben in menschliche Arbeit und KI-Teilschritte zerlegen | · | **2** | **1** | **3** |
 | Manage 4 | KI-Einsatz über den gesamten Arbeitsprozess beobachten und auswerten | **1** | **8** | · | **9** |
 | **Shape** | | | | | |
-| Shape 1 | Bestimmung, Adressaten und Grenzen eines KI-Systems untersuchen | **2** | **4** *+5* | **1** | **7** *+5* |
+| Shape 1 | Bestimmung, Adressaten und Grenzen eines KI-Systems untersuchen | **2** | **4** *+5* | **2** | **8** *+5* |
 | Shape 2 | KI-Systeme anhand definierter Kriterien und Testfälle prüfen | **8** | **11** | **1** *+2* | **20** *+2* |
 | Shape 3 | Einfluss von Datenauswahl und Informationsfluss beim Entwurf beachten | **3** | *+1* | **5** | **8** *+1* |
 | Shape 4 | KI-Systeme im Hinblick auf menschliches und gesellschaftliches Wohl verbessern | · | **1** | · | **1** |
-| **Summe** | **Alle Zuordnungseinträge über 33 Berichte** | **53** *+4* | **88** *+11* | **25** *+7* | **166** *+22* |
+| **Summe** | **Alle Zuordnungseinträge über 33 Berichte** | **53** *+4* | **89** *+11* | **28** *+7* | **170** *+22* |
 | **Darüber** | Eigenständige künstlerisch-pädagogische Beiträge jenseits aller 19 Kompetenzen | | | | **29/33** |
 
 ### A.2 Matrix 2 · Arbeitsbereiche und Instrumente nach Kompetenzen
 
 | Arbeitsbereich / Instrument | E1 | E2 | E3 | E4 | E5 | E6 | E7 | C1 | C2 | C3 | C4 | M1 | M2 | M3 | M4 | S1 | S2 | S3 | S4 | Darüber |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 01 Flow | · | · | **A** | · | · | · | · | **I****A** | **B****I****A** | **I****A** | **I** | · | · | **A** | **I** | · | **B** | **A** | · | ● |
+| 01 Flow | · | · | **A** | · | · | · | · | **I****A** | **B****I****A** | **I****A** | **I****A** | **A** | **I** | **A** | **I** | **A** | **B** | **A** | · | ● |
 | 02 Together | · | · | **B** | · | · | · | · | · | · | · | · | *B* | · | **I** | **I** | · | · | · | · | ● |
 | 03 Challenge | · | · | · | · | · | · | **I** | **B****I** | · | · | *I* | · | · | · | · | *I* | · | · | · | ● |
 | 04 Canvas Workflow | · | **I** | **A** | · | · | **I** | · | · | **I** | **I** | · | · | · | **I** | **B****I** | · | **B***A* | · | · | ● |

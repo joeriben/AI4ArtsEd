@@ -367,15 +367,20 @@ def compose(
         device_id=device_id,
         base_path=base_path,
     )
-    filename = recorder.save_entity(
-        COMPOSITION_ENTITY_TYPE,
-        media_bytes,
-        metadata={
-            "format": out_fmt,
-            "pp_operation": operation_id,
-            "composed_from": composed_from,
-        },
+    metadata = {
+        "format": out_fmt,
+        "pp_operation": operation_id,
+        "composed_from": composed_from,
+    }
+    # A piece laid out of an edited picture is an edited one as well; ffmpeg
+    # does not carry the marking of a still into the film it makes of it.
+    from my_app.services.watermark_service import (
+        DIGITAL_SOURCE_TYPE_MODIFIED, disclosed_source_type,
     )
+    if any(disclosed_source_type(path.read_bytes()) == DIGITAL_SOURCE_TYPE_MODIFIED
+           for path in resolved.values()):
+        metadata["digital_source_type"] = DIGITAL_SOURCE_TYPE_MODIFIED
+    filename = recorder.save_entity(COMPOSITION_ENTITY_TYPE, media_bytes, metadata=metadata)
 
     logger.info(
         f"[POST-PROD] {operation_id} -> run {run_id} ({filename}), "

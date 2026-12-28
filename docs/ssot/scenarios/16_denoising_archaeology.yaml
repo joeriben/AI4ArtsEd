@@ -231,12 +231,12 @@ scenarios:
     the run, in their own words and without a human trait; for U-Net and MMDiT the sentence comes from the
     note''s two sentences and from the two runs. The sentences are read aloud and tested by another pair against
     the surface; a sentence that cannot be checked there is rewritten. Then the class reads what the platform
-    says the Latent Lab is for, in the Help''s description of the lab, and writes the first line of the glossary:
+    says the Latent Lab is for, in the header-anchored Quick Guide and SSoT directory entry for the Latent Lab, and writes the first line of the glossary:
     what this instrument does, for whom, and what it cannot do (one picture per run, 10 to 50 steps, two nets).
     Sequence: 10 min list; 30 min controls and runs; 20 min sentences; 15 min testing; 15 min the first line.
     Subject link: the vocabulary of generative AI, learned from the control that carries each word; description.
-    Uncertainty: I did not change CFG and the negative prompt, and the Help''s description of the lab was
-    not opened on this surface.'
+    Uncertainty: I did not change CFG and the negative prompt, and the former Help description of the lab (`DocGuideLatentLab`, replaced in December 2026 by the
+    header-anchored Quick Guide and SSoT directory entry) was not opened during the 2026-11-02 run on this surface.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S8)
   direct_a:
@@ -262,7 +262,7 @@ ailit_mapping:
   - competence: Shape 1
     level: Intermediate
     justification_en: 'S8: the glossary''s first line names what the instrument does, for whom (read from
-      the platform''s description of the Latent Lab in the Help) and what it cannot do, and the sentences
+      the header-anchored Quick Guide and SSoT directory entry for the Latent Lab) and what it cannot do, and the sentences
       per term name the inputs (prompt, negative prompt, seed, steps, CFG, backbone) and how the output comes
       about; the framework''s classroom example has learners identify a tool''s primary task and explain what
       input it uses and how the outputs execute the task.'

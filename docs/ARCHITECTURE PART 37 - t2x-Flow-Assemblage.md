@@ -224,6 +224,20 @@ Gefragt wird pro Karte (`?type=<medium>`), erst wenn eine Rückseite aufgeht.
 - **Stufe.** Eine Fläche gilt für die lockerste Stufe, auf der eine ihrer Speicherungen entstand (`looser_level`): Wird die Stufe eines Kurses verschärft, während eine Seite offen ist, oder antwortet die Stufenauflösung bei einem Fehler mit der strengsten, bleibt die lockerere Stufe an der Fläche. Eine Fläche einer lockereren Stufe als der der Sitzung kommt nicht zurück (`run_opens_at`, Antwort `held`); die Seite beginnt leer und sagt das mit ihrer Speicherung, und der Server hält deren Fläche dann auf der Stufe der Sitzung.
 - **Löschen.** Die Fläche geht mit dem Kurs, mit allen Flächen seiner Plätze und Kursleitungen (`drop_in_course`), und mit dem Konto (`drop_owned`); eine Speicherung, die dabei noch unterwegs war, verweigert der Server (410 `gone`). Unter der Aufbewahrung von 24 Stunden (`RESEARCH_DATA_RETENTION = "24h"`) trägt eine neue Fläche den Stempel ihrer ersten Speicherung und geht 24 Stunden danach (`research_retention.sweep_boards`). Eine Fläche, die der Server nicht mehr hält, verschwindet auch von einer offenen Seite, sobald diese speichert oder nach vorn kommt, und wird nicht neu geschrieben.
 
+## Seitenverhältnis, Auflösung und Dauer am Modell-Chip (2026-12-24)
+
+**Beleg:** `devserver/my_app/services/run_choices.py`, `devserver/my_app/lab/output_limits.py`, `lib/runChoices.ts`, `components/FlowParams.vue`, `views/x2x_flow.vue` (`namedModel`, `paramRows`, `RunOrigin.params`). Auftrag vom 2026-12-23: „eine Liste mit Parametern die gewählt werdne können / < 1:1 > / < 1k >“.
+
+- **Quelle.** Was ein Modell anbietet, steht an seiner Output-Config (`meta.choices`: `ratio`, `size`, `seconds`, je mit Stufen und Vorgabe; `null` heißt, dass das erste Bild oder der Prompt entscheidet; `up_to` ist die längste Dauer bei einer Auflösung). `GET /api/schema/output-cards` reicht es der Seite. Eine Config ohne `choices` hat keinen Chip.
+- **Grenzen.** `users.output_limits` hält je Kursleitung die höchste Auflösung für Bild und Video und ob eine Dauer wählbar ist; neue Konten beginnen mit 2k, 480p, ohne Dauer. Wessen Einstellung gilt, ist dieselbe Regel wie bei der KI-Kennzeichnung (`Snapshot.output_limits`). Die Seite zeigt nur Stufen innerhalb der Grenzen, der Server senkt einen höheren Wert auf die Grenze.
+- **Lauf.** Die Seite schickt `aspect_ratio`, `size` und `seconds` nur, wo sie von der Vorgabe abweichen. Ein Lauf ohne eine Wahl hat deshalb denselben Graphen wie bisher und trifft den Speicher der Standard-Outputs. `run_choices.params_of` rechnet Breite, Höhe und die Länge aus; einen Wert, den das Modell nicht anbietet, beantwortet die Route mit 400. Ein Lauf mit gewählten Werten hat keine Zeitgrenze (`timeout=None`).
+- **Fläche statt Kante.** Eine Auflösung ist eine Fläche (1k = 1024², 2k = 2048²): 21:9 bei 2k hat so viele Bildpunkte wie 1:1 bei 2k. Wo der Hersteller feste Formate nennt (Wan 2.2), stehen sie in `pixels`.
+- **Ein Lauf, der nur für einen anderen vorsorgt** (das Bild vor einem 3D-Objekt), nimmt keine Werte mit, ebenso ein Lauf eines anderen Modells als des beim Druck genannten.
+- **Zurück auf die Vorgabe** heißt nicht gewählt: Das nächste Modell derselben Sorte läuft dann mit seiner eigenen Vorgabe.
+- **Startwert.** Die Werte gehören zum Schlüssel der Seed-Automatik: Wer nur das Seitenverhältnis ändert, behält den Startwert.
+- **Dauer des Laufs.** Die Schleuse misst Läufe mit gewählter Auflösung oder Dauer getrennt (`current_workload`, „flux2 @ 2k“); sonst stünde in der Zeitangabe der Mittelwert aus beiden.
+- **Klang.** Die gewählte Dauer gilt vor der, die die Adaption in den Prompt schreibt (`chosen_seconds`).
+
 ## Verwandte Parts
 
 - PART 01 — 4-Stage Orchestration Flow (bleibt unverändert)

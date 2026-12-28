@@ -1,8 +1,8 @@
 /**
  * The version of the conditions of use is the date its wording was last
  * changed, as the server names it ("2026-03-17", TERMS_VERSION in
- * devserver/my_app/lab/terms.py). The sign-in page and "My area" show it as a
- * date in the reader's language (views/LoginView.vue, views/AccountView.vue).
+ * devserver/my_app/lab/terms.py). The sign-in page and the settings show it as a
+ * date in the reader's language (views/LoginView.vue, components/LeaderSettings.vue).
  */
 
 /** The version as a date in `locale`; the version as given where it is no

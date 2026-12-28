@@ -149,7 +149,7 @@
             <p v-if="errorMessage" class="lab-prep-err">{{ errorMessage }}</p>
             <p v-if="perspectiveError" class="lab-prep-err">{{ perspectiveError }}</p>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.algebra.referencesTitle')">
               <h3>{{ t('latentLab.imageLab.tabs.algebra.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.algebra.noteBody').split('\n\n')"
@@ -160,7 +160,7 @@
                 :title="t('latentLab.algebra.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="lab-plot">
@@ -180,7 +180,7 @@
                       :is-favorited="isFavorited"
                       :label="t('latentLab.algebra.referenceLabel')"
                       @toggle-favorite="toggleFavorite"
-                      @print="printMedia(referenceImage ? `data:image/png;base64,${referenceImage}` : '')"
+                      @print="printMedia(referenceImage ? `data:image/png;base64,${referenceImage}` : '', { runId })"
                       @download="downloadReference"
                     />
                   </div>
@@ -202,7 +202,7 @@
                       :is-favorited="isFavorited"
                       :label="t('latentLab.algebra.resultLabel')"
                       @toggle-favorite="toggleFavorite"
-                      @print="printMedia(resultImage ? `data:image/png;base64,${resultImage}` : '')"
+                      @print="printMedia(resultImage ? `data:image/png;base64,${resultImage}` : '', { runId })"
                       @download="downloadResult"
                     />
                   </div>
@@ -247,6 +247,7 @@ import { useFavoritesStore } from '@/stores/favorites'
 import { useLatentLabRecorder, type InstrumentRun } from '@/composables/useLatentLabRecorder'
 import { useInstrumentRuns } from '@/composables/useInstrumentRuns'
 import type { DrawerItem } from '@/components/canvas/OutputDrawer.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useDetailsState } from '@/composables/useDetailsState'
 import { usePageContextStore } from '@/stores/pageContext'
@@ -774,11 +775,6 @@ const folded = ref(false)
   color: rgba(255, 255, 255, 0.55);
   letter-spacing: 0.08em;
 }
-
-/* The titles with their DOI, at the foot of the column. The box is the
-   platform's note box; there is no prose above them on this surface, so it
-   carries the references alone. */
-.lab-note { flex: 0 0 auto; }
 
 /* The klappe of the instruments is the platform's and stands in
    assets/flow-stage.css (`details.advanced-settings` + `.settings-grid`). */

@@ -2,7 +2,7 @@ import { ref, computed } from 'vue'
 import i18n from '@/i18n'
 import { defineStore } from 'pinia'
 import { useDeviceId } from '@/composables/useDeviceId'
-import { startCanvasRun } from '@/composables/useCanvasRunStream'
+import { startCanvasRun, type CanvasRunHandle } from '@/composables/useCanvasRunStream'
 import { readSseFrames } from '@/lib/sseStream'
 import { canvasFileStem, givenName } from '@/lib/canvasFile'
 import { nodeDefaults } from '@/lib/canvasNodeDefaults'
@@ -188,6 +188,12 @@ export const useCanvasStore = defineStore('canvas', () => {
 
   /** Whether we're in execution mode (read-only canvas) */
   const isExecuting = ref(false)
+
+  /** The single run that is out, for its stop (`cancelExecution`). */
+  let runHandle: CanvasRunHandle | null = null
+
+  /** The stop of the single run was asked for and the run has not ended yet. */
+  const isStopping = ref(false)
 
   /** Execution results from backend (nodeId -> result) */
   const executionResults = ref<Record<string, {
@@ -959,6 +965,42 @@ export const useCanvasStore = defineStore('canvas', () => {
   }
 
   /**
+   * Take down the record a run ended with. `complete`, `error` and `cancelled`
+   * carry the same one (services/canvas_run_service.py).
+   */
+  function takeRunRecord(data: {
+    results?: Record<string, unknown>
+    collectorOutput?: typeof collectorOutput.value
+    cardMeta?: typeof cardMeta.value
+    executionOrder?: string[]
+  }) {
+    // Held back for the staged release (startBubbleAnimation).
+    hiddenResults.value = (data.results as typeof hiddenResults.value) || {}
+    executionResults.value = {}
+    collectorOutput.value = data.collectorOutput || []
+    cardMeta.value = data.cardMeta || {}
+    executionOrder.value = data.executionOrder || []
+  }
+
+  /**
+   * Stop the single run that is out (UCD-965, 2026-12-28). The server ends what
+   * the run has on the card and starts no further node; the run ends with what
+   * had finished, and without an error.
+   *
+   * False where nothing was stopped: no run is out, it is being stopped
+   * already, or the server did not take the stop. The trigger can be pressed
+   * again then.
+   */
+  async function cancelExecution(): Promise<boolean> {
+    const handle = runHandle
+    if (!handle || isStopping.value) return false
+    isStopping.value = true
+    const taken = await handle.stop()
+    if (!taken && runHandle === handle) isStopping.value = false
+    return taken
+  }
+
+  /**
    * Start workflow execution with SSE streaming
    * Real-time progress updates arrive via SSE
    */
@@ -1063,12 +1105,7 @@ export const useCanvasStore = defineStore('canvas', () => {
                   executionOrder: string[]
                 }
 
-                // Store results hidden for staged animation release
-                hiddenResults.value = data.results as typeof hiddenResults.value || {}
-                executionResults.value = {}  // Keep empty - animation will populate
-                collectorOutput.value = data.collectorOutput || []
-                cardMeta.value = data.cardMeta || {}
-                executionOrder.value = data.executionOrder || []
+                takeRunRecord(data)
 
                 if (executionState.value) {
                   executionState.value.status = 'completed'
@@ -1106,11 +1143,7 @@ export const useCanvasStore = defineStore('canvas', () => {
                   executionOrder?: string[]
                 }
                 error.value = data.message || 'Execution failed'
-                hiddenResults.value = (data.results as typeof hiddenResults.value) || {}
-                executionResults.value = {}
-                collectorOutput.value = data.collectorOutput || []
-                cardMeta.value = data.cardMeta || {}
-                executionOrder.value = data.executionOrder || []
+                takeRunRecord(data)
                 if (executionState.value) {
                   executionState.value.status = 'failed'
                   executionState.value.endTime = Date.now()
@@ -1129,10 +1162,26 @@ export const useCanvasStore = defineStore('canvas', () => {
                 startBubbleAnimation()
                 break
               }
+
+              case 'cancelled': {
+                // Stopped: what had finished stands on the board at once, with
+                // no replay after the press that ended the run, and the node
+                // it was stopped in stands as if it had not run.
+                takeRunRecord(event.data as Parameters<typeof takeRunRecord>[0])
+                stopBubbleAnimation()
+                if (executionState.value) {
+                  executionState.value.status = 'interrupted'
+                  executionState.value.endTime = Date.now()
+                }
+                currentProgress.value = null
+                console.log('[Canvas] Execution stopped')
+                break
+              }
             }
           }
         }
       )
+      runHandle = handle
 
       const outcome = await handle.done
       if (outcome.kind === 'transport_error' || (outcome.kind === 'torn' && outcome.error)) {
@@ -1148,11 +1197,14 @@ export const useCanvasStore = defineStore('canvas', () => {
         currentProgress.value = null
         console.error('[Canvas] Execution fetch error:', err)  // logs the raw value, as before
       }
-      // 'complete' / 'server_error': state was already set inside onEvent.
+      // 'complete' / 'server_error' / 'cancelled': state was already set inside onEvent.
       // torn WITHOUT error (clean EOF, no terminal event): legacy no-op — error
       // stays null and executionState stays 'running' (preserved quirk).
-      // 'aborted' cannot occur (this consumer never calls cancel()).
+      // 'aborted' cannot occur: this consumer stops the RUN (cancelExecution)
+      // and never closes its stream.
     } finally {
+      runHandle = null
+      isStopping.value = false
       isExecuting.value = false
     }
   }
@@ -1307,6 +1359,7 @@ export const useCanvasStore = defineStore('canvas', () => {
     error: computed(() => error.value),
     executionState: computed(() => executionState.value),
     isExecuting: computed(() => isExecuting.value),
+    isStopping: computed(() => isStopping.value),
     executionResults: computed(() => executionResults.value),
     collectorOutput: computed(() => collectorOutput.value),
     collectorStem: computed(() => collectorStem.value),
@@ -1360,6 +1413,7 @@ export const useCanvasStore = defineStore('canvas', () => {
 
     // Execution
     executeWorkflow,
+    cancelExecution,
 
     // Batch execution
     isBatchExecuting: computed(() => isBatchExecuting.value),

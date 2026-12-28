@@ -14,6 +14,8 @@ Migration Status:
 - Now has complete media handling - no longer depends on MediaStorage for downloads
 """
 
+import contextlib
+import copy
 import json
 import logging
 import os
@@ -114,6 +116,17 @@ INPUT_IMAGE_KEY = "had_input_image"
 # (LivePipelineRecorder.record_input_pictures, #174).
 INPUT_PICTURES_KEY = "input_pictures"
 
+# Whether one of the pictures the present generation took in was a person's
+# own, or made out of one (media_ref.is_own_picture). The picture or the film
+# it makes is then marked as edited with AI and not as generated. Written with
+# the pictures, because an upload does not stay on the disk for good.
+OWN_PICTURE_KEY = "from_own_picture"
+
+# What of a run is a picture or a film in its own right. The preview of a 3D
+# model is a view of the model and shows nobody's photograph.
+_PICTURE_OUTPUTS = ("output_image", "output_image_composite", "output_video")
+_PREVIEW_BACKEND = "blender_preview"
+
 
 class SafetyRefusal(Exception):
     """Raised where a recorded output may not be handed out.
@@ -159,6 +172,15 @@ def public_entity(entity: dict) -> dict:
         "safe": meta[SAFETY_VERDICT_KEY].get("safe")
     }
     return trimmed
+
+
+def one_folder(name: str) -> str:
+    """`name`, where it names one folder; a `ValueError` where it leads through
+    several or out of its place. The device's id comes from the browser, and so
+    does a canvas node's, which ends the id of its run (canvas_executor)."""
+    if name in ("", ".", "..") or Path(name).name != name:
+        raise ValueError(f"not the name of a folder: {name!r}")
+    return name
 
 
 def _kind_of(entity_type) -> str:
@@ -370,12 +392,12 @@ class LivePipelineRecorder:
         """
         import uuid as uuid_module
 
-        self.run_id = run_id
+        self.run_id = one_folder(run_id)
         self.config_name = config_name
         self.safety_level = safety_level
         self.user_id = user_id
         # Generate unique device_id if not provided
-        self.device_id = device_id or f"dev_{uuid_module.uuid4().hex[:12]}"
+        self.device_id = one_folder(device_id or f"dev_{uuid_module.uuid4().hex[:12]}")
 
         # Setup folder structure with date-based organization
         if base_path is None:
@@ -476,11 +498,30 @@ class LivePipelineRecorder:
         in (`INPUT_IMAGE_KEY`); which ones, and under which input, was in no
         file of the run (#174). A later generation of the same run that takes
         none in leaves the list as it stands.
+
+        Whether one of them is a person's own (`OWN_PICTURE_KEY`) is said for
+        the generation that follows, so one that takes none in takes it back.
         """
         if not pictures:
+            if self.metadata.get(OWN_PICTURE_KEY):
+                self.metadata[OWN_PICTURE_KEY] = False
+                self._save_metadata()
             return
+        from my_app.utils.media_ref import is_own_picture
         self.metadata[INPUT_PICTURES_KEY] = list(pictures)
+        self.metadata[OWN_PICTURE_KEY] = any(
+            is_own_picture(picture.get("ref"), level=self.safety_level) for picture in pictures)
         self._save_metadata()
+
+    def _origin_of(self, entity_type: str, metadata: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """The entity's metadata for the marking, with the value for a picture
+        or a film made out of somebody's own picture."""
+        told = dict(metadata or {})
+        if (self.metadata.get(OWN_PICTURE_KEY) and entity_type in _PICTURE_OUTPUTS
+                and told.get("backend") != _PREVIEW_BACKEND):
+            from my_app.services.watermark_service import DIGITAL_SOURCE_TYPE_MODIFIED
+            told.setdefault("digital_source_type", DIGITAL_SOURCE_TYPE_MODIFIED)
+        return told
 
     def set_state(self, stage: int, step: str):
         """
@@ -558,7 +599,8 @@ class LivePipelineRecorder:
         # medium the disclosure is not in is written as NN_<type>_ai_generated.
         if isinstance(content, bytes):
             from my_app.services.media_marking import mark_for_disk
-            content, filename = mark_for_disk(content, entity_type, metadata or {}, filename, "[RECORDER]")
+            content, filename = mark_for_disk(
+                content, entity_type, self._origin_of(entity_type, metadata), filename, "[RECORDER]")
             filepath = self.final_folder / filename
 
         # Write file
@@ -583,6 +625,47 @@ class LivePipelineRecorder:
 
         logger.info(f"[RECORDER] Saved entity {self.sequence_number}: {entity_type} -> {filename}")
         return filename
+
+    def take_back(self, held: Optional[Dict[str, Any]] = None) -> None:
+        """What a stopped generation wrote goes out of the run. `held` is the
+        run's metadata before it: the files written since go, and the record
+        reads as it did then. A run that held nothing before goes as a whole.
+        A file that cannot be deleted is logged and ends nothing: the run was
+        stopped either way."""
+        kept = held["entities"] if held else []
+        try:
+            if not kept:
+                from my_app.services.research_retention import discard_run
+                discard_run(self.run_id, self.run_folder)
+            else:
+                for entity in self.metadata["entities"][len(kept):]:
+                    (self.final_folder / entity["filename"]).unlink(missing_ok=True)
+                self.metadata.clear()
+                self.metadata.update(held)
+                self.sequence_number = kept[-1]["sequence"]
+                self._save_metadata()
+        except (OSError, ValueError) as e:
+            logger.error(f"[RECORDER] Stopped run {self.run_id} could not be taken back completely: {e}")
+            return
+        logger.info(f"[RECORDER] Stopped run {self.run_id}: what it wrote is taken back")
+
+    def note_numbers(self, since: int, model_meta: Optional[Dict[str, Any]]) -> None:
+        """The steps and the CFG a generation ran with, out of its sheet
+        (model_meta.build_model_meta), onto the media it saved: those from
+        place `since` of the entities on. The band of the print sheet names
+        them (services/run_sheet.py)."""
+        from my_app.utils.media_ref import is_media_entity
+
+        numbers = {key: value for key, value in (model_meta or {}).items()
+                   if key in ("steps", "cfg")
+                   and isinstance(value, (int, float)) and not isinstance(value, bool)}
+        made = [entity for entity in self.metadata["entities"][since:]
+                if is_media_entity(entity.get("type"))]
+        if not numbers or not made:
+            return
+        for entity in made:
+            entity["metadata"] = {**(entity.get("metadata") or {}), **numbers}
+        self._save_metadata()
 
     def save_to_prompting_process(
         self,
@@ -1349,6 +1432,24 @@ def get_recorder(
     )
     _active_recorders[run_id] = recorder
     return recorder
+
+
+@contextlib.contextmanager
+def taken_back_when_stopped(run_id: str):
+    """Around one generation that records into `run_id`: where it ends in an
+    exception because the run of this context was stopped, what it wrote goes.
+    A canvas loop comes back to the same node and the same `run_id`, so what an
+    earlier round finished there stays."""
+    from my_app.services.generation_abort import current_run_aborted
+    before = _active_recorders.get(run_id)
+    held = copy.deepcopy(before.metadata) if before else None
+    try:
+        yield
+    except BaseException:
+        recorder = _active_recorders.get(run_id)
+        if recorder is not None and current_run_aborted():
+            recorder.take_back(held)
+        raise
 
 
 def load_recorder(run_id: str, base_path: Optional[Path] = None) -> Optional[LivePipelineRecorder]:

@@ -415,12 +415,12 @@
               </details>
             </div>
 
-            <!-- The explanation box at the foot of the setting column, the
-                 platform's `.lab-note` (docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
+            <!-- The explanation of the instrument, read in the quick guide
+                 (InstrumentNote, docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
                  heading is the menu title of this surface, its text is
                  `surrealizer.noteBody`, cut into paragraphs at the blank line,
                  and the paper it cites stands under it in LabReferences. -->
-            <aside class="lab-note">
+            <InstrumentNote :label="t('surrealizer.referencesTitle')">
               <h3>{{ t('latentLab.imageLab.tabs.fusion.label') }}</h3>
               <p
                 v-for="(para, i) in t('surrealizer.noteBody').split('\n\n')"
@@ -431,7 +431,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- What came out, and the record of the run under it. It filled the
@@ -463,6 +463,7 @@
                     @keydown.space.prevent="showImageFullscreen(primaryOutput.url)"
                   />
                   <div v-else class="ef-out-empty instr-square"></div>
+                  <AiSign v-if="primaryOutput?.url" :src="primaryOutput.url" />
                 </div>
               </div>
             </div>
@@ -507,6 +508,7 @@
 </template>
 
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, computed, inject, watch, nextTick, onUnmounted } from 'vue'
 import MediaFullscreen from '@/components/MediaFullscreen.vue'
@@ -519,6 +521,7 @@ import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import { estimatePromptTokens, useRawEncoderPromptPresets } from '@/lib/promptPresets'
 import SeedControl from '@/components/SeedControl.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import ConditioningTable from '@/components/ConditioningTable.vue'
@@ -2082,9 +2085,6 @@ const folded = ref(false)
      stands directly under the token table. */
   margin-top: 0;
 }
-
-/* The explanation box keeps its own height; the column scrolls past it. */
-.lab-note { flex: 0 0 auto; }
 
 .ef-err {
   margin: 0;

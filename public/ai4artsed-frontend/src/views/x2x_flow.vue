@@ -33,7 +33,7 @@
         <!-- preparation: what this takes shape as, and the machine that does it.
              What material is brought in is NOT decided here: the plus lies on
              the surface, where the material is to land. -->
-        <div class="nd mix" :class="{ compact: isCompact(RMAP.create) }" :style="rectStyle(RMAP.create)">
+        <div class="nd mix" :class="{ compact: isCompact(RMAP.create), low: rect(RMAP.create).height < 62 }" :style="rectStyle(RMAP.create)">
           <div class="cr-media">
             <MediumGlyph
               v-for="m in MEDIA"
@@ -55,25 +55,21 @@
             :data-hint="crModelTitle"
             :aria-label="crModelTitle"
             :data-own-card="crModelCard ? '' : undefined"
-            @pointerenter="enterModelCard(crModelCard, $event)"
+            @pointerenter="enterModelCard(paramsOpen ? undefined : crModelCard, $event)"
             @pointerleave="leaveModelCard"
             @pointerdown="pressModelCard(crModelCard, $event)"
             @pointerup="releaseModelCard"
             @pointercancel="releaseModelCard"
           >
-            {{ createLabel }}
+            <!-- a model with values to set is a chip, and a press opens them -->
+            <button v-if="paramRows.length" ref="paramsChip" type="button" class="cr-chip" :aria-expanded="paramsOpen" @click="onModelChip">
+              <span class="cr-name">{{ createLabel }}</span>
+              <svg width="8" height="5" viewBox="0 0 8 5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l3 3 3-3" /></svg>
+            </button>
+            <span v-else class="cr-name">{{ createLabel }}</span>
             <!-- the net beside the model: a LoRA in the ring goes with this run -->
             <span v-if="carriedLoras.length" class="cr-lora" :data-hint="carriedLoraLabel" :aria-label="carriedLoraLabel"><LoraGlyph /></span>
           </div>
-          <!-- What lies in the circle and can stand in the 3D studio, put
-               together there by hand. -->
-          <button
-            v-if="ringThings.length || scene3dList.length"
-            type="button"
-            class="cr-scene"
-            :data-hint="t('x2xFlow.scene3d.openHint')"
-            @click.stop="openScene3d(ringThings)"
-          >{{ t('x2xFlow.scene3d.open') }}</button>
         </div>
 
         <!-- generation: a triangle until it runs, then the run's own card -->
@@ -268,6 +264,14 @@
             {{ t('x2xFlow.inspectCode') }}
           </button>
           <div v-else class="lbl">{{ t('x2xFlow.nOutput') }}</div>
+          <!-- A model whose picture is still being taken shows a button, and a
+               sketch has its marking in its code. -->
+          <AiSign
+            v-if="!outPhase && mediaUrl && mediaType !== 'code' && (mediaType !== '3d' || meshThumb)"
+            :key="mediaType"
+            :src="mediaUrl"
+            :at="['audio', 'sound', 'music'].includes(mediaType) ? 'above' : 'medium'"
+          />
         </div>
       </div>
 
@@ -279,6 +283,19 @@
           :options="bubbleOptions"
           :active-id="resolvedConfigId"
           @pick="pickModel"
+        />
+      </transition>
+
+      <!-- the values of the model, on a press of its name -->
+      <transition name="fade">
+        <FlowParams
+          v-if="paramsOpen && paramRows.length"
+          class="params"
+          :style="paramsStyle"
+          :rows="paramRows"
+          :opener="paramsChip"
+          @choose="chooseParam"
+          @close="paramsOpen = false"
         />
       </transition>
 
@@ -445,8 +462,10 @@
                appeared to be filled. The example is gone, and the word that
                says what this box IS stands in its place. A box the run itself
                laid down names its station there instead. -->
-          <template v-if="it.kind === 'text' || it.run" #bar-lead>
-            <span v-if="it.kind === 'text'" class="asm-type">{{ cardLabel(it) }}</span>
+          <template v-if="cardLabel(it) || it.run" #bar-lead>
+            <span v-if="cardLabel(it)" class="asm-type" :class="{ medium: it.kind !== 'text' }">{{
+              cardLabel(it)
+            }}</span>
             <span v-if="it.run" class="asm-run">#{{ it.run }}</span>
             <!-- A station's box lies there empty until its first words arrive:
                  the seconds say that it is being written. -->
@@ -503,6 +522,7 @@
             class="asm-sound"
             :style="{ minHeight: it.h + 'px' }"
           >
+            <AiSign :src="it.src" at="row" />
             <audio
               class="asm-audio"
               :src="it.src"
@@ -519,8 +539,8 @@
           <div
             v-else-if="it.scene"
             class="asm-code"
-            :data-hint="t('x2xFlow.scene3d.open')"
-            :aria-label="t('x2xFlow.scene3d.open')"
+            :data-hint="t('x2xFlow.scene3d.mode')"
+            :aria-label="t('x2xFlow.scene3d.mode')"
             @click="openScene3d([it])"
           >
             <img v-if="it.thumb" class="asm-code-shot" :src="it.thumb" draggable="false" alt="" />
@@ -557,6 +577,7 @@
               controls
               @dblclick.stop.prevent="openInspect(it)"
             ></video>
+            <AiSign :src="it.src" />
           </template>
           <!-- A source a perspective looked up. The front says what was
                searched for; a click turns it, because the article and the text
@@ -599,7 +620,9 @@
               :aria-label="t('x2xFlow.inspect')"
               @click="openInspect(it)"
             />
+            <AiSign :src="it.src" />
           </template>
+          <AiSign v-if="it.kind === '3d' && !it.scene" :src="it.src" />
           <!-- The platform's one back (`MediaCardBack`) in the card's own
                `back` slot, as every other surface carries it: the flow board
                was once the one place where holding a card did nothing, while
@@ -938,6 +961,7 @@
     <!-- The mesh at size: turn it, do not leave the flow for it. -->
     <div v-if="meshOpen" class="sketch-ov" @click.self="meshOpen = false">
       <model-viewer v-if="mediaUrl" :src="mediaUrl" camera-controls auto-rotate class="mesh-view"></model-viewer>
+      <AiSign v-if="mediaUrl" :src="mediaUrl" />
       <button class="inspect-x" :title="t('x2xFlow.inspectClose')" @click="meshOpen = false">×</button>
     </div>
 
@@ -1007,9 +1031,11 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount, shallowRef, markRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AiSign from '@/components/AiSign.vue'
 import FlowCard from '@/components/FlowCard.vue'
 import FlowRunPanel from '@/components/FlowRunPanel.vue'
 import FlowBubbles, { type FlowBubble } from '@/components/FlowBubbles.vue'
+import FlowParams from '@/components/FlowParams.vue'
 import InfoCard from '@/components/InfoCard.vue'
 import InfoCardFacts from '@/components/InfoCardFacts.vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
@@ -1021,6 +1047,7 @@ import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vu
 import PerspectiveBubble from '@/components/PerspectiveBubble.vue'
 import LoraGlyph from '@/components/LoraGlyph.vue'
 import DiceGlyph from '@/components/DiceGlyph.vue'
+import { kindOf, rowsOf, sentOf, type ChoiceName, type ChoiceValue, type Chosen, type SentChoices } from '@/lib/runChoices'
 import { drawnFrom, drawnName, type DrawnStance } from '@/lib/drawnStance'
 import { INTERCEPTION_PRESETS, type InterceptionPreset } from '@/types/canvas'
 import SurfaceGear from '@/components/SurfaceGear.vue'
@@ -1129,6 +1156,8 @@ import { wordFeed, type WordFeed } from '@/composables/useWordFeed'
 import wikipediaMark from '@/assets/wikipedia-logo-64px.png'
 
 import { drawSeed, STANDARD_SEED } from '@/composables/useSeedAutomatic'
+import { signOf } from '@/composables/useMediaDisclosure'
+import { markBlob } from '@/composables/useMediaMarking'
 import { meshView, pictureOfMesh } from '@/lib/meshPicture'
 import { suspectSignIn } from '@/lib/signInLapse'
 const { t, locale } = useI18n()
@@ -1371,8 +1400,8 @@ const zoneItemIds = computed<Set<string>>(() => {
   return s
 })
 
-/** The 3D models and scenes in the ring. The window the header opens for them
- *  reads them (components/Scene3dEditor.vue); a run reads the picture of a
+/** The 3D models and scenes in the ring. The 3D studio takes them as they are
+ *  (components/Scene3dEditor.vue); a run reads the picture of a
  *  model, where an image model was picked by hand (picturedMeshes). */
 const ringMeshes = computed(() => items.value.filter((it) => {
   if (it.kind !== '3d' || !(it.src || it.scene)) return false
@@ -1687,8 +1716,12 @@ function takeCard(it: AsmItem) {
   cardFeeds.get(it.id)?.flush()
 }
 
-/** What a text box says it is, in its bar, before the dots. */
+/** What a card says it is, in its bar, before the dots: a text box its role,
+ *  every other card its medium, in the word the medium glyphs use. A looked-up
+ *  source is no medium and shows its own mark. */
 function cardLabel(it: AsmItem): string {
+  if (it.kind === 'source') return ''
+  if (it.kind !== 'text') return mediumLabel(it.kind === 'audio' ? 'sound' : it.kind)
   // A box that was laid down for a reason says the reason.
   if (it.title) return it.title
   if (it.station === 'interception') return t('x2xFlow.runInterception')
@@ -2755,16 +2788,18 @@ function openScene3d(cards: AsmItem[], wanted?: { objects: ListedObject[]; text:
  * The scene the 3D window leaves: one 3D model in a run of its own, laid on the
  * table as a 3D card like every other (`fallMesh`). It takes the place of the
  * card the scene was opened from, which a scene kept before 2026-12-18 was as
- * well; otherwise it comes into the ring, where the button above opens it
- * again with the cards beside it. What the server refuses is thrown back to
- * the window, which says it.
+ * well; otherwise it comes into the ring, where the next press with the 3D
+ * studio picked opens it again with the cards beside it. What the server
+ * refuses is thrown back to the window, which says it.
  */
 async function keepScene3dModel({ replaces, ...kept }: KeptModel): Promise<void> {
   const data = await keepScene(kept, deviceId)
   const meta = { prompt: kept.names.join(', ') }
   const card = items.value.find((it) =>
     (replaces.scene && it.scene?.id === replaces.scene) || (replaces.src && it.src === replaces.src))
+  const words = scene3dOpen.value?.wanted?.text ?? card?.splitFrom ?? scene3dList.value.find((one) => one.text)?.text
   if (card) {
+    card.splitFrom = words
     delete card.scene
     card.src = data.mesh
     card.thumb = data.still
@@ -2776,6 +2811,7 @@ async function keepScene3dModel({ replaces, ...kept }: KeptModel): Promise<void>
   const p = ringPoint(280, 280)
   const it = addMesh(data.mesh, data.still, data.run_id, p.x, p.y)
   it.meta = meta
+  it.splitFrom = words
 }
 
 /** Single things of that scene, kept under the star as a run of their own. */
@@ -2786,14 +2822,14 @@ async function keepScene3dObject(kept: KeptFile): Promise<void> {
 
 /** The scene as Blender renders it, as a picture card. The window may have been
  *  closed while the card computed: then a failure is said on the page. */
-async function renderScenePicture(seen: SeenScene): Promise<string> {
+async function renderScenePicture(seen: SeenScene, signal: AbortSignal): Promise<string> {
   try {
-    const { run_id, image } = await renderScene(seen, deviceId)
+    const { run_id, image } = await renderScene(seen, deviceId, signal)
     const p = fallPoint(190, 150)
     const taken = await fallImage(run_id, image, { prompt: seen.names.join(', ') }, { x: p.x + 95, y: p.y + 75 })
     return taken && image
   } catch (e) {
-    if (!scene3dOpen.value && !reportRefusal(e)) {
+    if (!scene3dOpen.value && !isAbortError(e) && !reportRefusal(e)) {
       platformVoice.value?.speak(t('x2xFlow.scene3d.renderFailed', { cause: serverSentence(e) || (e as Error).message }))
     }
     throw e
@@ -2802,13 +2838,13 @@ async function renderScenePicture(seen: SeenScene): Promise<string> {
 
 /** The camera travelling through that scene, as a video card. The window may
  *  have been closed while the check ran: then a failure is said on the page. */
-async function takeSceneFilm(film: SceneFilm): Promise<void> {
+async function takeSceneFilm(film: SceneFilm, signal: AbortSignal): Promise<void> {
   try {
-    const { run_id, video } = await keepFilm(film, deviceId)
+    const { run_id, video } = await keepFilm(film, deviceId, signal)
     const p = fallPoint(280, 170)
     fallMedia('video', video, run_id, { prompt: film.names.join(', ') }, { x: p.x + 140, y: p.y + 85 })
   } catch (e) {
-    if (!scene3dOpen.value && !reportRefusal(e)) {
+    if (!scene3dOpen.value && !isAbortError(e) && !reportRefusal(e)) {
       platformVoice.value?.speak(t('x2xFlow.scene3d.filmFailed', { cause: serverSentence(e) || (e as Error).message }))
     }
     throw e
@@ -2881,6 +2917,16 @@ async function takeScenePicture(file: File): Promise<boolean> {
   return true
 }
 
+/** The view of a 3D model with the marking of the model: what is made from it
+ *  is made from something generated, and not from somebody's picture. */
+async function markedAsItsModel(view: File, id: string): Promise<File> {
+  const src = items.value.find((it) => it.id === id)?.src
+  const sign = src ? await signOf(src).catch(() => null) : null
+  if (!sign) return view
+  const { blob } = await markBlob(view, sign === 'modified')
+  return new File([blob], view.name, { type: view.type })
+}
+
 /**
  * Takes the picture of every 3D model the next run reads as one
  * (picturedMeshes), in the view it stands in on its card, and hands it to the
@@ -2914,7 +2960,7 @@ async function takeMeshPictures(): Promise<boolean> {
       const served = kept?.view === view && (await fetch(kept.src, { method: 'HEAD' }).catch(() => null))?.ok
       if (letGo() || changed()) return false
       if (served) continue
-      const { up, safety } = await uploadCheckedImage(await pictureOfMesh(card))
+      const { up, safety } = await uploadCheckedImage(await markedAsItsModel(await pictureOfMesh(card), id))
       if (letGo() || changed()) return false
       if (!up || !safety.safe) {
         safetyStore.reportBlock(safety.block, {
@@ -4375,13 +4421,47 @@ const {
   close: closeModelCard,
   keep: keepModelCard,
   dismiss: dismissModelCard,
+  consumePress: consumeModelPress,
 } = useInfoCard<ChipInfo>()
-/** The card at the model's name: only where it names a model that will run. */
+/** The model the create box names, where it names one that will run. */
+const namedModel = computed(() =>
+  willGenerate.value && !readingFrame.value && !soundUnderVideo.value ? resolvedConfigId.value : ''
+)
+/** The card at the model's name. */
 const crModelCard = computed(() =>
-  willGenerate.value && !readingFrame.value && !soundUnderVideo.value
-    ? outputCards.infoFor(resolvedConfigId.value, locale.value, t, placeRoleId('flow', activeMedium.value))
+  namedModel.value
+    ? outputCards.infoFor(namedModel.value, locale.value, t, placeRoleId('flow', activeMedium.value))
     : undefined
 )
+/**
+ * The values of the named model that can be set, and what they were set to:
+ * shape, size and length (lib/runChoices.ts). Pictures, videos and sounds keep
+ * their own, and a model that has no such step runs on its own value. They hold
+ * for as long as the page stands. While the list is open, the card of the model
+ * does not come up over it by itself.
+ */
+const paramsOpen = ref(false)
+const paramsChip = ref<HTMLElement | null>(null)
+const chosen = reactive<Record<'image' | 'video' | 'sound', Chosen>>({ image: {}, video: {}, sound: {} })
+const paramRows = computed(() => {
+  const choices = outputCards.choicesOf(namedModel.value)
+  return rowsOf(choices, choices ? chosen[kindOf(choices)] : {}, auth.outputLimits)
+})
+function chooseParam(name: ChoiceName, value: ChoiceValue) {
+  const choices = outputCards.choicesOf(namedModel.value)
+  if (!choices) return
+  const own = chosen[kindOf(choices)]
+  // Back at the model's own value is not chosen: the next model has another.
+  if (value === choices[name]?.default) delete own[name]
+  else own[name] = value
+}
+function onModelChip() {
+  // The press that held the name opened its card and ends here.
+  if (consumeModelPress()) return
+  closeModelCard()
+  bubblesFor.value = null
+  paramsOpen.value = !paramsOpen.value
+}
 /** Its hover where no card stands: a reading says what happens to the
     material, a frame what it looks at (the frame's hint in the list), and a
     model whose card has not come, or whose question failed, its full name. */
@@ -4426,6 +4506,10 @@ const bubbleOptions = computed<FlowBubble[]>(() => {
 const bubblesStyle = computed(() => {
   const r = rect(RMAP.create)
   return { left: `${r.left}px`, top: `${r.top + r.height + 6}px` }
+})
+const paramsStyle = computed(() => {
+  const r = rect(RMAP.create)
+  return { left: `${r.left + r.width / 2}px`, top: `${r.top + r.height + 6}px` }
 })
 // Same left/top-below-node geometry as bubblesStyle, anchored to RMAP.gen.
 const genPromptStyle = computed(() => {
@@ -4542,7 +4626,7 @@ function toggleInspectedFav() {
 }
 /** The piece onto paper, the platform's way (lib/printMedia.ts). */
 function printItem(it: AsmItem) {
-  printMedia(it.src)
+  printMedia(it.src, { runId: it.runId, kind: favMediaType(it) })
 }
 function printInspected() {
   if (inspected.value) printItem(inspected.value)
@@ -4999,7 +5083,7 @@ const nothingToRunFrom = computed(
     !composition.value &&
     !analysisReady.value &&
       !readMaterialAsPrompt.value &&
-      !(toStudio.value && ringThings.value.length > 0) &&
+      !(toStudio.value && (ringThings.value.length > 0 || scene3dList.value.length > 0)) &&
       !(readCount.value > 0 && zoneChain.value.length > 0))
 )
 // The flow always makes something — that is what it is for. What can stop a
@@ -6920,11 +7004,11 @@ async function runGenerate() {
   const plan = composition.value
   if (busy.value || effUploadsPending.value) return
   // The 3D studio with nothing to split and nothing to read: the press opens it
-  // with what lies in the ring.
+  // with what lies in the ring, and with the list the table still keeps.
   if (toStudio.value && !prompt && !readIntoWordsIds.value.size) {
     beginRun()
     clearLastRun()
-    if (ringThings.value.length) openScene3d(ringThings.value)
+    if (ringThings.value.length || scene3dList.value.length) openScene3d(ringThings.value)
     return
   }
   // A video and a sound are enough on their own: nothing has to be written.
@@ -7294,6 +7378,8 @@ interface RunOrigin {
    * — so the tiles go along, and `runLoras` reads them when the model is there.
    */
   tiles: BoardLora[]
+  /** What the model chip was set to at the press, and for which model. */
+  params: { cfg: string; sent: SentChoices }
   /** A random perspective lay in the ring: runInterception writes in what ran. */
   draws: boolean
 }
@@ -7305,6 +7391,7 @@ function originNow(): RunOrigin {
     presetId: activePreset.value?.configId || 'user_defined',
     context: activeContext.value,
     tiles: zoneLoras.value.map((l) => ({ ...l })),
+    params: { cfg: namedModel.value, sent: sentOf(paramRows.value) },
     draws: zoneDraws.value,
   }
 }
@@ -7368,14 +7455,19 @@ async function finishRun(
   // press found in the zone, against the model that is known only now. A run
   // that only provides for another carries none (see `provides`).
   const loras = provides ? [] : runLoras(born0.tiles, cfg)
+  // So do the values of the model chip.
+  const params = !provides && born0.params.cfg === cfg ? born0.params.sent : {}
   // The seed BEFORE anything is made, so a repeated press is a variation of the
   // whole chain and not of its last link only.
   if (!provides) {
     lastSubmittedPrompt.value = finalPrompt
     // The adapters and their strengths are part of the yardstick: a LoRA laid
     // in, taken out or turned down is a change, and a change keeps the seed
-    // so that the change is what is seen.
-    const key = (seedKey || finalPrompt) + loras.map((l) => `\n${l.name}@${l.strength}`).join('')
+    // so that the change is what is seen. The values of the model chip are too.
+    const key =
+      (seedKey || finalPrompt) +
+      loras.map((l) => `\n${l.name}@${l.strength}`).join('') +
+      Object.values(params).map((value) => `\n${value}`).join('')
     // A picture an image model is handed for the first time draws a new seed
     // too. Made here, it was made with the seed standing in these books, and
     // from that seed the model draws the same picture again and changes next to
@@ -7487,6 +7579,7 @@ async function finishRun(
       // A picture this run only PROVIDES for another (3d) carries none: a
       // providing run executes the medium's image default.
       loras: loras.length ? loras : undefined,
+      ...params,
       // The course whose adapters the register may load for this session.
       course_id: auth.activeCourseId,
       ...imageArgs,
@@ -7603,8 +7696,16 @@ async function finishRun(
  * objects they name, and the 3D window opens with them as a list, beside what
  * lay in the ring at the press. What is made of it, and how, is decided there. The run ends with the window open; its scene
  * comes back as a 3D card when it closes (keepScene3dModel).
+ *
+ * Words are split once: a scene in the ring that was made from them, or the
+ * list the table keeps of them, opens as it was left.
  */
 async function runScene3d(words: string, cards: AsmItem[], token: number) {
+  const split = cards.flatMap((it) => it.splitFrom ?? [])
+  if (split.length ? split.includes(words) : scene3dList.value.some((one) => one.text === words)) {
+    openScene3d(cards)
+    return
+  }
   directRunning.value = true
   splitting = new AbortController()
   try {
@@ -7773,7 +7874,7 @@ onBeforeUnmount(endStopHold)
 @keyframes dashf { to { stroke-dashoffset: -18; } }
 
 .nd { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; padding: 4px; border-radius: 10px; border: 1px solid #4a4270; overflow: hidden; transition: border-color 0.2s; pointer-events: auto; }
-.nd.mix { background: #2b2450; border-color: #7f77dd; border-width: 1.5px; }
+.nd.mix { background: #2b2450; border-color: #7f77dd; border-width: 1.5px; gap: 8px; }
 /* The pull: the box takes the room of all three and gives it back. Left/width
    are animated, not a transform — the text inside must keep its --flow-fs-*
    size at every step of the movement. The small overshoot is the tug. */
@@ -7802,11 +7903,15 @@ onBeforeUnmount(endStopHold)
 /* A held pick must be visible as a pick, not just as the brightest glyph. */
 .cr-media .g.manual { position: relative; }
 .cr-media .g.manual::after { content: ''; position: absolute; left: 50%; bottom: -0.16em; width: 0.16em; height: 0.16em; border-radius: 50%; background: #cfe0ff; transform: translateX(-50%); }
-.cr-model { font-size: var(--flow-fs-sub); color: #cfe0ff; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-/* The way into the 3D window: the box's one action, so it looks like one. */
-.cr-scene { flex: 0 0 auto; max-width: 100%; padding: 0.22em 0.8em; border: 1px solid #7f77dd; border-radius: 999px; background: rgba(127, 119, 221, 0.22); color: #e9e6fb; font: inherit; font-size: var(--flow-fs-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.cr-scene:hover { background: rgba(127, 119, 221, 0.42); }
-.cr-model.held { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #7f77dd; cursor: help; }
+.cr-model { display: flex; align-items: center; font-size: var(--flow-fs-sub); color: #cfe0ff; font-weight: 400; white-space: nowrap; max-width: 100%; }
+.cr-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.cr-model.held .cr-name { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #7f77dd; }
+.cr-chip { display: flex; align-items: center; gap: 6px; min-width: 0; height: 22px; padding: 0 9px; border: 1px solid rgba(207, 224, 255, 0.3); border-radius: 11px; background: rgb(var(--bg-base-rgb) / 0.24); color: inherit; font: inherit; line-height: 1.5; cursor: pointer; }
+.cr-chip svg { flex: none; }
+/* A box too low for a chip (a phone) keeps the name and its arrow. */
+.nd.mix.low { gap: 1px; padding-block: 0; }
+.nd.mix.low .cr-chip { height: auto; padding: 0 4px; border-color: transparent; background: none; line-height: 1.2; }
+.cr-chip:hover, .cr-chip[aria-expanded='true'], .cr-chip:focus-visible { border-color: #7fb2ff; outline: none; }
 
 /* generation — a triangle, then the run's own card */
 
@@ -7905,12 +8010,16 @@ onBeforeUnmount(endStopHold)
 /* output — the denoising preview, then the media */
 .out-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .out-audio { width: 92%; }
+/* The course's sign takes a line of its own above the player (AiSign, `above`). */
+.out-audio:has(~ .ai-sign) { margin-top: 22px; }
 .out-phase { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; font-size: var(--flow-fs-hint);
   color: #f4dee1; background: rgba(0, 0, 0, 0.52); text-align: center; }
 .out-link { font-size: var(--flow-fs-sub); color: #7fb2ff; text-decoration: none; text-align: center; padding: 0 6px; }
 
-/* Only where it hangs. What it looks like is components/FlowBubbles.vue. */
+/* Only where they hang. What they look like is components/flow-float.css,
+   FlowBubbles.vue and FlowParams.vue. */
 .bubbles-float { position: absolute; pointer-events: auto; }
+.bubbles-float.params { transform: translateX(-50%); }
 /* An open choice of models reaches down to the signs on the surface (.addg,
    .persp, .lorag: 6), which took the presses meant for it. */
 .map-wrap:has(.bubbles-float) { z-index: 7; }
@@ -8054,7 +8163,7 @@ onBeforeUnmount(endStopHold)
 .pb-net svg { width: 17px; height: 17px; }
 .pb-net-q { position: absolute; left: -3px; bottom: -3px; margin: 0; }
 /* The net beside the model in the create box: a LoRA goes with this run. */
-.cr-lora { display: inline-flex; vertical-align: -2px; margin-inline-start: 6px; color: #a78bfa; }
+.cr-lora { display: inline-flex; flex: none; margin-inline-start: 6px; color: #a78bfa; }
 .cr-lora svg { width: 15px; height: 15px; }
 /* The strength half. */
 .lora-edit .le-row { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; font-size: 13px; }
@@ -8099,6 +8208,9 @@ onBeforeUnmount(endStopHold)
   color: #6f6a8a;
   user-select: none;
 }
+/* The words of the media stand in small letters at the glyphs, and beside
+   PROMPT in capitals. */
+.asm-type.medium { text-transform: uppercase; }
 .pe-keep { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 6px; }
 .pe-keep-note { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #8a84a8; font-size: var(--flow-fs-label); }
 .pe-keep-btn { padding: 3px 10px; border: 1px solid #241f38; border-radius: 999px; background: transparent; color: #8a84a8; font-size: var(--flow-fs-label); font-family: inherit; cursor: pointer; }
@@ -8132,6 +8244,7 @@ onBeforeUnmount(endStopHold)
    it, and the hint that holding turns the card at the foot. */
 .asm-sound { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; padding: 10px 0 8px; }
 .asm-audio { width: 100%; display: block; flex: 0 0 auto; }
+.asm-sound > .ai-sign { margin: 0 10px 0 auto; }
 .asm-sound-prompt {
   margin: 0;
   padding: 0 10px;

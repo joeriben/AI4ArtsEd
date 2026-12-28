@@ -50,6 +50,12 @@
     ]
   },
   "meta": {
+    "choices": {
+      "ratio": {"steps": ["16:9", "1:1", "9:16"], "default": "1:1"},
+      "size": {"steps": ["480p", "720p"], "default": "480p"},
+      "seconds": {"steps": [5, 10], "default": 5, "param": "frames", "per_second": 16, "plus": 1},
+      "pixels": {"480p": {"16:9": [832, 480], "1:1": [640, 640], "9:16": [480, 832]}, "720p": {"16:9": [1280, 720], "1:1": [960, 960], "9:16": [720, 1280]}}
+    },
     "stage": "output",
     "model": "wan2.2-i2v-14b",
     "model_files": {
@@ -66,11 +72,6 @@
     "gpu_vram_mb": 39000,
     "estimated_duration_seconds": "30-45",
     "recommended_resolution": "640x640",
-    "supported_resolutions": [
-      "640x640",
-      "512x512",
-      "768x768"
-    ],
     "recommended_frames": 81,
     "supported_fps": [
       16,

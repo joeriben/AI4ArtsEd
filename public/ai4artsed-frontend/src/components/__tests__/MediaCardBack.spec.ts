@@ -8,7 +8,8 @@
  * hand.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia } from 'pinia'
 import i18n from '@/i18n'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import MediaCardBack from '../MediaCardBack.vue'
@@ -85,5 +86,28 @@ describe('the copy sign of a section', () => {
 
     expect(w.findAll('.mcb-head-text')).toHaveLength(1)
     expect(w.findAll('.mcb-copy')).toHaveLength(0)
+  })
+})
+
+describe('the AI marking read out of the file', () => {
+  const composite =
+    'http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia'
+  const generated = 'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'
+
+  it.each([
+    [composite, 'x2xFlow.aiMarkModified'],
+    [generated, 'x2xFlow.aiMarkYes'],
+  ])('names %s as %s', async (digital_source_type, key) => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(
+      JSON.stringify({ present: true, marked: true, digital_source_type }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    )))
+    const w = mount(MediaCardBack, {
+      props: { runId: 'run_1', mediaType: 'image', mediaUrl: '/api/media/image/run_1' },
+      global: { plugins: [createPinia(), i18n] },
+    })
+    await flushPromises()
+
+    expect(w.text()).toContain(i18n.global.t(key))
   })
 })

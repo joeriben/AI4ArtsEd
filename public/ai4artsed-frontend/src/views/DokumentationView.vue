@@ -1,9 +1,9 @@
 <template>
-  <!-- The page at /dokumentation shows the same tabs and body as the overlay
-       (components/docs/DocumentationTabs.vue). -->
+  <!-- What the platform is, its news and its licence; reached from the menu under
+       the paragraph sign in the header (App.vue). -->
   <div class="docs-page">
     <div class="docs-container">
-      <h1>{{ $t('docs.title') }}</h1>
+      <h1>ATELIER</h1>
       <DocumentationTabs />
     </div>
   </div>

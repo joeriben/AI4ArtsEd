@@ -35,6 +35,7 @@ from my_app.services.safety_level_resolver import resolve_safety_level, safety_l
 from my_app.services.thumbnails import (
     THUMBNAIL_PX, THUMBNAIL_SIZES, cached_thumbnail, served_thumbnail_name,
 )
+from my_app.services.ai_sign import sign_of, signed_answer, signed_copy
 from my_app.services.watermark_service import (
     UNMARKED_SUFFIX,
     read_media_disclosure,
@@ -913,6 +914,52 @@ def upload_image():
 
 
 
+def _resolve_upload(image_id: str, level):
+    """WHICH file /api/media/uploads/<image_id> means, at the level of whoever asks.
+
+    Returns (path, None) or (None, (response, status)). The picture and what
+    its file says about its origin go out by the same rule.
+    """
+    if normalise_level(level) in IMAGE_CHECKED_LEVELS:
+        try:
+            cleared = upload_cleared_for(image_id, level, raise_unreadable=True)
+        except VerdictUnreadable as e:
+            logger.warning("[MEDIA] The pass of upload %s could not be read - 503: %s",
+                           image_id, e)
+            return None, _check_unavailable(image_id=image_id)
+        if not cleared:
+            return None, _refused("unchecked", image_id=image_id)
+
+    # Look for image in uploads directory (supports multiple extensions)
+    for ext in ['png', 'jpg', 'jpeg', 'webp']:
+        file_path = UPLOADS_TMP_DIR / f"{image_id}.{ext}"
+        if file_path.exists():
+            return file_path, None
+    return None, (jsonify({'error': 'Image not found'}), 404)
+
+
+@media_bp.route('/uploads/<image_id>/disclosure', methods=['GET'])
+def get_upload_disclosure(image_id: str):
+    """Read the AI-origin marking out of an uploaded picture.
+
+    The Flow lays its results on the table as uploads. The answer has the
+    fields of `/disclosure/<run_id>`; `sign` is the sign the picture gets, and
+    null for a photograph or a drawing somebody brought in.
+    """
+    try:
+        file_path, error = _resolve_upload(image_id, resolve_safety_level())
+        if error:
+            return error
+        info = read_media_disclosure(file_path)
+        info['sign'] = sign_of(info.get('digital_source_type'), generated=False)
+        info['media_type'] = 'image'
+        info['success'] = True
+        return jsonify(info)
+    except Exception as e:
+        logger.error(f"Error reading disclosure of upload {image_id}: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
 @media_bp.route('/uploads/<image_id>', methods=['GET'])
 def get_uploaded_image(image_id: str):
     """
@@ -923,6 +970,9 @@ def get_uploaded_image(image_id: str):
     when it came in (safety_gate.upload_cleared_for); the other levels check no
     pictures. Nothing is asked here.
 
+    With `?sign=<language>` a picture an AI made or changed goes out with its
+    sign in it, as its marking says; a photograph has none (services/ai_sign).
+
     Args:
         image_id: UUID of the uploaded image
 
@@ -931,30 +981,17 @@ def get_uploaded_image(image_id: str):
         asker's level could not be read for a passing reason, or 404
     """
     try:
-        level = resolve_safety_level()
-        if normalise_level(level) in IMAGE_CHECKED_LEVELS:
-            try:
-                cleared = upload_cleared_for(image_id, level, raise_unreadable=True)
-            except VerdictUnreadable as e:
-                logger.warning("[MEDIA] The pass of upload %s could not be read - 503: %s",
-                               image_id, e)
-                return _check_unavailable(image_id=image_id)
-            if not cleared:
-                return _refused("unchecked", image_id=image_id)
-
-        # Look for image in uploads directory (supports multiple extensions)
-        for ext in ['png', 'jpg', 'jpeg', 'webp']:
-            file_path = UPLOADS_TMP_DIR / f"{image_id}.{ext}"
-            if file_path.exists():
-                mimetype = f'image/{ext}' if ext != 'jpg' else 'image/jpeg'
-                return send_file(
-                    str(file_path),
-                    mimetype=mimetype,
-                    as_attachment=False,
-                    download_name=f'{image_id}.{ext}'
-                )
-
-        return jsonify({'error': 'Image not found'}), 404
+        file_path, error = _resolve_upload(image_id, resolve_safety_level())
+        if error:
+            return error
+        ext = file_path.suffix.lstrip('.')
+        mimetype = f'image/{ext}' if ext != 'jpg' else 'image/jpeg'
+        return signed_answer(file_path, mimetype, file_path.name, entity_type='upload') or send_file(
+            str(file_path),
+            mimetype=mimetype,
+            as_attachment=False,
+            download_name=file_path.name
+        )
 
     except Exception as e:
         logger.error(f"Error serving uploaded image {image_id}: {e}")
@@ -1097,12 +1134,12 @@ def get_image(run_id: str, index: int = -1):
         }
         mimetype = mimetype_map.get(file_format.lower(), 'image/png')
 
-        # Serve file directly from disk
-        return send_file(
+        name = _served_name(f'{run_id}_{index}.{file_format}', file_path)
+        return signed_answer(file_path, mimetype, name) or send_file(
             file_path,
             mimetype=mimetype,
             as_attachment=False,
-            download_name=_served_name(f'{run_id}_{index}.{file_format}', file_path)
+            download_name=name,
         )
 
     except Exception as e:
@@ -1164,11 +1201,12 @@ def get_3d_mesh(run_id: str):
         from flask import request as flask_request
         as_download = flask_request.args.get('download', 'false').lower() == 'true'
 
-        return send_file(
+        name = _served_name(f'{run_id}.{file_format}', file_path)
+        return signed_answer(file_path, mimetype, name, attachment=as_download) or send_file(
             file_path,
             mimetype=mimetype,
             as_attachment=as_download,
-            download_name=_served_name(f'{run_id}.{file_format}', file_path)
+            download_name=name,
         )
 
     except Exception as e:
@@ -1224,12 +1262,12 @@ def get_audio(run_id: str, index: int = 0):
         }
         mimetype = mimetype_map.get(file_format.lower(), 'audio/mpeg')
 
-        # Serve file directly from disk
-        return send_file(
+        name = _served_name(f'{run_id}.{file_format}', file_path)
+        return signed_answer(file_path, mimetype, name) or send_file(
             file_path,
             mimetype=mimetype,
             as_attachment=False,
-            download_name=_served_name(f'{run_id}.{file_format}', file_path)
+            download_name=name,
         )
 
     except Exception as e:
@@ -1290,12 +1328,12 @@ def get_music(run_id: str, index: int = 0):
         }
         mimetype = mimetype_map.get(file_format.lower(), 'audio/mpeg')
 
-        # Serve file directly from disk
-        return send_file(
+        name = _served_name(f'{run_id}.{file_format}', file_path)
+        return signed_answer(file_path, mimetype, name) or send_file(
             file_path,
             mimetype=mimetype,
             as_attachment=False,
-            download_name=_served_name(f'{run_id}.{file_format}', file_path)
+            download_name=name,
         )
 
     except Exception as e:
@@ -1355,12 +1393,12 @@ def get_video(run_id: str, index: int = 0):
         }
         mimetype = mimetype_map.get(file_format.lower(), 'video/mp4')
 
-        # Serve file directly from disk
-        return send_file(
+        name = _served_name(f'{run_id}.{file_format}', file_path)
+        return signed_answer(file_path, mimetype, name) or send_file(
             file_path,
             mimetype=mimetype,
             as_attachment=False,
-            download_name=_served_name(f'{run_id}.{file_format}', file_path)
+            download_name=name,
         )
 
     except Exception as e:
@@ -1606,7 +1644,8 @@ def mark_media():
     So the page hands the finished bytes here before it saves them. The file is
     not stored; it is marked and handed straight back.
 
-    Request:  multipart/form-data with `file`
+    Request:  multipart/form-data with `file`, and `own_picture=true` where a
+              picture somebody brought in is in it (marked as edited with AI)
     Response: the marked bytes, same content type — or the original bytes if
               the marking could not be applied, because a download that fails
               is worse than one that carries nothing.
@@ -1621,10 +1660,12 @@ def mark_media():
         return jsonify({"error": f"File too large (limit {MAX_MARK_BYTES // (1024 * 1024)} MB)"}), 413
 
     try:
-        from my_app.services.watermark_service import watermark_media_bytes
+        from my_app.services.watermark_service import DIGITAL_SOURCE_TYPE_MODIFIED, watermark_media_bytes
         # 'output_media': the bytes decide which writer runs. The page cannot
         # name an entity type, and a name it invented would be worth nothing.
-        data = watermark_media_bytes(data, 'output_media', {})
+        made_of = ({'digital_source_type': DIGITAL_SOURCE_TYPE_MODIFIED}
+                   if request.form.get('own_picture') == 'true' else {})
+        data = watermark_media_bytes(data, 'output_media', made_of)
     except Exception as e:
         logger.warning(f"[MEDIA-MARK] watermark not applied ({e})")
     # The page saves what comes back under its own name; this one tells it
@@ -1632,6 +1673,39 @@ def mark_media():
     from my_app.services.media_marking import disclosed_name
     name = disclosed_name(data, 'output_media', 'media', '[MEDIA-MARK]')
 
+    return Response(data, mimetype=upload.mimetype or 'application/octet-stream', headers={
+        'Content-Length': str(len(data)),
+        'Cache-Control': 'no-store',
+        'Content-Disposition': f'inline; filename="{name}"',
+    })
+
+
+@media_bp.route('/sign', methods=['POST'])
+def sign_media():
+    """Give a file the PAGE holds its visible sign or its spoken announcement.
+
+    The sister of `/mark`, for the same files: the picture a Latent Lab
+    instrument was handed in its answer, a sound somebody shaped in the
+    browser. A medium that lies on this server is asked for under its own
+    address with `?sign=<language>&form=chip|band` instead. The file is not stored.
+
+    Request:  multipart/form-data with `file`, `language`, the language of the
+              interface, and `form`, `chip` or `band`
+    Response: the signed bytes, marked in the file as well; where the sign
+              could not be put in, the bytes as they came, under a name that
+              says `_ai_generated`
+    """
+    if 'file' not in request.files:
+        return jsonify({"error": "No file provided"}), 400
+    upload = request.files['file']
+    data = upload.read()
+    if not data:
+        return jsonify({"error": "Empty file"}), 400
+    if len(data) > MAX_MARK_BYTES:
+        return jsonify({"error": f"File too large (limit {MAX_MARK_BYTES // (1024 * 1024)} MB)"}), 413
+
+    data, name = signed_copy(data, 'media', request.form.get('language'), request.form.get('form'),
+                             generated=True)
     return Response(data, mimetype=upload.mimetype or 'application/octet-stream', headers={
         'Content-Length': str(len(data)),
         'Cache-Control': 'no-store',
@@ -1696,6 +1770,9 @@ def get_media_disclosure(run_id: str, index: int = -1):
         entity = outputs[index]
         file_path = recorder.final_folder / entity['filename']
         info = read_media_disclosure(file_path)
+        # Which sign the medium gets where a course shows it (services/ai_sign).
+        info['sign'] = (sign_of(info.get('digital_source_type'), generated=True)
+                        if info.get('present') else None)
         info['run_id'] = run_id
         info['media_type'] = str(entity.get('type', '')).replace('output_', '')
         info['filename'] = entity['filename']
@@ -1704,6 +1781,53 @@ def get_media_disclosure(run_id: str, index: int = -1):
 
     except Exception as e:
         logger.error(f"Error reading disclosure for run {run_id}: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@media_bp.route('/sheet/<run_id>', methods=['GET'])
+@media_bp.route('/sheet/<run_id>/<int:index>', methods=['GET'])
+def get_media_sheet(run_id: str, index: int = -1):
+    """What the run records about one of its media, for the band of a print
+    sheet (services/run_sheet.py): the words, the model, the numbers, the time.
+
+    It goes out where the medium itself does, and the words only where the
+    reader's level opens the run (safety_gate.run_opens_at), as for a favourite.
+
+    Args:
+        run_id: UUID of the pipeline run
+        index: which output of that kind; negative counts from the end
+
+    Query:
+        type: the kind of medium, 'image' where nothing is said
+    """
+    try:
+        recorder = load_recorder(run_id, base_path=JSON_STORAGE_DIR)
+        if not recorder:
+            return jsonify({"error": f"Run {run_id} not found"}), 404
+        if not can_read_run(run_id, recorder.metadata):
+            return jsonify({"error": "Forbidden"}), 403
+
+        kind = (request.args.get('type') or '').strip() or 'image'
+        outputs = _find_entities_by_type(recorder.metadata.get('entities', []), kind)
+        if index < 0:
+            index += len(outputs)
+        if not (0 <= index < len(outputs)):
+            return jsonify({"error": f"Index out of range (run has {len(outputs)} outputs)"}), 404
+
+        entity = outputs[index]
+        level = resolve_safety_level()
+        refusal = _entity_refusal(entity, recorder, level)
+        if refusal:
+            return _refused(refusal, run_id=run_id, index=index)
+
+        from my_app.services.run_sheet import sheet_of
+        from my_app.services.safety_gate import run_opens_at
+        return jsonify(sheet_of(
+            recorder.metadata, entity, recorder.final_folder,
+            words=run_opens_at(recorder.metadata.get('safety_level'), level)))
+
+    except Exception as e:
+        logger.error(f"Error reading the sheet of run {run_id}: {e}")
         return jsonify({"error": str(e)}), 500
 
 
@@ -1807,11 +1931,12 @@ def get_composition(run_id: str, index: int = 0):
         }
         mimetype = mimetype_map.get(ext, 'application/octet-stream')
 
-        return send_file(
+        name = _served_name(f'{run_id}.{ext}', file_path)
+        return signed_answer(file_path, mimetype, name) or send_file(
             file_path,
             mimetype=mimetype,
             as_attachment=False,
-            download_name=_served_name(f'{run_id}.{ext}', file_path),
+            download_name=name,
         )
 
     except Exception as e:

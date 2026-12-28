@@ -101,7 +101,8 @@ def estimate_workload_vram_mb(model_id: str = "", workload: str = "") -> float:
     higher-VRAM slot exists in the pool.
     """
     by_config, by_file = _output_vram_tables()
-    wl = str(workload or "").strip()
+    from my_app.services.generation_abort import VARIANT_MARK
+    wl = str(workload or "").split(VARIANT_MARK)[0].strip()
     if wl and wl in by_config:
         return by_config[wl]
 

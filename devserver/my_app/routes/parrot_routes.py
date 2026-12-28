@@ -269,8 +269,9 @@ def sung(recording_id: str):
              "flac": "audio/flac", "ogg": "audio/ogg"}
     mimetype = types[path.rsplit(".", 1)[1]]
 
-    response = send_file(path, mimetype=mimetype, as_attachment=False,
-                         conditional=True)
+    from my_app.services.ai_sign import signed_answer
+    response = (signed_answer(path, mimetype, os.path.basename(path))
+                or send_file(path, mimetype=mimetype, as_attachment=False, conditional=True))
     response.headers['Cache-Control'] = 'no-store'
     return response
 

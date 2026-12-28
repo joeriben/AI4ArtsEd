@@ -1477,6 +1477,119 @@ def test_a_chosen_course_holds_its_own_level(client, level):
     assert level(client) == "youth"
 
 
+def test_a_leader_sets_the_visible_ai_sign_for_own_use_and_every_course(client, app):
+    """Off in a new account; the places of the account's courses are told the
+    same form, those of another leader's course none."""
+    cid = _setup_course(client)
+    _open(client, cid)
+    device = app.test_client()
+    code = _codes(client, cid)[0]
+    assert _enter(device, code).get_json()["ai_sign"] is None
+    assert _me(client)["ai_sign"] is None and _me(client)["own_ai_sign"] is None
+
+    def choose(who, form):
+        return who.post("/api/auth/ai-sign", json={"form": form}, headers=_csrf(who))
+
+    for wrong in ("huge", True, 1, "", ["chip"]):
+        assert choose(client, wrong).status_code == 400
+    assert client.post("/api/auth/ai-sign", json={}, headers=_csrf(client)).status_code == 400
+    for form in ("chip", "band"):
+        told = choose(client, form)
+        assert told.status_code == 200 and told.get_json()["ai_sign"] == form
+        assert _me(device)["ai_sign"] == form and "own_ai_sign" not in _me(device)
+        assert _choose(client, cid).get_json()["ai_sign"] == form
+        assert _choose(client, None).get_json()["ai_sign"] == form
+    assert _enter(app.test_client(), code).get_json()["ai_sign"] == "band"
+    assert _login(app.test_client(), "edu@example.org").get_json()["ai_sign"] == "band"
+
+    # A place chooses none, and nobody without a sign-in.
+    assert choose(device, "chip").status_code == 403
+    assert app.test_client().post("/api/auth/ai-sign", json={"form": "chip"}).status_code in (401, 403)
+    assert _me(device)["ai_sign"] == "band"
+
+    # An admin at work in this course sees its form, and beside it their own.
+    _make_admin()
+    admin = app.test_client()
+    _login(admin, "admin")
+    seen = _choose(admin, cid).get_json()
+    assert seen["ai_sign"] == "band" and seen["own_ai_sign"] is None
+
+    assert choose(client, None).get_json()["ai_sign"] is None
+    assert _me(device)["ai_sign"] is None
+
+
+def test_a_leader_sets_the_band_of_the_print_sheet(client, app):
+    """Every part in a new account; the places of the account's courses are
+    told the same, and choose nothing themselves."""
+    from my_app.lab.print_band import PARTS
+    cid = _setup_course(client)
+    _open(client, cid)
+    device = app.test_client()
+    code = _codes(client, cid)[0]
+    assert _enter(device, code).get_json()["print_band"] == list(PARTS)
+    assert _me(client)["print_band"] == _me(client)["own_print_band"] == list(PARTS)
+
+    def choose(who, parts):
+        return who.post("/api/auth/print-band", json={"parts": parts}, headers=_csrf(who))
+
+    for wrong in ("model", True, {"model": 1}, ["huge"], [["model"]], [1]):
+        assert choose(client, wrong).status_code == 400, wrong
+    assert client.post("/api/auth/print-band", json={}, headers=_csrf(client)).status_code == 400
+    for parts in (["date", "model"], [], None, ["original"]):
+        told = choose(client, parts)
+        kept = None if parts is None else [p for p in PARTS if p in parts]
+        assert told.status_code == 200 and told.get_json()["print_band"] == kept
+        assert _me(device)["print_band"] == kept and "own_print_band" not in _me(device)
+        assert _choose(client, cid).get_json()["print_band"] == kept
+        assert _choose(client, None).get_json()["print_band"] == kept
+    assert _login(app.test_client(), "edu@example.org").get_json()["print_band"] == ["original"]
+
+    assert choose(device, None).status_code == 403
+    assert app.test_client().post("/api/auth/print-band", json={"parts": None}).status_code in (401, 403)
+
+    _make_admin()
+    admin = app.test_client()
+    _login(admin, "admin")
+    seen = _choose(admin, cid).get_json()
+    assert seen["print_band"] == ["original"] and seen["own_print_band"] == list(PARTS)
+
+
+def test_a_leader_sets_how_far_the_model_chip_goes(client, app):
+    """The largest picture and video, and whether a length may be chosen: told
+    to the places of the account's courses, which choose nothing themselves."""
+    from my_app.lab.output_limits import DEFAULT
+    cid = _setup_course(client)
+    _open(client, cid)
+    device = app.test_client()
+    code = _codes(client, cid)[0]
+    assert _enter(device, code).get_json()["output_limits"] == DEFAULT
+    assert _me(client)["output_limits"] == _me(client)["own_output_limits"] == DEFAULT
+
+    def choose(who, limits):
+        return who.post("/api/auth/output-limits", json={"limits": limits}, headers=_csrf(who))
+
+    for wrong in (None, "1k", {}, {"image": "1k"}, {**DEFAULT, "image": "4k"}, {**DEFAULT, "video": "1k"},
+                  {**DEFAULT, "seconds": 1}, {**DEFAULT, "image": ["1k"]}, {**DEFAULT, "more": True}):
+        assert choose(client, wrong).status_code == 400, wrong
+    assert client.post("/api/auth/output-limits", json={}, headers=_csrf(client)).status_code == 400
+    chosen = {"image": "1.5k", "video": "720p", "seconds": True}
+    told = choose(client, chosen)
+    assert told.status_code == 200 and told.get_json()["output_limits"] == chosen
+    assert _me(device)["output_limits"] == chosen and "own_output_limits" not in _me(device)
+    assert _choose(client, cid).get_json()["output_limits"] == chosen
+    assert _login(app.test_client(), "edu@example.org").get_json()["output_limits"] == chosen
+
+    assert choose(device, DEFAULT).status_code == 403
+    assert app.test_client().post("/api/auth/output-limits",
+                                  json={"limits": DEFAULT}).status_code in (401, 403)
+
+    _make_admin()
+    admin = app.test_client()
+    _login(admin, "admin")
+    seen = _choose(admin, cid).get_json()
+    assert seen["output_limits"] == chosen and seen["own_output_limits"] == DEFAULT
+
+
 def test_a_leader_returns_to_own_use(client, level):
     cid = _setup_course(client, safety="youth")
     _choose(client, cid)
@@ -1892,7 +2005,7 @@ def test_a_co_leader_row_from_before_grants_nothing_and_goes_at_start(client, mo
     assert not is_course_educator(SessionLocal().get(M.User, other), cid)
     for step in ("_ensure_columns", "_mark_chosen_passwords", "_ensure_indexes",
                  "_drop_columns", "_ensure_course_levels", "_migrate_places"):
-        monkeypatch.setattr(lab_db, step, lambda: None)
+        monkeypatch.setattr(lab_db, step, lambda *a: None)
     lab_db.init_db()
     SessionLocal.remove()
     rows = SessionLocal().query(M.CourseEducator).filter(M.CourseEducator.course_id == cid).all()

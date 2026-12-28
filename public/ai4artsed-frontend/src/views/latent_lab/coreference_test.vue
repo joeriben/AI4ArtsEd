@@ -120,7 +120,7 @@
               <p class="lab-tr-next">{{ shownSecondTr }}</p>
             </div>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.textLab.coref.referencesTitle')">
               <h3>{{ t('latentLab.textLab.tabs.coref.label') }}</h3>
               <p>{{ drawn
                 ? t('latentLab.textLab.coref.noteDrawn', { shown: pairCount, pool: poolSize })
@@ -136,7 +136,7 @@
                 :title="t('latentLab.textLab.coref.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="ct-plot">
@@ -196,6 +196,7 @@ import axios from 'axios'
 import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { useRunCancel } from '@/composables/useRunCancel'
 import ShellRun from '@/components/ShellRun.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import { placeRoleId } from '@/composables/useModelRegister'

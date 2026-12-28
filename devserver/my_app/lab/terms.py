@@ -1,6 +1,6 @@
 """
 The conditions of use, agreed to with the sign-in; the agreement is kept with
-the account, and the conditions stay readable in "My area"
+the account, and the conditions stay readable in the course leader area
 (docs/DEVELOPMENT_DECISIONS.md, 2026-11-15).
 
 Who agrees: every account with a password (course leader, admin), when it
@@ -16,8 +16,8 @@ platform data (`usageAgreement.privacy*`).
 A new version: when the text of the conditions changes, `TERMS_VERSION` takes
 the day of the change, and every account agrees to the new version at its
 next sign-in. The text of older versions stays readable under its version in
-"My area" (AccountView.vue shows the single block for 2026-03-17 and both
-blocks from 2026-12-03 onward).
+the course leader area (LeaderSettings.vue shows the single block for
+2026-03-17 and both blocks from 2026-12-03 onward).
 
 Location: devserver/my_app/lab/terms.py
 """

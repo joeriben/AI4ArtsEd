@@ -72,6 +72,8 @@ from typing import Dict, Optional, Tuple
 
 import numpy as np
 
+from my_app.services.generation_abort import end_if_stopped
+
 logger = logging.getLogger(__name__)
 
 # Synthesis is serialised. Not for correctness — ONNX Runtime sessions take
@@ -117,6 +119,42 @@ def _locked(fn):
     """Run `fn` while holding the synthesis lock."""
     with _synth_lock:
         return fn()
+
+
+class _StoppableSession:
+    """The ONNX session of the flow estimator, asked before each of its steps
+    whether the run it works for is still wanted.
+
+    The library's loops over text pieces and over flow steps
+    (supertonic/pipeline.py, supertonic/core.py) take no callback. Every step
+    of both passes through this one session's `run`, so the question stands
+    here (UCD-965, 2026-12-28). Outside a stopped run nothing changes: the
+    same call with the same arguments, no draw from the random state.
+    """
+
+    def __init__(self, session):
+        self._session = session
+
+    def run(self, *args, **kwargs):
+        end_if_stopped()
+        return self._session.run(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._session, name)
+
+
+def _ask_before_every_flow_step(tts) -> None:
+    """Put `_StoppableSession` in front of the loaded model's flow estimator."""
+    model = getattr(tts, "model", None)
+    estimator = getattr(model, "vector_est_ort", None)
+    if estimator is None:
+        # A build of the library with other names still speaks. A stop then
+        # ends the synthesis between two draws and not inside one.
+        logger.warning("[SUPERTONIC] The flow estimator was not found in this "
+                       "version of the library; a stop takes effect only "
+                       "between two draws")
+        return
+    model.vector_est_ort = _StoppableSession(estimator)
 
 
 # The 31 languages Supertonic 3 speaks. Hebrew is NOT among them — of the ten
@@ -308,7 +346,6 @@ class SupertonicBackend:
         # Styles for weightings under examination. A separate store, so that
         # nothing explored can ever be mistaken for one of the five.
         self._explored: Dict[str, object] = {}
-        self._load_lock = asyncio.Lock()
         self._load_error: Optional[str] = None
 
     # ---------------------------------------------------------------- loading
@@ -327,22 +364,23 @@ class SupertonicBackend:
         if self._tts is not None:
             return self._tts
 
-        async with self._load_lock:
-            if self._tts is not None:
-                return self._tts
-
-            def _load():
+        # The lock of the threads and none of asyncio's: every request runs a
+        # loop of its own (asyncio.run), and a lock given back in one of them
+        # does not wake who waits for it in another.
+        def _load():
+            if self._tts is None:
                 from supertonic import TTS
-                return TTS(model=self.model_name, model_dir=self.model_dir,
-                           auto_download=True,
-                           intra_op_num_threads=self.threads)
-
-            logger.info(
-                f"[SUPERTONIC] Loading {self.model_name} "
-                f"({self.threads} threads, CPU)")
-            self._tts = await asyncio.to_thread(_locked, _load)
-            logger.info(f"[SUPERTONIC] Loaded. Voices: {sorted(self.voices)}")
+                logger.info(
+                    f"[SUPERTONIC] Loading {self.model_name} "
+                    f"({self.threads} threads, CPU)")
+                self._tts = TTS(model=self.model_name, model_dir=self.model_dir,
+                                auto_download=True,
+                                intra_op_num_threads=self.threads)
+                _ask_before_every_flow_step(self._tts)
+                logger.info(f"[SUPERTONIC] Loaded. Voices: {sorted(self.voices)}")
             return self._tts
+
+        return await asyncio.to_thread(_locked, _load)
 
     # ----------------------------------------------------------------- voices
 
@@ -559,6 +597,9 @@ class SupertonicBackend:
 
         def _generate(used: int) -> Tuple[np.ndarray, int]:
             def _call():
+                # Holding the lock by now: a run stopped while it waited for
+                # its turn gives the turn back instead of speaking for nobody.
+                end_if_stopped()
                 audio, _ = tts.synthesize(
                     text=text,
                     lang=lang,
@@ -620,11 +661,13 @@ class SupertonicBackend:
         """Drop the session. Used by the model-management surface."""
         if self._tts is None:
             return False
-        async with self._load_lock:
+        def _drop():
             self._tts = None
             self._presets.clear()
             self._mixed.clear()
             self._explored.clear()
+
+        await asyncio.to_thread(_locked, _drop)
         logger.info("[SUPERTONIC] Unloaded")
         return True
 

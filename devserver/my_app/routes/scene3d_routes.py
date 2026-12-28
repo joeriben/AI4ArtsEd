@@ -17,6 +17,9 @@
                               objects of it under the star (2026-12-18):
                               form fields `mesh` (binary glTF), `still` (JPEG),
                               `names`, `device_id` → {run_id, mesh, still}
+                              Here and in the next two, `own_picture=true` says
+                              that a picture somebody brought in stands in it:
+                              the result is marked as edited with AI
   POST /render                the scene rendered by Blender (2026-12-19): form
                               fields `mesh`, `view` (JSON: eye, light, ground,
                               exposure, size),
@@ -63,6 +66,7 @@ from my_app.services.safety_gate import (
     remember_chat_reply,
 )
 from my_app.services.streaming_response import TRANSPORT_FLAGS, answered_either_way, object_body
+from my_app.services.watermark_service import DIGITAL_SOURCE_TYPE_MODIFIED, unmarked_filename
 
 logger = logging.getLogger(__name__)
 scene3d_bp = Blueprint("scene3d", __name__, url_prefix="/api/flow/scene3d")
@@ -259,6 +263,14 @@ def _names_and_device():
     return " ".join((request.form.get("names") or "").split()), device_id
 
 
+def _made_of() -> dict:
+    """What the marking of a result says beyond "generated": a scene somebody's
+    own picture stands in is an edited one, as the window says it."""
+    if request.form.get("own_picture") != "true":
+        return {}
+    return {"digital_source_type": DIGITAL_SOURCE_TYPE_MODIFIED}
+
+
 def _run_of(names: str, device_id: Optional[str], level: str):
     """A run of the window, with the names of what stands in the scene as its
     words."""
@@ -276,13 +288,16 @@ def _run_of(names: str, device_id: Optional[str], level: str):
 
 def _recorded(picture: bytes, names: str, device_id: Optional[str], level: str, **metadata):
     """A run with a picture that passed the check of the result, and None; or
-    None and the answer that refuses it."""
+    None and the answer that refuses it, or that ends a stopped run."""
     recorder = _run_of(names, device_id, level)
     run_id = recorder.run_id
     shown = recorder.save_entity("output_image", picture,
                                  metadata={"config": KEPT_CONFIG, "format": "jpg", **metadata})
     verdict = check_result_image(recorder.final_folder / shown, level=level,
                                  recorder=recorder, entity=recorder.sequence_number)
+    if generation_abort.current_run_aborted():
+        recorder.take_back()
+        return None, generation_abort.stopped_answer()
     if not verdict.passed:
         logger.warning("[SCENE3D] the picture of a scene was refused; nothing kept (%s)", run_id)
         return None, _stopped(verdict)
@@ -306,11 +321,12 @@ def keep():
     refusal = _refused(lambda one: check_intake(one, level=level, kind="chat", field="names"), names)
     if refusal:
         return jsonify(refusal[0]), refusal[1]
-    recorder, refusal = _recorded(picture, names, device_id, level)
+    made_of = _made_of()
+    recorder, refusal = _recorded(picture, names, device_id, level, **made_of)
     if refusal:
         return jsonify(refusal[0]), refusal[1]
     recorder.save_entity("output_3d", model, metadata={
-        "config": KEPT_CONFIG, "format": "glb", "size_bytes": len(model),
+        "config": KEPT_CONFIG, "format": "glb", "size_bytes": len(model), **made_of,
     })
     recorder.mark_complete()
     logger.info("[SCENE3D] kept a scene as %s (%d bytes)", recorder.run_id, len(model))
@@ -329,7 +345,8 @@ def render():
         origins = scene3d_blender.origins_in(scene3d_blender.read_model(model))
         if view["ground"] and view["ground"]["origin"]:
             origins.append(view["ground"]["origin"])
-        data = {"model": model, "origins": origins, "view": view, "names": names, "device_id": device_id}
+        data = {"model": model, "origins": origins, "view": view, "names": names, "device_id": device_id,
+                "made_of": _made_of()}
     except scene3d.BadRequest as wrong:
         return jsonify({"error": str(wrong)}), 400
     asked = {flag: request.form.get(flag) == "true" for flag in TRANSPORT_FLAGS}
@@ -338,28 +355,33 @@ def render():
 
 
 def _run_render(data: dict, level: str, client_gone: Optional[threading.Event] = None):
-    refusal = _refused(lambda one: check_intake(one, level=level, kind="chat", field="names"), data["names"])
-    if refusal:
-        return refusal
-    try:
-        picture = scene3d_blender.picture(data["model"], data["view"], client_gone)
-    except scene3d_blender.Stopped:
-        return generation_abort.stopped_answer()
-    except Exception as e:  # noqa: BLE001 - said to whoever asked, with its cause
-        logger.error("[SCENE3D] not rendered: %s", e)
-        return {"error": str(e)}, 502
-    # Who made what stands in the picture stays with it.
-    recorder, refusal = _recorded(picture, data["names"], data["device_id"], level,
-                                  renderer="Blender", origins=data["origins"])
-    if refusal:
-        return refusal
-    recorder.mark_complete()
-    return {"run_id": recorder.run_id, "image": f"/api/media/image/{recorder.run_id}/0"}, 200
+    """Blender ends with its reader, and so do the checks before and after it."""
+    with generation_abort.ended_when_its_reader_leaves(client_gone, kind="scene3d", label="SCENE3D-RENDER"):
+        refusal = _refused(lambda one: check_intake(one, level=level, kind="chat", field="names"), data["names"])
+        if generation_abort.current_run_aborted():
+            return generation_abort.stopped_answer()
+        if refusal:
+            return refusal
+        try:
+            picture = scene3d_blender.picture(data["model"], data["view"], client_gone)
+        except scene3d_blender.Stopped:
+            return generation_abort.stopped_answer()
+        except Exception as e:  # noqa: BLE001 - said to whoever asked, with its cause
+            logger.error("[SCENE3D] not rendered: %s", e)
+            return {"error": str(e)}, 502
+        # Who made what stands in the picture stays with it.
+        recorder, refusal = _recorded(picture, data["names"], data["device_id"], level,
+                                      renderer="Blender", origins=data["origins"], **data["made_of"])
+        if refusal:
+            return refusal
+        recorder.mark_complete()
+        return {"run_id": recorder.run_id, "image": f"/api/media/image/{recorder.run_id}/0"}, 200
 
 
 @scene3d_bp.route("/blend", methods=["POST"])
 def blend():
-    """The scene as a Blender file. Nothing of it is kept here. Its names and
+    """The scene as a Blender file, which has no place for the marking: its name
+    says it. Nothing of it is kept here. Its names and
     the picture of it pass what those of a kept scene pass."""
     try:
         model, picture = _sent(mesh=GLTF, still=JPEG)
@@ -382,7 +404,7 @@ def blend():
         logger.error("[SCENE3D] no Blender file: %s", e)
         return jsonify({"error": str(e)}), 502
     return send_file(io.BytesIO(made), mimetype="application/x-blender", as_attachment=True,
-                     download_name="scene.blend")
+                     download_name=unmarked_filename("scene.blend"))
 
 
 @scene3d_bp.route("/film", methods=["POST"])
@@ -401,21 +423,25 @@ def film():
     except scene3d.BadRequest as wrong:
         return jsonify({"error": str(wrong)}), 400
     asked = {flag: request.form.get(flag) == "true" for flag in TRANSPORT_FLAGS}
-    data = {"film": content, "kind": kind, "names": names, "device_id": device_id}
+    data = {"film": content, "kind": kind, "names": names, "device_id": device_id, "made_of": _made_of()}
     return answered_either_way(asked, _run_film, data, safety_level_resolver.resolve_safety_level(),
                                label="SCENE3D-FILM")
 
 
-def _run_film(data: dict, level: str, client_gone: Optional[threading.Event] = None):
+@generation_abort.ends_with_its_reader(kind="scene3d", label="SCENE3D-FILM")
+def _run_film(data: dict, level: str):
     refusal = _refused(lambda one: check_intake(one, level=level, kind="chat", field="names"), data["names"])
     if refusal:
         return refusal
     recorder = _run_of(data["names"], data["device_id"], level)
     shown = recorder.save_entity("output_video", data["film"], metadata={
-        "config": KEPT_CONFIG, "format": data["kind"], "size_bytes": len(data["film"]),
+        "config": KEPT_CONFIG, "format": data["kind"], "size_bytes": len(data["film"]), **data["made_of"],
     })
     verdict = check_result_video(recorder.final_folder / shown, level=level,
                                  recorder=recorder, entity=recorder.sequence_number)
+    if generation_abort.current_run_aborted():
+        recorder.take_back()
+        return generation_abort.stopped_answer()
     if not verdict.passed:
         logger.warning("[SCENE3D] the video of a scene was refused; nothing kept (%s)", recorder.run_id)
         return _stopped(verdict)

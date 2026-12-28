@@ -188,14 +188,12 @@
 .lab-col .lab-scrub .ms-marks { height: 16px; }
 .lab-col .lab-scrub .ms-notches { top: 19px; height: 7px; }
 
-/* What all of this is. One box, quiet border, no control in it. It sits at the
- * foot of the column, and the column fills the height of its work area
- * (`.lab-work`, `.cmp-work`), so the box closes on the column's own lower
- * edge, 12 px above the strip under the work area: the drawer of runs where
- * the page shows one, else the favourites strip. It keeps its own height:
- * in a column that scrolls, a shrinkable box was squeezed until its text was
- * cut off mid-sentence, so the column scrolls past it instead (the same rule
- * as `.cmp-work > .cmp-ask > .lab-note` in assets/compare-stage.css). */
+/* What an instrument says about itself. Its explanation is read in the quick
+ * guide (components/InstrumentNote.vue; the sheet there sets its own colours,
+ * components/help/HelpGuide.vue). As a box in the column it stands on LoRA
+ * Training alone: one box, quiet border, no control in it, at the foot of the
+ * column, which fills the height of its work area (`.lab-work`), so the box
+ * closes on the column's own lower edge, 12 px above the strip under it. */
 .lab-note {
   flex: 0 0 auto;
   margin-top: auto;
@@ -634,11 +632,6 @@
   overflow-y: auto;
 }
 
-/* The note stands at the FOOT of the preparing column, where `.lab-note`'s own
-   `margin-top: auto` puts it: info boxes go to the bottom edge. Nothing here
-   takes the auto back; with it taken back the box would stand directly under
-   the controls it explains. */
-
 /* The small button of a preparing column — a word that does something to the
    controls beside it rather than starting a run: select all, none, sort, set
    every cell to one encoder. It stood character for character in Feature
@@ -659,7 +652,7 @@
 .mini-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* The last reason a cell did not come back. Where it stands follows the column:
-   at the FOOT, over the note box, where the column fits the window, and at its
+   at the FOOT, over the line of the explanation, where the column fits the window, and at its
    HEAD where the column scrolls — which is the case on the Latent Audio Synth,
    whose preparing column runs 794 to 1480 px against a window of 469 at
    900 x 700 with the instrument rail open (measured 2026-11-03;

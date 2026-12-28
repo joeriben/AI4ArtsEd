@@ -112,7 +112,7 @@ All settings use environment variables with sensible defaults. The `_AI_TOOLS_BA
 | `GPU_SERVICE_PORT` | `17803` | Service port |
 | `AI_TOOLS_BASE` | `~/ai` | Root for sibling repos |
 | `DIFFUSERS_ENABLED` | `true` | Enable Diffusers backends |
-| `DIFFUSERS_FLUX2_QUANTIZE` | `fp8` | Flux 2 quantization: `fp8` (FP8 transformer + INT8 text encoder, ~24GB peak) or `bf16` (~62GB with CPU offload) |
+| `DIFFUSERS_FLUX2_QUANTIZE` | `fp8` | Flux 2 quantization: `fp8` (FP8 transformer + INT8 text encoder; 34,938 MiB on the card while denoising at 1024x1024, measured 12.11.2026) or `bf16` (~62GB with CPU offload) |
 | `MMAUDIO_REPO` | `{AI_TOOLS_BASE}/MMAudio` | MMAudio repo path |
 | `LLM_ENGINE` | `child` | Which engine serves `/api/llm/*`: `child` (one supervised `llama-server` per model) or `inprocess` (llama-cpp-python, the rollback) |
 | `LLAMA_SERVER_BIN` | `{AI_TOOLS_BASE}/llama.cpp/build/bin/llama-server` | The `llama-server` binary, built from the pinned llama.cpp clone |

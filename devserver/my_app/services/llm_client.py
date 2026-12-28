@@ -475,8 +475,45 @@ class LLMClient:
 
         note_dispatch(model, local=True)
         label = f"Chat stream ({model})"
+        yield from self._written(
+            self._events(workflow, TOKEN_EVENT, label, on_connection=on_connection),
+            label, self._answer)
+
+    @classmethod
+    def node_text_stream(cls, class_type: str, inputs: Dict[str, Any], key: str,
+                         upload: Optional[Tuple[bytes, str]] = None,
+                         on_connection: Optional[Callable[[Callable[[], None]], None]] = None):
+        """One prompt of a node of the platform's package that writes a text
+        and publishes it as TOKEN_EVENT, handed on while it is written: what
+        `chat_stream` yields, for a node that is no chat (a picture's reading,
+        media_analysis_client.describe_image_stream). `key` names the ui
+        output that holds the whole text. A node that publishes no pieces
+        gives the text in one, before "done".
+
+        `upload` is the (bytes, name) of the file the node reads; it goes up
+        on the worker that takes the prompt (`_tracked`).
+        """
+        label = f"{class_type} stream"
+
+        def answer(result) -> Dict[str, Any]:
+            out = (result.outputs_metadata or {}).get(NODE_ID) or {}
+            text = _first(out.get(key))
+            if text is None:
+                raise RuntimeError(f"the run {result.prompt_id} ended without the node's answer in its outputs")
+            return {"content": str(text), "finish_reason": _first(out.get("finish_reason")) or "stop"}
+
+        workflow = {NODE_ID: {"class_type": class_type, "inputs": inputs}}
+        yield from cls._written(
+            cls._events(workflow, TOKEN_EVENT, label, on_connection=on_connection, upload=upload),
+            label, answer)
+
+    @classmethod
+    def _written(cls, stream, label: str, answer_of: Callable[[Any], Dict[str, Any]]):
+        """The pieces of ONE written answer off `_events`, as `chat_stream`
+        describes them: ("token", str) ..., then ("done", reason) or
+        ("error", str). `answer_of` reads the whole answer off the finished
+        run ("content", "finish_reason")."""
         streamed: List[str] = []
-        stream = self._events(workflow, TOKEN_EVENT, label, on_connection=on_connection)
         try:
             for kind, payload in stream:
                 if kind == "event":
@@ -486,7 +523,7 @@ class LLMClient:
                         yield ("token", piece)
                 elif kind == "result":
                     try:
-                        answer = self._answer(payload)
+                        answer = answer_of(payload)
                     except Exception as e:
                         note_dispatch(None, local=True)
                         logger.error(f"[LLM-CLIENT] {label} failed: {_said(e)}")
@@ -520,7 +557,8 @@ class LLMClient:
     @classmethod
     def _events(cls, workflow: Dict[str, Any], event: str, label: str,
                 workload: Optional[str] = None,
-                on_connection: Optional[Callable[[Callable[[], None]], None]] = None):
+                on_connection: Optional[Callable[[Callable[[], None]], None]] = None,
+                upload: Optional[Tuple[bytes, str]] = None):
         """One run of the prompt, handed on as the node publishes it: the
         machinery every streamed reading of a node shares.
 
@@ -529,7 +567,12 @@ class LLMClient:
         is said here, in the log under `label`, and nothing is at the model
         any more (note_dispatch None) -- except where the caller ended the
         run on purpose, which is no failure and reads "the caller ended this
-        connection".
+        connection". A run that was stopped (generation_abort) is no failure
+        in the log either.
+
+        `upload` is a file the node reads, (bytes, name), put into ComfyUI's
+        input directory with the prompt. It is set in this run's own context
+        and not in the reader's, whose next prompt would carry it again.
 
         `on_connection` is called ONCE, with a zero-argument callable that
         ends this run, as soon as ComfyUI has taken the prompt. It exists
@@ -589,6 +632,8 @@ class LLMClient:
                 on_connection(end_it)
 
         ctx = cls._context(workload)
+        if upload is not None:
+            ctx.run(_PENDING_INPUT_UPLOAD.set, upload)
 
         def run():
             try:
@@ -625,7 +670,11 @@ class LLMClient:
                     else:
                         note_dispatch(None, local=True)  # at nothing now; see `_chat`
                         reason = _said(e)
-                        logger.error(f"[LLM-CLIENT] {label} failed: {reason}")
+                        from my_app.services.generation_abort import current_run_aborted
+                        if current_run_aborted():
+                            logger.info(f"[LLM-CLIENT] {label} ended with its run: {reason}")
+                        else:
+                            logger.error(f"[LLM-CLIENT] {label} failed: {reason}")
                     yield ("failure", reason)
                     return
         finally:

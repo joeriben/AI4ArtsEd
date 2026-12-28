@@ -243,10 +243,11 @@ def _due_runs(store: Path, now: datetime) -> List[Tuple[str, Path]]:
                 pass
             except OSError as e:
                 logger.warning(f"[RETENTION] marker of {day.name} could not be removed: {e}")
-            try:
-                day.rmdir()  # only when nothing else is left in it
-            except OSError:
-                pass
+            for left in (*day.iterdir(), day):  # devices whose runs were all stopped
+                try:
+                    left.rmdir()  # only when nothing else is left in it
+                except OSError:
+                    pass
     return due
 
 
@@ -288,6 +289,23 @@ def _delete_run_folder(folder: Path) -> None:
         raise OSError(f"{folder} is still being written into")
     (folder / "metadata.json").unlink(missing_ok=True)
     folder.rmdir()
+
+
+def discard_run(run_id: str, folder: Path) -> None:
+    """A run that was stopped goes at once, whatever the retention says: its
+    folder, its loaded copies and its miniatures. Only for a run nobody was
+    shown, so that no favourite can hold it (pipeline_recorder.take_back). The
+    folder of the device stays, since its next run may begin at this moment;
+    `_due_runs` clears it with the day."""
+    if folder.name != run_id:
+        raise ValueError(f"{folder} is not the folder of the run {run_id!r}")
+    try:
+        _delete_run_folder(folder)
+    except FileNotFoundError:
+        pass
+    finally:
+        _forget_cached(run_id)
+    _drop_thumbnails([run_id])
 
 
 def _drop_thumbnails(run_ids: Iterable[str]) -> int:

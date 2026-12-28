@@ -200,6 +200,41 @@ PAGE_TEXT = {
     ),
 }
 
+# id -> the explanation of the instrument with its research, as the window of the
+# quick guide shows it (components/InstrumentNote.vue): the view that holds the
+# titles, the keys of its text, and the constants of its titles. Voices carries
+# its text under `what` already.
+VIEWS = EN_TS.parents[1] / "views"
+NOTES = {
+    "compare.model": ("compare/model_comparison.vue", ("compare.modelNote.noteBody",), ("REFERENCES",)),
+    "compare.language": ("compare/language_comparison.vue", ("compare.languageNote.noteBody",), ("NOTE_REFERENCES",)),
+    "compare.vlm_analysis": ("compare/vlm_analysis_comparison.vue", ("compare.vlmAnalysis.noteBody",), ("REFERENCES",)),
+    "compare.voice": ("compare/voice_comparison.vue", (), ("REFERENCES",)),
+    "compare.systemprompt": ("compare/system_prompt_comparison.vue", ("compare.systemprompt.noteBody",), ("REFERENCES",)),
+    "latent_lab.image.census": ("latent_lab/default_census.vue", ("latentLab.census.noteBody",), ("REFERENCES",)),
+    "interception.models": ("latent_lab/interception_models.vue", ("latentLab.interception.models.noteBody",), ("REFERENCES",)),
+    "interception.template": ("latent_lab/perspectives_template.vue", ("latentLab.interception.template.noteBody",), ("REFERENCES",)),
+    "interception.poles": ("latent_lab/aesthetic_poles.vue", ("latentLab.interception.poles.noteBody",), ("REFERENCES",)),
+    "latent_lab.image.archaeology": ("latent_lab/denoising_archaeology.vue", ("latentLab.archaeology.noteBody",), ("REFERENCES",)),
+    "latent_lab.image.mean": ("latent_lab/mean_images.vue", ("latentLab.meanImages.steyerl", "latentLab.meanImages.origin"), ("REFERENCES", "REFERENCES_DE")),
+    "latent_lab.image.attention": ("latent_lab/attention_cartography.vue", (), ("REFERENCES",)),
+    "latent_lab.image.fusion": ("surrealizer.vue", ("surrealizer.noteBody",), ("REFERENCES",)),
+    "latent_lab.image.probing": ("latent_lab/feature_probing.vue", ("latentLab.probing.noteBody",), ("REFERENCES",)),
+    "latent_lab.image.algebra": ("latent_lab/concept_algebra.vue", ("latentLab.algebra.noteBody",), ("REFERENCES",)),
+    "latent_lab.image.composable": ("latent_lab/composable_diffusion.vue", ("latentLab.composable.noteBody",), ("REFERENCES",)),
+    "latent_lab.image.workbench": ("latent_lab/fusion_workbench.vue", ("latentLab.workbench.noteBody",), ("REFERENCES",)),
+    "latent_lab.text.repeng": ("latent_lab/representation_engineering.vue", ("latentLab.textLab.repeng.noteBody",), ("REFERENCES",)),
+    "latent_lab.text.bias": ("latent_lab/bias_archaeology.vue", ("latentLab.textLab.bias.noteBody",), ("REFERENCES",)),
+    "latent_lab.text.coref": ("latent_lab/coreference_test.vue", ("latentLab.textLab.coref.noteDrawn",), ("REFERENCES",)),
+    "latent_lab.text.systemprompt_models": ("latent_lab/system_prompt_across_models.vue", ("latentLab.textLab.systempromptModels.noteBody",), ("REFERENCES",)),
+    "latent_lab.text.tokens": ("latent_lab/tokenization_comparison.vue", ("latentLab.textLab.tokens.note",), ("REFERENCES",)),
+    "latent_lab.crossmodal.synth": ("latent_lab/audio_synth.vue", ("latentLab.crossmodal.synth.noteBody",), ("REFERENCES",)),
+    "latent_lab.crossmodal.mmaudio": ("latent_lab/mmaudio.vue", ("latentLab.crossmodal.mmaudio.noteBody",), ("REFERENCES",)),
+    "latent_lab.crossmodal.guidance": ("latent_lab/imagebind_guidance.vue", ("latentLab.crossmodal.guidance.noteBody",), ("GUIDANCE_REFERENCES",)),
+    "latent_lab.crossmodal.reenactment": ("cover_band.vue", ("coverBand.noteBody",), ("REFERENCES",)),
+    "latent_lab.lora.reach": ("latent_lab/lora_reach.vue", ("latentLab.loraReach.noteBody",), ("REFERENCES",)),
+}
+
 # i18n key -> field on the item. Left of the arrow is the catalogue, right is
 # what the field is FOR, so a later reader does not have to know the catalogue.
 FIELDS = [
@@ -309,6 +344,51 @@ def names_for(key: str, catalogues: dict, fallback: str):
     return out
 
 
+def load_references() -> dict:
+    """id -> the titles of its explanation, each once, read by node out of the
+    constants the views hold. Raises where a constant is no longer there."""
+    lists = {}
+    for item_id, (view, _, constants) in NOTES.items():
+        src = (VIEWS / view).read_text(encoding="utf-8")
+        for name in constants:
+            found = re.search(rf"^const {name}\b[^\n]*? = ([\[{{].*?^[\]}}])$", src, re.S | re.M)
+            if not found:
+                raise ValueError(f"{view}: no list of titles `{name}`")
+            lists[f"{item_id}/{name}"] = f"({found.group(1)})"
+    script = "const out = {};\n" + "".join(
+        f"out[{json.dumps(key)}] = {literal};\n" for key, literal in lists.items()
+    ) + "process.stdout.write(JSON.stringify(out))"
+    out = subprocess.run(["node", "-"], input=script, capture_output=True, text=True, check=True)
+    titles = {}
+    for key, value in json.loads(out.stdout).items():
+        groups = value.values() if isinstance(value, dict) else [value]
+        kept = titles.setdefault(key.split("/")[0], {})
+        for ref in (r for group in groups for r in group):
+            kept.setdefault(ref["title"], " ".join(
+                x for x in (ref["authors"], ref["title"], ref.get("venue"), ref.get("doi"), ref.get("licence")) if x))
+    return {item_id: list(refs.values()) for item_id, refs in titles.items()}
+
+
+def note_for(item_id: str, en: dict, references: dict):
+    """The explanation as text, or None. A text written per model or preset
+    stands with the name of each. The counts of the draw on the page (`{shown}`
+    of `{total}`) are known there alone."""
+    if item_id not in NOTES:
+        return None
+    parts = []
+    for key in NOTES[item_id][1]:
+        value = at(en, key)
+        if isinstance(value, dict):
+            parts += [f"[{name}] {text}" for name, text in value.items()]
+        elif isinstance(value, str) and value.strip():
+            parts.append(value)
+        else:
+            raise ValueError(f"{item_id}: no text at `{key}`")
+    parts = [re.sub(r"\{\w+\}", "[number on the page]", text) for text in parts]
+    parts.append("\n".join(["References:"] + references[item_id]))
+    return "\n\n".join(parts)
+
+
 def at(root: dict, path: str):
     node = root
     for part in path.split("."):
@@ -359,6 +439,12 @@ def main() -> int:
         return 1
     catalogues = {code: en if path == EN_TS else load_catalogue(path, export)
                   for code, (path, export) in shipped.items()}
+    try:
+        references = load_references()
+        notes = {item[0]: note_for(item[0], en, references) for item in ITEMS}
+    except (ValueError, KeyError, subprocess.CalledProcessError) as e:
+        print(f"the explanations of the instruments cannot be read: {e}; nothing written")
+        return 1
     kept_before = previous()
     items = []
     empty = []
@@ -400,6 +486,8 @@ def main() -> int:
             # brief with no sentence of its own on the page stands here.
             for field, value in (kept_before.get(item_id) or {}).items():
                 technical.setdefault(field, value)
+        if notes[item_id]:
+            technical["note"] = notes[item_id]
         entry = {"id": item_id, "parent": parent, "name": name}
         names = names_for(NAME_KEY[item_id], catalogues, fallback) if item_id in NAME_KEY else None
         if names is None:
@@ -437,6 +525,7 @@ def main() -> int:
             "Wording: public/ai4artsed-frontend/src/i18n/en.ts, moved unchanged. Nothing here is rewritten.",
             "Where a page carries no authored text, the wording stands here and only here; the build keeps it, field by field.",
             "Item list: the tab arrays actually rendered in image_lab.vue, latent_text_lab.vue, crossmodal_lab.vue, compare_hub.vue.",
+            "note: the explanation of the instrument with the titles it rests on, as the window of the quick guide shows it; the titles come from the views.",
             "names: the label each item carries on the page, from every catalogue in public/ai4artsed-frontend/src/i18n/index.ts; where a catalogue has no string of its own, the string of the frontend's fallbackLocale, as the frontend shows it. name: the handle the tools find an item by.",
             "Built by devserver/scripts/build_platform_items.py. Re-run it after the catalogue changes.",
             "The per-page annotations (what a page is about and what is learned on it) are not in here yet.",

@@ -9,7 +9,9 @@ transcriber; music_tags: a ranking of the labels; video_check: the video
 reader's answer to one yes/no question, as the probability of yes, for the
 safety check at the result), and the prompts, the labels and the
 trust_remote_code flag come from the DevServer's table (the question of
-video_check from its safety check). Everything that holds the models is in
+video_check from its safety check). With `stream` the reading of a picture is
+published on the websocket while it is written, as a local language model's
+answer is (_local_llm.TOKEN_EVENT). Everything that holds the models is in
 _media_reading.py.
 """
 import json
@@ -44,6 +46,11 @@ class ai4artsed_media_reading:
                 "center": ("BOOLEAN", {"default": False}),
                 # audio: whether the checkpoint's own modelling code may run
                 "trust_remote_code": ("BOOLEAN", {"default": False}),
+                # image: the text goes out piece by piece while it is written
+                "stream": ("BOOLEAN", {"default": False}),
+            },
+            "hidden": {
+                "unique_id": "UNIQUE_ID",
             },
         }
 
@@ -61,7 +68,7 @@ class ai4artsed_media_reading:
         return float("nan")
 
     def run(self, task, model_name, file, prompt="", system_prompt="", language="", labels="",
-            center=False, trust_remote_code=False):
+            center=False, trust_remote_code=False, stream=False, unique_id=None):
         start = time.time()
         path = _media_files.input_path(file)
         ui = {"model": [model_name], "task": [task]}
@@ -70,7 +77,9 @@ class ai4artsed_media_reading:
                                                  trust_remote_code=bool(trust_remote_code))
             ui["analysis"] = [text]
         elif task == "image":
-            text = _media_reading.describe_image(model_name, path, prompt)
+            text = _media_reading.describe_image(
+                model_name, path, prompt,
+                on_token=_local_llm.token_publisher(unique_id) if stream else None)
             ui["analysis"] = [text]
         elif task == "video":
             text = _media_reading.describe_video(model_name, path, prompt)

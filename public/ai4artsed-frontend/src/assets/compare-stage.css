@@ -82,12 +82,6 @@
   overflow-y: auto;
 }
 
-/* The explanation box keeps its own height; the column scrolls past it
-   rather than squeezing it until its text is cut off mid-sentence. */
-.cmp-work > .cmp-ask > .lab-note {
-  flex: 0 0 auto;
-}
-
 /* The starting number stands in the first row beside the preparing column,
    over the columns it belongs to. */
 .cmp-work > .cmp-seed {

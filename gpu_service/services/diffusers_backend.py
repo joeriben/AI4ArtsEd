@@ -663,8 +663,11 @@ class DiffusersImageGenerator:
         individually with torch_dtype=bfloat16 uses ~1.2GB RAM instead.
 
         FP8 mode (DIFFUSERS_FLUX2_QUANTIZE=fp8): quantizes transformer to
-        Float8WeightOnlyConfig via TorchAoConfig (~16GB) and text encoder to
-        Int8WeightOnlyConfig v2 (~12GB). Peak VRAM ~24GB with CPU offload.
+        Float8WeightOnlyConfig via TorchAoConfig and text encoder to
+        Int8WeightOnlyConfig v2. With CPU offload the two take turns on the
+        card. Measured 12.11.2026 at 1024x1024: 30,770 MiB allocated with the
+        transformer on the card, 34,938 MiB the process held while denoising.
+        Between two images both models stand in host RAM.
         """
         import torch
         from diffusers import (
@@ -687,12 +690,16 @@ class DiffusersImageGenerator:
             logger.info(f"[DIFFUSERS] Flux2: loading transformer FP8 + text encoder INT8...")
             transformer = Flux2Transformer2DModel.from_pretrained(
                 model_id, subfolder="transformer",
-                quantization_config=diff_quant,
+                quantization_config=diff_quant, torch_dtype=dtype,
                 low_cpu_mem_usage=True, **cache_kwargs
             )
+            # The compute dtype is named on both sides. Without it the text
+            # encoder computes in float32 while the transformer computes in
+            # bf16, and the first image ends at the context embedder with
+            # "float != c10::BFloat16" (finding E of 2026-11-11).
             text_encoder = AutoModelForImageTextToText.from_pretrained(
                 model_id, subfolder="text_encoder",
-                quantization_config=tf_quant,
+                quantization_config=tf_quant, torch_dtype=dtype,
                 low_cpu_mem_usage=True, **cache_kwargs
             )
         else:
@@ -1205,7 +1212,12 @@ class DiffusersImageGenerator:
             if model_id == self._current_model:
                 self._current_model = None
 
-            # Force CUDA memory cleanup
+            # Force CUDA memory cleanup. The collection comes first: a
+            # pipeline with offload hooks holds itself in reference cycles,
+            # and empty_cache() returns only what no tensor holds any more
+            # (finding E of 2026-11-11: the book lost the entry, the card
+            # kept the megabytes).
+            gc.collect()
             if torch.cuda.is_available():
                 torch.cuda.empty_cache()
                 torch.cuda.synchronize()

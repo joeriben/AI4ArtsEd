@@ -110,12 +110,12 @@
               </span>
             </div>
 
-            <!-- The explanation box at the foot of the preparing column, the
-                 platform's `.lab-note` (docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
+            <!-- The explanation of the instrument, read in the quick guide
+                 (InstrumentNote, docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
                  heading is the menu title of this surface, its text is
                  `compare.vlmAnalysis.noteBody`, cut into paragraphs at the blank line,
                  and the titles it cites stand under it in LabReferences. -->
-            <aside class="lab-note">
+            <InstrumentNote :label="t('compare.vlmAnalysis.referencesTitle')">
               <h3>{{ t('compare.tabs.vlm-analysis') }}</h3>
               <p
                 v-for="(para, i) in t('compare.vlmAnalysis.noteBody').split('\n\n')"
@@ -130,7 +130,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- One column per reader, all of them the same width: what is read
@@ -184,6 +184,7 @@
 
 <script setup lang="ts">
 import ColumnFold from '@/components/ColumnFold.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { usePageContextStore } from '@/stores/pageContext'

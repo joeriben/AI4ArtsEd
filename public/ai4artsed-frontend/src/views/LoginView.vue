@@ -170,9 +170,7 @@ async function submit() {
 }
 
 function defaultHome() {
-  if (auth.isEducator) return '/educator'
-  if (auth.isParticipant) return '/'
-  return '/account'
+  return auth.isEducator ? '/educator' : '/'
 }
 
 function switchTab(t: 'educator' | 'participant') {

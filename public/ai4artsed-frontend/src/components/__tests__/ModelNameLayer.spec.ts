@@ -21,8 +21,16 @@ const REGISTER = {
   profiles: {
     roles: ['reader'],
     place_roles: {},
-    families: { qwen: { maker: 'Alibaba', country: 'CN', modality: 'language', sources: [], variants: ['qwen3:4b', 'qwen3:8b'] } },
+    families: {
+      qwen: { maker: 'Alibaba', country: 'CN', modality: 'language', sources: [], variants: ['qwen3:4b', 'qwen3:8b'] },
+      sd: { maker: 'Stability AI', country: 'GB', modality: 'image', sources: [], variants: ['sd15', 'sd35_large'], names: ['Stable Diffusion'] },
+      gpt: { maker: 'OpenAI', country: 'US', modality: 'language', sources: [], variants: ['gpt-9', 'gpt-oss'], names: ['GPT'] },
+    },
     variants: {
+      sd15: { name: 'SD 1.5', year: 2022, openness: 'weights', family_id: 'sd' },
+      sd35_large: { name: 'SD 3.5 Large', year: 2024, openness: 'weights', family_id: 'sd' },
+      'gpt-9': { name: 'GPT-9', year: 2025, openness: 'closed', family_id: 'gpt' },
+      'gpt-oss': { name: 'gpt-oss', year: 2025, openness: 'weights', family_id: 'gpt' },
       'qwen3:4b': { name: 'Qwen 3', year: 2025, openness: 'weights', params_b: 4, family_id: 'qwen' },
       'qwen3:8b': { name: 'Qwen 3', year: 2025, openness: 'weights', params_b: 8.2, family_id: 'qwen' },
     },
@@ -75,6 +83,18 @@ afterEach(() => {
 })
 
 describe('ModelNameLayer', () => {
+  it("says of a whole series what it says of a model: maker, years, openness", async () => {
+    await rest(onPage('<p>Stable Diffusion</p>'))
+    expect(card()?.textContent).toContain('Stability AI · 2022–2024')
+    expect(card()?.textContent).toContain('Open Weights')
+  })
+
+  it('names every step of openness a series holds', async () => {
+    await rest(onPage('<p>GPT</p>'))
+    expect(card()?.textContent).toContain('OpenAI · 2025')
+    expect(card()?.textContent).toContain('Open Weights · Closed Weights')
+  })
+
   it('opens the card at the name under a chart, and the card leads to its profile', async () => {
     const host = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
     host.classList.add('page')

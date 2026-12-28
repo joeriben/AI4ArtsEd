@@ -82,6 +82,12 @@ export interface GenerationParams {
   comparison_language?: string
   comparison_original_prompt?: string
 
+  /** What the Flow's model chip was set to, where that is not the model's own
+   *  (lib/runChoices.ts). The server holds them to the course leader's limits. */
+  aspect_ratio?: string
+  size?: string
+  seconds?: number
+
   // Generation parameters (optional, ignored if config doesn't support them)
   width?: number
   height?: number
@@ -581,6 +587,10 @@ export function useGenerationStream() {
     }
     if (params.course_id !== null && params.course_id !== undefined) {
       queryParams.set('course_id', String(params.course_id))
+    }
+
+    for (const key of ['aspect_ratio', 'size', 'seconds'] as const) {
+      if (params[key]) queryParams.set(key, String(params[key]))
     }
 
     // Source tagging + comparison group linking

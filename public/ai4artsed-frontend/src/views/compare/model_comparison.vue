@@ -80,14 +80,13 @@
         <p v-if="safetyError" class="cmp-err">{{ safetyError }}</p>
 
         <!-- What the makers themselves publish about the three models that are
-             running. `.lab-note` at the foot of the preparing column with the
-             titles under it, as on the Latent Lab instruments: running text
-             in the explanation box, references only, titles with DOI under
-             them. The text follows the chosen set, so it never describes
+             running, with the titles under it, read in the quick guide
+             (InstrumentNote), as on the Latent Lab instruments: the running
+             text only refers, the titles with DOI stand under it. The text follows the chosen set, so it never describes
              models that are off screen. Under it, and alone in a free
              selection, the models that are running, read off the models
              layer (`SelectedModelsNote`). -->
-        <aside v-if="notePreset || MODELS.length" class="lab-note">
+        <InstrumentNote v-if="notePreset || MODELS.length" :label="t('compare.modelNote.referencesTitle')">
           <h3>{{ t('compare.tabs.model') }}</h3>
           <template v-if="notePreset">
             <p
@@ -107,7 +106,7 @@
             :items="noteReferences"
             flat
           />
-        </aside>
+        </InstrumentNote>
 
       </section>
 
@@ -195,6 +194,7 @@ import ChipSelect from '@/components/ChipSelect.vue'
 import { useModelAvailability } from '@/composables/useModelAvailability'
 import { useModelRegister } from '@/composables/useModelRegister'
 import ShellRun from '@/components/ShellRun.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'

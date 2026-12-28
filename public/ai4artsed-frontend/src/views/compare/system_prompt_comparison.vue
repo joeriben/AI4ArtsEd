@@ -109,12 +109,12 @@
              own. -->
         <RandomnessAxis v-model="temperature" :disabled="isSending" />
 
-        <!-- The explanation box at the foot of the preparing column, the
-             platform's `.lab-note` (docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
+        <!-- The explanation of the instrument, read in the quick guide
+             (InstrumentNote, docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
              heading is the menu title of this surface, its text is
              `compare.systemprompt.noteBody`, cut into paragraphs at the blank line,
              and the titles it cites stand under it in LabReferences. -->
-        <aside class="lab-note">
+        <InstrumentNote :label="t('compare.systemprompt.referencesTitle')">
           <h3>{{ t('latentLab.textLab.tabs.systemprompt.label') }}</h3>
           <p
             v-for="(para, i) in t('compare.systemprompt.noteBody').split('\n\n')"
@@ -125,7 +125,7 @@
             :items="REFERENCES"
             flat
           />
-        </aside>
+        </InstrumentNote>
       </section>
 
       <!-- 3 columns. The column and the field in its head are components,
@@ -179,6 +179,7 @@ import SystemPromptField from '@/components/SystemPromptField.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
 import { placeRoleId } from '@/composables/useModelRegister'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import { SYSTEM_PROMPT_PRESETS, reconcileStoredPreset } from './system_prompt_presets'

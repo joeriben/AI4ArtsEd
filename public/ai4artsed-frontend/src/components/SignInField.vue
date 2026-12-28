@@ -10,12 +10,12 @@
  * The field has the form of the language field, and its menu is the header
  * menu of App.vue (`.header-menu`, docs/ELEMENT_STRUCTURE_REGISTRY.md). A
  * leader switches between their own use and the courses they lead there
- * (stores/labAuth.ts, `chooseCourse`), and reaches "My area" and the course
+ * (stores/labAuth.ts, `chooseCourse`), and reaches the course
  * leader area; the admin's menu is the same, the admin's functions are tabs
  * of the settings (project lead, 2026-11-22: „redundante Menüelemente sind
  * verboten. kein "Einstellungen" im der Kursleitung. Kurs ist Kurs, Admin
  * ist Admin“). A place has no choice, its menu names the place and the
- * course. Not signed in, the field leads to the sign-in page. Below a window width of 1082 px the field keeps only its symbol; the
+ * course. Not signed in, the field leads to the sign-in page. Below a window width of 1160 px the field keeps only its symbol; the
  * menu still names what it stands for.
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -141,13 +141,6 @@ function toFeedback(): void {
   feedbackModal.show()
 }
 
-/** "My area" (views/AccountView.vue): the account and its agreement to the
- *  conditions of use (sketch of 2026-11-14). */
-async function toAccount(): Promise<void> {
-  open.value = false
-  await router.push({ name: 'account' })
-}
-
 /** Signed out, a page that needs a sign-in has nothing to show: the sign-in
  *  page takes its place. The start page and the legal pages stay as they are. */
 async function signOut(): Promise<void> {
@@ -234,9 +227,6 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
             {{ t('nav.signIn.notChanged', { cause: choiceFailure }) }}
           </div>
           <div class="header-menu-sep" role="separator"></div>
-          <button class="header-menu-option" role="menuitem" @click="toAccount">
-            <span class="header-menu-mark" aria-hidden="true"></span>{{ t('account.title') }}
-          </button>
           <button class="header-menu-option" role="menuitem" @click="toArea">
             <span class="header-menu-mark" aria-hidden="true"></span>{{ t('educator.dashboard') }}
           </button>
@@ -253,10 +243,9 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 </template>
 
 <style scoped>
-/* The field takes what the header's left column leaves after the logo and the
-   name, up to 1.5rem before the mode selector, and shortens a long course
-   name with an ellipsis. The column ends 0.75rem before the mode selector
-   (App.vue, `.header-content`); the field keeps the other 0.75rem. Its width
+/* The field takes what the header's left column leaves after the logo, the
+   name and the place of help's mask (App.vue, `.figure-home`), and shortens a
+   long course name with an ellipsis. Its width
    starts at nothing and grows into the room left, up to the width of its own
    content: so the column's least width (minmax(min-content, 1fr)) is that of
    the logo and the name, and a course name never holds the column open. */
@@ -266,7 +255,6 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
   width: 0;
   flex-grow: 1;
   max-width: max-content;
-  margin-inline-end: 0.75rem;
 }
 
 .signin-field {
@@ -311,9 +299,8 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 /* Below this width the left column holds about 30px for the label and less
    than 80px for the whole field: the field keeps its symbol, and the menu
    names what it stands for. The symbol is part of what the column cannot do
-   without, and the field keeps no margin of its own, only the 0.75rem
-   between the columns. */
-@media (max-width: 1081px) {
+   without. */
+@media (max-width: 1159px) {
   .signin-label,
   .signin-caret {
     display: none;
@@ -321,7 +308,6 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
   .signin-dropdown {
     min-width: min-content;
-    margin-inline-end: 0;
   }
 }
 </style>

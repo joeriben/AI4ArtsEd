@@ -110,11 +110,11 @@ def test_website_export_and_pdf_provenance():
     assert web["schema"] == "atelier.website_export.v1"
     assert web["counts"]["places"] == 33
     assert web["counts"]["instruments"] == 28
-    assert web["counts"]["scenarios"] == 134
-    assert web["counts"]["handbook_examples"] == 44
+    assert web["counts"]["scenarios"] == 136
+    assert web["counts"]["handbook_examples"] == 46
     assert len(web["places"]) == 33
-    assert len(web["bibliography"]) == 57
-    assert web["ailit_summary"]["totals"]["direct_a"] == 166
+    assert len(web["bibliography"]) == 76
+    assert web["ailit_summary"]["totals"]["direct_a"] == 170
     assert web["ailit_summary"]["totals"]["adapted_b"] == 22
 
     expected_sha = hashlib.sha256(HANDBUCH_MD.read_bytes()).hexdigest()
@@ -470,7 +470,7 @@ def test_handbook_neusatz_pdf_matches_ssot():
     reader = pypdf.PdfReader(str(neusatz_pdf))
     kw = str((reader.metadata or {}).get("/Keywords") or "")
     assert f"ssot_sha256:{expected_sha}" in kw, f"Neusatz PDF sha mismatch: {kw} != {expected_sha}"
-    assert len(reader.pages) == 159
+    assert len(reader.pages) == 166
     # The build script ships its typefaces: every face it declares exists under fonts/ with its licence.
     spec = importlib.util.spec_from_file_location("build_handbuch_neusatz", neusatz_py)
     neusatz = importlib.util.module_from_spec(spec)

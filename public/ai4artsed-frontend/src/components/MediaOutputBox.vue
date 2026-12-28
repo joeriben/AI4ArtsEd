@@ -51,14 +51,16 @@
                this an image the server refused or never sent stood as an empty
                <img>: in a card only its 1 px border was left, a line across a
                dark plate. -->
-          <img
-            v-if="!imageFailure && !imageLoading"
-            :src="shownImage ?? outputImage"
-            :alt="$t('mediaOutput.generatedImage')"
-            class="output-image"
-            @click="$emit('image-click', shownImage ?? outputImage)"
-            @error="onImageError"
-          />
+          <template v-if="!imageFailure && !imageLoading">
+            <img
+              :src="shownImage ?? outputImage"
+              :alt="$t('mediaOutput.generatedImage')"
+              class="output-image"
+              @click="$emit('image-click', shownImage ?? outputImage)"
+              @error="onImageError"
+            />
+            <AiSign :src="outputImage" />
+          </template>
           <p v-else-if="imageLoading" class="image-loading">{{ $t('mediaOutput.loadingImage') }}</p>
           <p v-else class="image-failure">{{ imageFailure }}</p>
 
@@ -82,6 +84,7 @@
             controls
             class="output-video"
           />
+          <AiSign :src="outputImage" />
 
           <MediaActionBar
             v-if="showActions"
@@ -95,11 +98,14 @@
 
         <!-- Audio / Music with Actions -->
         <div v-else-if="mediaType === 'audio' || mediaType === 'music'" class="audio-with-actions">
-          <audio
-            :src="outputImage"
-            controls
-            class="output-audio"
-          />
+          <div class="output-sound">
+            <AiSign :src="outputImage" at="row" />
+            <audio
+              :src="outputImage"
+              controls
+              class="output-audio"
+            />
+          </div>
 
           <MediaActionBar
             v-if="showActions"
@@ -129,6 +135,7 @@
             <div v-else class="model-fallback">
               <p>{{ $t('mediaOutput.model3dReady') }}</p>
             </div>
+            <AiSign v-if="meshUrl" :src="meshUrl" />
           </div>
 
           <MediaActionBar
@@ -188,6 +195,7 @@
 </template>
 
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import '@google/model-viewer'
@@ -646,6 +654,10 @@ defineExpose({
 .output-image:hover {
   transform: scale(1.02);
 }
+/* With a band below it the picture stays in its place (AiSign). */
+.image-with-actions:has(> .ai-sign.band) > .output-image:hover {
+  transform: none;
+}
 
 /* The line that stands in place of the picture while the card loads it again,
    and the line that states a failed load and its cause. One box for both, one
@@ -741,9 +753,18 @@ defineExpose({
 }
 
 .video-with-actions .output-video,
-.audio-with-actions .output-audio {
+.audio-with-actions .output-sound {
   flex: 1;
   max-width: 800px;
+}
+
+/* The player, and above it the AI sign where the course shows it. */
+.output-sound {
+  min-width: 0;
+}
+
+.output-sound .output-audio {
+  display: block;
 }
 
 .model-with-actions .model-viewer-container {

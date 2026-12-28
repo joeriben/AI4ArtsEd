@@ -296,9 +296,9 @@ def test_build_puts_the_union_and_its_texts_on_the_built_model(llm, monkeypatch,
     mod, torch = llm
     from transformers import AutoModelForCausalLM, AutoTokenizer
     texts = {0: "<|endoftext|>", 2: "<|im_end|>"}
-    fake_model = lambda path, **kw: types.SimpleNamespace(
+    fake_model = lambda path, **kw: (types.SimpleNamespace(
         generation_config=types.SimpleNamespace(eos_token_id=0), eval=lambda: None,
-        modules=lambda: iter(()))
+        modules=lambda: iter(())), {})
     fake_tokenizer = lambda path: types.SimpleNamespace(
         eos_token_id=2, decode=lambda ids: "".join(texts[i] for i in ids))
     monkeypatch.setattr(AutoModelForCausalLM, "from_pretrained", staticmethod(fake_model))

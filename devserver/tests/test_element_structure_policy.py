@@ -242,7 +242,7 @@ ALLOWED: set = {
 # of its own.
 #
 # `.cmp-column` in `.lab-work` / `.cmp-work` runs to the foot of the work area, and
-# its note (`.lab-note`, assets/flow-stage.css) closes on the column's lower edge.
+# the line at its foot (components/InstrumentNote.vue) closes on the column's lower edge.
 # Bias Archaeology and Coreference Test each bound `:style="{ marginBottom: ... }"`
 # on that section, the distance of their chart's x axis from the foot of the
 # drawing surface, so that the column would end on the axis. It ended 62 px and more
@@ -440,7 +440,7 @@ def _offenders_in(rel, text):
                 found.append(
                     f"{rel}: a `.cmp-column` section sets its own bottom margin "
                     f"({' '.join(tag.split())[:120]}) -- the column runs to the foot of "
-                    f"its work area, see `.lab-note` in assets/flow-stage.css"
+                    f"its work area, see components/InstrumentNote.vue"
                 )
 
     if rel == POLICY_PANEL_FILE:

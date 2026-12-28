@@ -1,0 +1,12 @@
+/* The small box that hangs under the create node of the Flow: the model choice
+   (FlowBubbles.vue) and the values of the model (FlowParams.vue). Where it hangs
+   is the page's. */
+.bubbles-float {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--surface-3);
+  border-radius: 10px;
+  background: var(--bg-base);
+}

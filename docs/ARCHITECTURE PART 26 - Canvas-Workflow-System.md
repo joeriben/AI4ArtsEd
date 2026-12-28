@@ -705,6 +705,29 @@ public/ai4artsed-frontend/src/
 | GET | `/api/canvas/interception-configs` | List interception presets |
 | GET | `/api/canvas/interception-context/:id` | Get preset context prompt |
 | POST | `/api/canvas/execute-stream` | Execute workflow (SSE streaming) |
+| GET | `/api/canvas/execute-stream/:run_id?after=<n>` | Read a running or finished run's stream again from event `n` |
+| GET | `/api/canvas/runs/:run_id/status` | State of a run: running, complete, error, cancelled, interrupted, unknown |
+| POST | `/api/canvas/runs/:run_id/cancel` | Stop a single run (since 2026-12-28) |
+| POST | `/api/canvas/execute-batch`, `/api/canvas/abort-batch` | Run a series, stop a series |
+
+### Stopping a single run
+
+A single run is a background job (`services/canvas_run_service.py`): closing its
+stream ends the reading and not the run. `POST /api/canvas/runs/:run_id/cancel`
+ends the run. Only whoever may change the run may stop it
+(`run_scope.can_mutate_run`: the seat it belongs to, the leader of its course, an
+admin); a kept result that others may open does not let them stop it.
+
+- The job runs under `generation_abort.ended_when_its_reader_leaves` with the run's
+  own id. The stop cancels every prompt the run has at ComfyUI, stops its Diffusers
+  run at the GPU service, and no further node starts (`CanvasWorkflowExecutor`
+  asks before each node and after each model call). A cloud model is not
+  interrupted; what it answers is dropped.
+- The run's stream ends with `cancelled`: the keys of `complete`, with the nodes
+  that had finished. Neither the interrupted node nor a medium that arrives
+  after the stop is in it. `cancelled` is a terminal state beside `complete` and
+  `error`; nothing is published after it.
+- The trigger in the bar sends the stop (`stores/canvas.ts`, `cancelExecution`).
 
 ### LLM Model Selection
 

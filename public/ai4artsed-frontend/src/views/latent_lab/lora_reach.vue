@@ -151,7 +151,7 @@
             <p v-if="errorMessage" class="lab-prep-err">{{ errorMessage }}</p>
             <p v-if="perspectiveError" class="lab-prep-err">{{ perspectiveError }}</p>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.loraReach.referencesTitle')">
               <h3>{{ t('latentLab.loraLab.tabs.reach.label') }}</h3>
               <p>{{ t('latentLab.loraReach.noteBody') }}</p>
 
@@ -162,7 +162,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="lab-plot">
@@ -241,6 +241,7 @@ import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples, { type PromptExample } from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { useDeviceId } from '@/composables/useDeviceId'

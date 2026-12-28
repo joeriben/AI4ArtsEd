@@ -181,7 +181,7 @@ MODEL_PEAK_VRAM_MB = {
     "commoncanvas_fp16": 12_000,  # measured: 11406 MiB (cold load + 30 steps, 1024x1024)
     "commoncanvas_bf16": 12_000,
     "flux2_bf16": 55_000,         # measured via ComfyUI: 54712 MiB peak
-    "flux2_fp8": 33_000,          # measured via Diffusers FP8: 32055 MiB (gen failed, min peak)
+    "flux2_fp8": 35_000,          # measured 12.11.2026: 34938 MiB the process held on the card while denoising (1024x1024; text encoder and transformer take turns through CPU offload)
     "wan22_t2v_bf16": 39_000,     # measured via ComfyUI: 39290 MiB peak
     "wan22_t2v_fp8": 20_000,
     "wan22_t2v_moe_bf16": 39_000, # measured via ComfyUI (A14B MoE): 39290 MiB peak

@@ -1276,8 +1276,8 @@ onBeforeUnmount(() => {
 }
 
 /* Ends the dialogue. It rides at the end of the line one speaks in, because
-   that is what it acts on, and because there is no free corner left for it: the
-   words stand from the top left downwards and the figure rests top right. In
+   that is what it acts on, and because there is no free corner for it: the
+   words stand from the top left downwards. In
    the row it cannot come to lie under a sentence at any window width. */
 
 /* What the voice fills: the whole page below the header. ResonaVoice positions

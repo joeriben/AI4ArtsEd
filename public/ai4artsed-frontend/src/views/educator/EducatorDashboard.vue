@@ -8,7 +8,9 @@
   2026-11-22). Since 2026-12-02 (UCD-615 Stage 3) a card opens or closes its
   course with one click: "Open access" where an approved date in its time
   waits, and for an admin wherever the course is closed; "End access" where
-  it is open. Page background via var(--bg-base).
+  it is open. The second tab holds the settings of the account
+  (components/LeaderSettings.vue, 2026-12-23). Page background via
+  var(--bg-base).
 -->
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
@@ -18,6 +20,7 @@ import { useLabAuthStore } from '../../stores/labAuth'
 import { useLeaderLayerStore } from '../../stores/leaderLayer'
 import { coursesApi, type Course, type SafetyLevel } from '../../services/labApi'
 import { momentText, spanText } from '../../lib/dateSpan'
+import LeaderSettings from '../../components/LeaderSettings.vue'
 
 const auth = useLabAuthStore()
 const router = useRouter()
@@ -26,6 +29,7 @@ const router = useRouter()
 const leaderLayer = useLeaderLayerStore()
 const { t, locale } = useI18n()
 
+const tab = ref<'courses' | 'settings'>('courses')
 const courses = ref<Course[]>([])
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -123,6 +127,18 @@ onMounted(load)
       </div>
     </header>
 
+    <!-- The tabs of the settings (views/SettingsView.vue). -->
+    <div class="tabs">
+      <button :class="['tab-btn', { active: tab === 'courses' }]" @click="tab = 'courses'">
+        {{ $t('educator.courses') }}
+      </button>
+      <button :class="['tab-btn', { active: tab === 'settings' }]" @click="tab = 'settings'">
+        {{ $t('educator.settings') }}
+      </button>
+    </div>
+
+    <LeaderSettings v-if="tab === 'settings'" />
+    <template v-else>
     <section class="create">
       <input v-model="newTitle" :placeholder="$t('educator.newCourseName')" @keyup.enter="createCourse" />
       <select v-model="newSafety">
@@ -174,6 +190,7 @@ onMounted(load)
       </article>
       <p v-if="!courses.length" class="muted">{{ $t('educator.noCourses') }}</p>
     </section>
+    </template>
   </div>
 </template>
 
@@ -183,6 +200,15 @@ header { display: flex; justify-content: space-between; align-items: flex-start;
 h1 { font-size: 1.3rem; margin: 0; }
 .who { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin: 4px 0 0; }
 .head-actions { display: flex; gap: 8px; }
+.tabs { display: flex; flex-wrap: wrap; margin: 18px 0 20px; border-bottom: 1px solid var(--surface-4); }
+.tab-btn {
+  padding: 10px 20px; background: var(--bg-base); border: 1px solid var(--surface-4); border-bottom: none;
+  cursor: pointer; font-size: 14px; color: #b0b0b0; font-weight: 400;
+}
+.tab-btn:hover { background: var(--surface-2); }
+.tab-btn.active {
+  background: var(--surface-1); color: #e0e0e0; font-weight: 700; border-top: 3px solid #007bff; padding-top: 8px;
+}
 .create { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
 .create input { flex: 1; min-width: 200px; }
 input, select { padding: 9px; border-radius: 8px; background: var(--surface-1); color: #fff; border: 1px solid rgba(255,255,255,0.15); }

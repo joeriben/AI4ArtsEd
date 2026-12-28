@@ -683,19 +683,15 @@ def _set_comfyui_prompt_id(device_id: str, run_id: str, prompt_id: str):
 def init_schema_engine():
     """Schema-Engine initialisieren: the executor's module singleton, the one
     speech_routes runs on too. Until 2026-10-10 the routes built a second
-    instance here, with a chunk builder and a backend router of its own."""
+    instance here, with a chunk builder and a backend router of its own.
+
+    The name is set once the engine has loaded: whoever finds it set reads the
+    configs at once."""
     global pipeline_executor
     if pipeline_executor is None:
         from schemas.engine.pipeline_executor import executor
-        schemas_path = Path(__file__).parent.parent.parent / "schemas"
+        executor.ensure_ready()
         pipeline_executor = executor
-
-        # Config Loader initialisieren (ohne Legacy-Services vorerst)
-        pipeline_executor.config_loader.initialize(schemas_path)
-        pipeline_executor.backend_router.initialize()
-        pipeline_executor._initialized = True
-
-        logger.info("Schema engine initialized")
 
 def load_output_config_defaults():
     """Load output_config_defaults.json"""
@@ -4216,7 +4212,7 @@ def _finished_segments(pending: str):
 
 
 def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
-                          safety_level: str):
+                          safety_level: str, station: str = 'llm'):
     """The reading as it is written -- one event per paragraph the model finishes.
 
     The reading frames run to five sections, and a reader needs half a minute
@@ -4248,6 +4244,13 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
     fills those gaps is an SSE comment, which `parseFrame` in lib/sseStream.ts
     drops for carrying no payload, so no event below moves or changes.
 
+    `station` is the one that serves this model (_image_reader_backends): the
+    local language models, or 'media_analysis', the reader of the platform's
+    media table. What each of them writes goes the same way from here on.
+
+    A reader who leaves ends what this reading has at ComfyUI, the model and a
+    check that is asked at that moment (generation_abort).
+
     Events:
         {"type": "token", "text": "..."}                     one or more paragraphs
         {"type": "done", "latency_s": 12.3, "char_count": 4711,
@@ -4255,8 +4258,10 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
         {"type": "error", "error": "...", "model": "..."}   may follow tokens
         {"type": "blocked", "safety_block": {...}, "model": "..."}   may follow tokens
     """
+    import base64
     import json
     import time
+    from my_app.services import generation_abort
     from my_app.services.llm_backend import get_llm_backend
 
     from collections import Counter
@@ -4283,6 +4288,20 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
         return "data: " + json.dumps(event, ensure_ascii=False) + "\n\n"
 
     def _reading_frames(client_gone):
+        """The reading under a run id of its own, which its reader's leaving
+        ends (generation_abort.ended_when_its_reader_leaves)."""
+        with generation_abort.ended_when_its_reader_leaves(
+                client_gone, kind='reading', label='COMPARE-ANALYZE-IMAGE') as run:
+            events = _reading_events(client_gone)
+            try:
+                for event in events:
+                    if run.ended:
+                        return
+                    yield event
+            finally:
+                events.close()
+
+    def _reading_events(client_gone):
         """The pieces themselves, as a source the shared transport can breathe
         around.
 
@@ -4356,13 +4375,18 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
                     return
             close()
 
-        stream = get_llm_backend().chat_stream(
-            model=alias,
-            messages=[{'role': 'user', 'content': prompt}],
-            images=[image_b64],
-            temperature=0.7,
-            on_connection=_connection_stands,
-        )
+        if station == 'media_analysis':
+            from my_app.services.media_analysis_client import get_media_analysis_client
+            stream = get_media_analysis_client().describe_image_stream(
+                base64.b64decode(image_b64), prompt=prompt)
+        else:
+            stream = get_llm_backend().chat_stream(
+                model=alias,
+                messages=[{'role': 'user', 'content': prompt}],
+                images=[image_b64],
+                temperature=0.7,
+                on_connection=_connection_stands,
+            )
 
         def _watch_for_the_reader_leaving():
             """Wait for the signal, then end the connection.
@@ -4400,6 +4424,9 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
                         released, held = held[:cut + 2], held[cut + 2:]
                         verdict = check_result_text(released, level=safety_level,
                                                     field='description')
+                        if client_gone.is_set():
+                            # A check that ended with its reader gave no verdict.
+                            return
                         if not verdict.passed:
                             logger.warning(f"[COMPARE-ANALYZE-IMAGE] the reading by "
                                            f"{model} was withheld at the result")
@@ -4455,6 +4482,8 @@ def _stream_image_reading(alias: str, model: str, prompt: str, image_b64: str,
             if held:
                 verdict = check_result_text(held, level=safety_level,
                                             field='description')
+                if client_gone.is_set():
+                    return
                 if not verdict.passed:
                     logger.warning(f"[COMPARE-ANALYZE-IMAGE] the reading by {model} "
                                    f"was withheld at the result")
@@ -4532,8 +4561,7 @@ def compare_analyze_image():
     _stream_image_reading). Everything that goes wrong before the first token
     -- a missing field, an unknown model, an unreadable file -- still comes
     back as JSON with a status code, so a caller checks the content type.
-    The transformers station has no piecewise output; a stream request for a
-    model served there is answered with the JSON above.
+    Both stations write piecewise.
     """
     import time
     import io
@@ -4628,13 +4656,13 @@ def compare_analyze_image():
             }), 503
 
         # Asked for by the page, not decided here: the reading is handed over
-        # while it is written. Only the llama-cpp station writes piecewise.
-        if data.get('stream') and backends[alias] != 'media_analysis':
+        # while it is written.
+        if data.get('stream'):
             # See the note at the optimization route: the Response is the
             # transport's, so all four streamed routes in this file carry the
             # same mimetype and the same two headers.
             return sse_response(_stream_image_reading(alias, model, prompt, image_b64,
-                                                      safety_level))
+                                                      safety_level, station=backends[alias]))
 
         # Both stations read the SAME picture: the large reader lives on the
         # transformers backend and takes a file, so the resized frame is written
@@ -4872,6 +4900,25 @@ def _reads_two_texts(output_config) -> bool:
         init_schema_engine()
     config = pipeline_executor.config_loader.get_config(output_config) if output_config else None
     return bool(config and (config.meta or {}).get('requires_dual_input'))
+
+
+def _chosen_params(data: dict) -> tuple:
+    """The chunk parameters and the variant of the values a request names at
+    the model chip (services/run_choices.py), within the limits of the course
+    leader whose setting holds for the asker (`lora_course_id`,
+    `lora_user_id`). ValueError where what the limits leave is no step of the
+    config."""
+    from my_app.services import run_choices
+    if not any(data.get(field) for field in run_choices.ASKED):
+        return {}, ''
+    if pipeline_executor is None:
+        init_schema_engine()
+    from my_app.lab import runtime_state
+    config = pipeline_executor.config_loader.get_config(data.get('output_config') or '')
+    named = run_choices.within(
+        {field: data.get(field) for field in run_choices.ASKED},
+        runtime_state.current().output_limits(data['lora_user_id'], data['lora_course_id']))
+    return run_choices.params_of(config.meta if config else None, named), run_choices.variant_of(named)
 
 
 def _second_text_refusal(data: dict, streaming: bool) -> Optional[str]:
@@ -5605,6 +5652,8 @@ def execute_generation_streaming(data: dict, safety_level: str):
                         lora_course_id=lora_course_id,
                         lora_user_id=lora_user_id,
                         secondary_text=secondary_text,
+                        chosen_params=data.get('chosen_params'),
+                        variant=data.get('variant') or '',
                         # The stream runs the check at the result itself: the
                         # code just below, the pictures after the loop.
                         check_at_result=False
@@ -6317,6 +6366,10 @@ def generation_endpoint():
                 # Generation parameters (optional)
                 'width': request.args.get('width', type=int),
                 'height': request.args.get('height', type=int),
+                # What the Flow's model chip was set to (services/run_choices.py).
+                'aspect_ratio': request.args.get('aspect_ratio'),
+                'size': request.args.get('size'),
+                'seconds': request.args.get('seconds', type=int),
                 'steps': request.args.get('steps', type=int),
                 'cfg': request.args.get('cfg', type=float),
                 'negative_prompt': request.args.get('negative_prompt'),
@@ -6371,6 +6424,14 @@ def generation_endpoint():
             data['lora_course_id'], data['lora_user_id'] = session_scope(data.get('course_id'))
         except Exception:
             data['lora_course_id'], data['lora_user_id'] = None, None
+
+        # What the model chip was set to, read here for the same reason: the
+        # limits are the course leader's.
+        try:
+            data['chosen_params'], data['variant'] = _chosen_params(data)
+        except ValueError as e:
+            return jsonify({'status': 'error',
+                            'error': f"'{data.get('output_config')}' does not offer {e}"}), 400
 
         # THE THIRD protocol these words name on this platform. "enable_streaming"
         # HERE opens the generation event stream, whose terminal `complete`
@@ -6514,7 +6575,9 @@ def generation_endpoint():
                 keep_latent=data.get('keep_latent'),
                 loras=data.get('loras') or None,
                 lora_course_id=data.get('lora_course_id'),
-                lora_user_id=data.get('lora_user_id')
+                lora_user_id=data.get('lora_user_id'),
+                chosen_params=data['chosen_params'],
+                variant=data['variant']
             ))
         finally:
             _release_generation(device_id, run_id or 'pending')
@@ -6900,7 +6963,10 @@ async def execute_stage4_generation_only(
     lora_user_id: int = None,
     step_results: dict = None,
     concepts: list = None,
-    combine_at: str = None
+    combine_at: str = None,
+    chosen_params: dict = None,
+    variant: str = '',
+    keep_when_stopped: bool = True
 ) -> dict:
     """
     Stage 4 ONLY: Media generation.
@@ -6947,6 +7013,13 @@ async def execute_stage4_generation_only(
         concepts: Composable Diffusion's [{prompt, weight}], as the direct
             route hands them to the chunk. None for every other config.
         combine_at: Where those concepts are combined (score | conditioning).
+        chosen_params: The chunk parameters of what the model chip was set to
+            (_chosen_params). None or empty: the chunk's own defaults.
+        variant: The size and length among them, for the gate's durations.
+        keep_when_stopped: Whether a medium that arrives after its run was
+            stopped is kept: a cloud model is not interrupted, and a picture
+            can be done in the moment of the stop. The canvas passes False and
+            keeps none of it, neither the medium nor a refusal (UCD-965).
 
     Returns:
         {
@@ -6974,6 +7047,7 @@ async def execute_stage4_generation_only(
     # when it is created, so nothing set inside this coroutine escapes it.
     from my_app.services import generation_abort as _gen_abort
     _gen_abort.CURRENT_OUTPUT_CONFIG.set(output_config or "")
+    _gen_abort.CURRENT_RUN_VARIANT.set(variant)
 
     try:
         # Initialize schema engine if needed
@@ -7089,6 +7163,10 @@ async def execute_stage4_generation_only(
             custom_params['width'] = width
         if height is not None:
             custom_params['height'] = height
+        if chosen_params:
+            # 2k, 720p or 20 seconds take as long as they take: the ceiling of
+            # the config's own size (COMFYUI_TIMEOUT) does not hold for them.
+            custom_params.update(chosen_params, timeout=None)
         if steps is not None:
             custom_params['steps'] = steps
         if cfg is not None:
@@ -7161,10 +7239,13 @@ async def execute_stage4_generation_only(
                 multi_images=multi_images,
                 alpha_factor=alpha_factor
             )
+        if not keep_when_stopped and _gen_abort.current_run_aborted():
+            return {'success': False, 'error': str(_gen_abort.RunStopped()), 'run_id': run_id}
         standard_note = standard.record() if standard else None
         if standard_note:
             recorder.metadata['standard_output'] = standard_note
             recorder._save_metadata()
+        saved_before = len(recorder.metadata.get('entities', []))
 
         if not output_result.success:
             return {
@@ -7571,6 +7652,9 @@ async def execute_stage4_generation_only(
                                              recorder=recorder, entity=sequence)
                 if refusal is None and not verdict.passed:
                     refusal = verdict
+            if not keep_when_stopped and _gen_abort.current_run_aborted():
+                # A check the stop interrupted gave no verdict to write down.
+                return {'success': False, 'error': str(_gen_abort.RunStopped()), 'run_id': run_id}
             if refusal is not None:
                 logger.warning(f"[STAGE4-GEN] The check at the result withheld run "
                                f"{run_id}: {refusal.reason}")
@@ -7588,6 +7672,13 @@ async def execute_stage4_generation_only(
                 }
 
         from my_app.services.model_meta import build_model_meta
+        # What made this, with the model the run generated with. The
+        # canvas collector carries it through to the card's back side, and
+        # the streaming route sends it with `complete`.
+        model_meta = build_model_meta(
+            config_obj, seed=result_seed, cfg=cfg, steps=steps,
+            model_used=(output_result.metadata or {}).get('model_used'))
+        recorder.note_numbers(saved_before, model_meta)
         return {
             'success': True,
             'media_output': media_output,
@@ -7600,12 +7691,7 @@ async def execute_stage4_generation_only(
             # Where the result was kept, what the run took that made it.
             'made_in_ms': (standard_note['seconds'] * 1000
                            if standard_note and standard_note['stored'] else None),
-            # What made this, with the model the run generated with. The
-            # canvas collector carries it through to the card's back side, and
-            # the streaming route sends it with `complete`.
-            'model_meta': build_model_meta(
-                config_obj, seed=result_seed, cfg=cfg, steps=steps,
-                model_used=(output_result.metadata or {}).get('model_used')),
+            'model_meta': model_meta,
         }
 
     except Exception as e:
@@ -7833,7 +7919,9 @@ async def execute_generation_stage4(
             keep_latent=bool(kwargs.get('keep_latent')),
             loras=kwargs.get('loras'),
             lora_course_id=kwargs.get('lora_course_id'),
-            lora_user_id=kwargs.get('lora_user_id')
+            lora_user_id=kwargs.get('lora_user_id'),
+            chosen_params=kwargs.get('chosen_params'),
+            variant=kwargs.get('variant') or ''
         )
 
         # Add was_translated flag to result for frontend badge display
@@ -8373,6 +8461,7 @@ def _run_direct_workflow(data: dict, safety_level: str):
             }, _status
 
         # Handle the run's output
+        saved_before = len(recorder.metadata.get('entities', [])) if recorder else 0
         output_value = output_result.final_output
         _meta_seed = output_result.metadata.get('seed')
         result_seed = _meta_seed if _meta_seed is not None else seed
@@ -8709,17 +8798,20 @@ def _run_direct_workflow(data: dict, safety_level: str):
                     thumb_index = len(image_entities) - 1
                     media_output_dict['thumbnail_url'] = f'/api/media/image/{run_id}/{thumb_index}'
         from my_app.services.model_meta import build_model_meta
+        # Same sheet the streaming route sends; the instruments' cards show
+        # it on their back.
+        model_meta = build_model_meta(
+            pipeline_executor.config_loader.get_config(output_config),
+            seed=result_seed, cfg=cfg, steps=steps,
+            model_used=(output_result.metadata or {}).get('model_used'))
+        if recorder:
+            recorder.note_numbers(saved_before, model_meta)
         response_data = {
             'status': 'success',
             'media_output': media_output_dict,
             'run_id': run_id,
             'duration_ms': duration_ms,
-            # Same sheet the streaming route sends; the instruments' cards show
-            # it on their back.
-            'model_meta': build_model_meta(
-                pipeline_executor.config_loader.get_config(output_config),
-                seed=result_seed, cfg=cfg, steps=steps,
-                model_used=(output_result.metadata or {}).get('model_used')),
+            'model_meta': model_meta,
         }
         # Encoder Fusion with the T5 expansion: the text T5 read, prompt +
         # expansion, checked above as a result and before the model.
@@ -10817,7 +10909,8 @@ def get_output_cards():
 
     Per config: its name (`display_name`, by language), and from the meta of
     the output chunk it names the quality rating, the estimated duration and
-    the VRAM the chunk loads. The scale of the rating and who set which value
+    the VRAM the chunk loads. `choices` are the shapes, sizes and lengths the
+    model chip offers (services/run_choices.offered). The scale of the rating and who set which value
     stand in docs/QUALITAETSSTUFEN_MODELLE.md. A value the chunk does not
     carry comes back as null, and the card leaves its line out. A config that
     is not known, or whose chunk cannot be read, is left out.
@@ -10828,6 +10921,7 @@ def get_output_cards():
     try:
         if pipeline_executor is None:
             init_schema_engine()
+        from my_app.services.run_choices import offered
         ids = dict.fromkeys(i.strip() for i in request.args.get('ids', '').split(',') if i.strip())
         cards = {}
         for config_id in ids:
@@ -10849,6 +10943,7 @@ def get_output_cards():
                 'quality_rating': meta.get('quality_rating'),
                 'estimated_duration_seconds': meta.get('estimated_duration_seconds'),
                 'gpu_vram_mb': meta.get('gpu_vram_mb'),
+                'choices': offered(config_obj.meta),
             }
         return jsonify(cards)
     except Exception as e:

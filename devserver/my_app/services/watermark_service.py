@@ -88,18 +88,33 @@ DIGITAL_SOURCE_TYPE_ALGORITHMIC = (
     "http://cv.iptc.org/newscodes/digitalsourcetype/algorithmicMedia"
 )
 
-_KNOWN_SOURCE_TYPES = (DIGITAL_SOURCE_TYPE_AI, DIGITAL_SOURCE_TYPE_ALGORITHMIC)
+# The third value is a picture or a film an AI model made out of a picture a
+# person brought in. IPTC calls it "Edited using Generative AI"; Art. 50(2)
+# names the two cases "artificially generated or manipulated". The recorder
+# says it (LivePipelineRecorder.save_entity), since only the run knows what
+# went in.
+DIGITAL_SOURCE_TYPE_MODIFIED = (
+    "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia"
+)
+
+_KNOWN_SOURCE_TYPES = (
+    DIGITAL_SOURCE_TYPE_AI, DIGITAL_SOURCE_TYPE_ALGORITHMIC, DIGITAL_SOURCE_TYPE_MODIFIED,
+)
 
 
-def _source_type(entity_metadata: Optional[Dict[str, Any]]) -> str:
-    """Which of the two values this medium has earned.
+def _source_type(entity_metadata: Optional[Dict[str, Any]], content: Any = None) -> str:
+    """Which of the three values this medium has earned.
 
-    A caller that knows better says so with `digital_source_type`; anything
-    unrecognised falls back to the trained value, which is the safer claim to
-    over-state.
+    A caller that knows better says so with `digital_source_type`. One that
+    says nothing leaves the value the bytes already carry: a picture marked as
+    edited that a second writer stores (the Canvas stores what a run made)
+    would otherwise be marked over as generated. Where neither says anything it
+    is the trained value, which is the safer claim to over-state.
     """
     value = (entity_metadata or {}).get("digital_source_type") or ""
-    return value if value in _KNOWN_SOURCE_TYPES else DIGITAL_SOURCE_TYPE_AI
+    if value in _KNOWN_SOURCE_TYPES:
+        return value
+    return disclosed_source_type(content) or DIGITAL_SOURCE_TYPE_AI
 
 
 def _marking_time(entity_metadata: Optional[Dict[str, Any]]) -> str:
@@ -130,8 +145,10 @@ def _xml_text(value: Any) -> str:
 
 def _build_description(entity_metadata: Dict[str, Any], settings: Dict[str, Any]) -> str:
     """Compose a human + machine readable description string."""
-    trained = _source_type(entity_metadata) == DIGITAL_SOURCE_TYPE_AI
-    parts = ["AI-generated" if trained else "Algorithmically generated"]
+    parts = [{
+        DIGITAL_SOURCE_TYPE_ALGORITHMIC: "Algorithmically generated",
+        DIGITAL_SOURCE_TYPE_MODIFIED: "AI-modified",
+    }.get(_source_type(entity_metadata), "AI-generated")]
     if settings.get("metadata_include_model", True):
         model = entity_metadata.get("model") or entity_metadata.get("model_name")
         if model:
@@ -431,7 +448,8 @@ def watermark_image_bytes(content: bytes, entity_metadata: Optional[Dict[str, An
         return content
 
     frames = int(getattr(img, "n_frames", 1) or 1)
-    source_type = _source_type(entity_metadata)
+    source_type = _source_type(entity_metadata, content)
+    entity_metadata = {**(entity_metadata or {}), "digital_source_type": source_type}
 
     if not (apply_visible or apply_invisible):
         # Already marked: doing it again costs time and says nothing more. A
@@ -459,7 +477,6 @@ def watermark_image_bytes(content: bytes, entity_metadata: Optional[Dict[str, An
             return content
 
     fmt = (img.format or "PNG").upper()
-    entity_metadata = entity_metadata or {}
     description = _build_description(entity_metadata, settings)
     created = _marking_time(entity_metadata)
     software = settings.get("software_name", "") or ""
@@ -589,10 +606,11 @@ def watermark_video_bytes(content: bytes, entity_metadata: Optional[Dict[str, An
     if not _ffmpeg_available():
         logger.warning("[WATERMARK] ffmpeg not found in PATH; skipping video watermark")
         return content
+    entity_metadata = {**(entity_metadata or {}),
+                       "digital_source_type": _source_type(entity_metadata, content)}
     if not apply_visible and _container_already_marked(content, _source_type(entity_metadata)):
         return content
 
-    entity_metadata = entity_metadata or {}
     description = _build_description(entity_metadata, settings)
     software = settings.get("software_name", "") or "AI4ArtsEd-platform"
 
@@ -789,6 +807,8 @@ def watermark_audio_bytes(content: bytes, entity_metadata: Optional[Dict[str, An
     if not _ffmpeg_available():
         logger.warning("[WATERMARK] ffmpeg not found in PATH; skipping audio watermark")
         return content
+    entity_metadata = {**(entity_metadata or {}),
+                       "digital_source_type": _source_type(entity_metadata, content)}
     if _container_already_marked(content, _source_type(entity_metadata)):
         return content
 
@@ -797,7 +817,6 @@ def watermark_audio_bytes(content: bytes, entity_metadata: Optional[Dict[str, An
         logger.warning("[WATERMARK] could not detect audio format; skipping")
         return content
 
-    entity_metadata = entity_metadata or {}
     description = _build_description(entity_metadata, settings)
     software = settings.get("software_name", "") or "AI4ArtsEd-platform"
 
@@ -911,10 +930,10 @@ UNMARKED_SUFFIX = "_ai_generated"
 def carries_disclosure(content: Any) -> bool:
     """Whether the AI-Origin Disclosure is in these bytes.
 
-    Every carrier this service writes holds one of the two IPTC values as plain
+    Every carrier this service writes holds one of the three IPTC values as plain
     UTF-8: the XMP packet, the PNG text chunk, the container tag, the glTF
     extras, the SVG metadata, the sketch header. The same test as
-    `_container_already_marked`, for either value.
+    `_container_already_marked`, for any of them.
     """
     return disclosed_source_type(content) is not None
 
@@ -1142,7 +1161,7 @@ def _xmp_alt_text(xmp: str) -> str:
     return xmp[j + 1:k].strip()
 
 
-_DESCRIPTION_PREFIXES = ("ai-generated", "algorithmically generated")
+_DESCRIPTION_PREFIXES = ("ai-generated", "ai-modified", "algorithmically generated")
 
 
 def _conclude(
@@ -1479,7 +1498,8 @@ def watermark_glb_bytes(content: bytes, entity_metadata: Optional[Dict[str, Any]
     if len(content) < 20 or content[:4] != b"glTF":
         return content
 
-    entity_metadata = entity_metadata or {}
+    entity_metadata = {**(entity_metadata or {}),
+                       "digital_source_type": _source_type(entity_metadata, content)}
     description = _build_description(entity_metadata, settings)
     software = settings.get("software_name", "") or "AI4ArtsEd-platform"
 
@@ -1547,7 +1567,8 @@ def watermark_svg_bytes(content: bytes, entity_metadata: Optional[Dict[str, Any]
     if not settings or not bool(settings.get("metadata_svg", True)):
         return content
 
-    entity_metadata = entity_metadata or {}
+    entity_metadata = {**(entity_metadata or {}),
+                       "digital_source_type": _source_type(entity_metadata, content)}
     description = _build_description(entity_metadata, settings)
     software = settings.get("software_name", "") or "AI4ArtsEd-platform"
 
@@ -1589,7 +1610,8 @@ def watermark_code_bytes(
     if not settings or not bool(settings.get("metadata_code", True)):
         return content
 
-    entity_metadata = entity_metadata or {}
+    entity_metadata = {**(entity_metadata or {}),
+                       "digital_source_type": _source_type(entity_metadata, content)}
     description = _build_description(entity_metadata, settings)
 
     try:

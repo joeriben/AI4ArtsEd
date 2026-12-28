@@ -1219,14 +1219,17 @@ def _register_builtin_tools(registry: ToolRegistry):
                 return not_here
             node_results = {}
             run_error = ""
+            run_stopped = False
             try:
                 for line in (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines():
                     evt = json.loads(line)
                     # A run that ended in failure is a record, not an absence:
                     # its terminal event carries the same node results. Reading
                     # only 'complete' made every failed run look unfinished.
-                    if evt.get("type") in ("complete", "error"):
+                    # So is a run that somebody stopped ('cancelled').
+                    if evt.get("type") in ("complete", "error", "cancelled"):
                         data = evt.get("data") or {}
+                        run_stopped = evt["type"] == "cancelled"
                         node_results = data.get("results") or node_results
                         run_error = data.get("message") or run_error
             except Exception as e:
@@ -1235,6 +1238,9 @@ def _register_builtin_tools(registry: ToolRegistry):
                 if run_error:
                     return (f"Run '{run_id}' FAILED and recorded no node results: {run_error}. "
                             f"Say so plainly — do NOT describe it as still rendering.")
+                if run_stopped:
+                    return (f"Run '{run_id}' was stopped before any of its nodes had finished. "
+                            f"It is not rendering any more, and nothing failed.")
                 return f"Run '{run_id}' has no completed record yet — it may still be rendering."
 
             try:
@@ -1244,6 +1250,8 @@ def _register_builtin_tools(registry: ToolRegistry):
                 node_order = list(node_results.keys())
 
             lines = [f"Run {run_id} — the trace as it actually ran:"]
+            if run_stopped:
+                lines.append("The run was stopped before its end; the nodes below had finished.")
             errors = []
             for nid in node_order:
                 res = node_results.get(nid)

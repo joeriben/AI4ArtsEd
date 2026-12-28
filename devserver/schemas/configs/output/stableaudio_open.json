@@ -54,6 +54,9 @@
     ]
   },
   "meta": {
+    "choices": {
+      "seconds": {"steps": [10, 20, 30, 60, 120], "default": null, "param": "chosen_seconds"}
+    },
     "stage": "output",
     "media_model": "stable-audio-3-medium",
     "backend": "stable_audio",

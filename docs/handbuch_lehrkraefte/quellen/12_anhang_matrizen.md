@@ -1,6 +1,6 @@
 ## Anhang · Übersichtsmatrizen zum AI-Literacy-Referenzrahmen
 
-Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix (`docs/use_reports/v1.3/ailit_matrix.html`, Stand Fassung 1.3 aus 33 Nutzungsberichten mit 134 Unterrichtsszenarien einschließlich aller 44 Handbuch-Unterrichtsbeispiele) für den Druck wieder. Maßgeblich bleibt die Richtung von ATELIER zum Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)): Ausgewiesen ist je Zelle die Zahl der Zuordnungseinträge über alle 33 Nutzungsberichte für direkte Entsprechungen (**fett**, Kategorie *a*) und für Entsprechungen mit dokumentierter Anpassung oder Einschränkung (*+Zahl* beziehungsweise *kursiv*, Kategorie *b*). In Bericht `06` liegt für *Engage 3 Intermediate* neben dem direkten Treffer zusätzlich ein Einschränkungsvermerk vor.
+Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix (`docs/use_reports/v1.3/ailit_matrix.html`, Stand Fassung 1.3 aus 33 Nutzungsberichten mit 136 Unterrichtsszenarien einschließlich aller 46 Handbuch-Unterrichtsbeispiele) für den Druck wieder. Maßgeblich bleibt die Richtung von ATELIER zum Referenzrahmen ([OECD & EU, 2026](https://doi.org/10.1787/65cd27d4-en)): Ausgewiesen ist je Zelle die Zahl der Zuordnungseinträge über alle 33 Nutzungsberichte für direkte Entsprechungen (**fett**, Kategorie *a*) und für Entsprechungen mit dokumentierter Anpassung oder Einschränkung (*+Zahl* beziehungsweise *kursiv*, Kategorie *b*). In Bericht `06` liegt für *Engage 3 Intermediate* neben dem direkten Treffer zusätzlich ein Einschränkungsvermerk vor.
 
 ### A.1 Matrix 1 · Kompetenzen und Niveaustufen
 
@@ -18,25 +18,25 @@ Die beiden folgenden Übersichten geben die zwei Ansichten der Plattform-Matrix 
 | Create 1 | Neue Sichtweisen und Ansätze ausgehend von eigenen Ideen erproben | **4** *+1* | **4** | **1** | **9** *+1* |
 | Create 2 | Ideen mit verschiedenen KI-Systemen entwerfen und kombinieren | **2** | **9** | **1** | **12** |
 | Create 3 | Generative KI gezielt für Rückmeldung, Überarbeitung und Reflexion steuern | · | **3** | **1** | **4** |
-| Create 4 | Authentizität von Inhalten und Urheberrecht im KI-Kontext prüfen | **4** | **1** *+1* | **3** | **8** *+1* |
+| Create 4 | Authentizität von Inhalten und Urheberrecht im KI-Kontext prüfen | **4** | **1** *+1* | **4** | **9** *+1* |
 | **Manage** | | | | | |
-| Manage 1 | Aufgabenbezogen für oder gegen den Einsatz von KI entscheiden | **1** *+1* | · | · | **1** *+1* |
-| Manage 2 | Passende KI-Verfahren durch Vergleich ihrer Funktionsweise auswählen | **1** | · | · | **1** |
+| Manage 1 | Aufgabenbezogen für oder gegen den Einsatz von KI entscheiden | **1** *+1* | · | **1** | **2** *+1* |
+| Manage 2 | Passende KI-Verfahren durch Vergleich ihrer Funktionsweise auswählen | **1** | **1** | · | **2** |
 | Manage 3 | Aufgaben in menschliche Arbeit und KI-Teilschritte zerlegen | · | **2** | **1** | **3** |
 | Manage 4 | KI-Einsatz über den gesamten Arbeitsprozess beobachten und auswerten | **1** | **8** | · | **9** |
 | **Shape** | | | | | |
-| Shape 1 | Bestimmung, Adressaten und Grenzen eines KI-Systems untersuchen | **2** | **4** *+5* | **1** | **7** *+5* |
+| Shape 1 | Bestimmung, Adressaten und Grenzen eines KI-Systems untersuchen | **2** | **4** *+5* | **2** | **8** *+5* |
 | Shape 2 | KI-Systeme anhand definierter Kriterien und Testfälle prüfen | **8** | **11** | **1** *+2* | **20** *+2* |
 | Shape 3 | Einfluss von Datenauswahl und Informationsfluss beim Entwurf beachten | **3** | *+1* | **5** | **8** *+1* |
 | Shape 4 | KI-Systeme im Hinblick auf menschliches und gesellschaftliches Wohl verbessern | · | **1** | · | **1** |
-| **Summe** | **Alle Zuordnungseinträge über 33 Berichte** | **53** *+4* | **88** *+11* | **25** *+7* | **166** *+22* |
+| **Summe** | **Alle Zuordnungseinträge über 33 Berichte** | **53** *+4* | **89** *+11* | **28** *+7* | **170** *+22* |
 | **Darüber** | Eigenständige künstlerisch-pädagogische Beiträge jenseits aller 19 Kompetenzen | | | | **29/33** |
 
 ### A.2 Matrix 2 · Arbeitsbereiche und Instrumente nach Kompetenzen
 
 | Arbeitsbereich / Instrument | E1 | E2 | E3 | E4 | E5 | E6 | E7 | C1 | C2 | C3 | C4 | M1 | M2 | M3 | M4 | S1 | S2 | S3 | S4 | Darüber |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 01 Flow | · | · | **A** | · | · | · | · | **I****A** | **B****I****A** | **I****A** | **I** | · | · | **A** | **I** | · | **B** | **A** | · | ● |
+| 01 Flow | · | · | **A** | · | · | · | · | **I****A** | **B****I****A** | **I****A** | **I****A** | **A** | **I** | **A** | **I** | **A** | **B** | **A** | · | ● |
 | 02 Together | · | · | **B** | · | · | · | · | · | · | · | · | *B* | · | **I** | **I** | · | · | · | · | ● |
 | 03 Challenge | · | · | · | · | · | · | **I** | **B****I** | · | · | *I* | · | · | · | · | *I* | · | · | · | ● |
 | 04 Canvas Workflow | · | **I** | **A** | · | · | **I** | · | · | **I** | **I** | · | · | · | **I** | **B****I** | · | **B***A* | · | · | ● |

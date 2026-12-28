@@ -7,6 +7,166 @@
 
 ---
 
+## 2026-12-24: Seitenverhältnis, Auflösung und Dauer stehen am Modellnamen im Flow
+
+**Anlass:** Projektleitung, 2026-12-23: „Der Name ist ein Chip. Ein Klick öffnet SELBSTVERSTÄNDLCIH NICHT die Modell-Liste, sondern eine Liste mit Parametern die gewählt werdne können / < 1:1 > / < 1k >“; zur Auflösung: „mit Begrenzung im Kursleiter-Menü“; keine rein technischen Parameter wie CFG. 2026-12-24: „Bei Sound/Video kann man - sofern im Kursleitermenü gewählt - auch Zeit einstellmbar machen (5, 10, 20 Sekunden etc.)“
+
+**Entscheidung:**
+
+- **Bedienung:** Der Modellname im Kasten „Vorbereitung“ ist ein Chip. Ein Druck öffnet darunter eine Zeile je Wert mit einem Pfeil links und rechts. Das Modell selbst wird weiter durch langen Druck auf das Medium gewählt.
+- **Auflösung:** Sie bezeichnet eine Fläche, damit ein breites Bild nicht mehr Rechenzeit kostet als ein quadratisches. Bilder 1k, 1.5k und 2k bei Flux 2 und Flux 3 Klein, sonst nur 1k; Videos 480p und 720p.
+- **Dauer:** Wan 2.2 5, 10 und 20 s, aus einem Bild 5 und 10 s; LTX-Video 4, 5 und 10 s; Stable Audio 10 bis 120 s; HeartMuLa bis zu 30, 60, 120 oder 240 s. Wan 2.2 mit 20 s gibt es nur bei 480p. Stable Audio beginnt bei 10 s, weil kürzere Klänge fehlerhaft sind, und endet bei 120 s, der Grenze des kleinen Modells auf Karten unter 50 GB.
+- **Grenzen der Kursleitung:** Neue Konten beginnen mit 2k für Bilder, 480p für Videos und ohne wählbare Dauer. Der Server hält die Grenzen ein, auch gegen ein Fenster, das noch die alten zeigt.
+- **Ohne eine Wahl ändert sich nichts:** Der Lauf ist derselbe wie bisher und trifft den Speicher der Standard-Outputs.
+- **Zeitgrenze:** Für einen Lauf mit gewählten Werten gilt `COMFYUI_TIMEOUT` (480 s) nicht.
+
+**Messung (ai4artsed03, RTX PRO 6000 mit 96 GB, 2026-12-24), Sekunden je Lauf einschließlich Laden:**
+
+| Modell | kleinste Stufe | größte Stufe |
+|---|---|---|
+| Flux 3 Klein | 1k: 4 | 2k: 13 |
+| Flux 2 | 1k: 18 | 2k: 61 |
+| LTX-Video | 480p, 4 s: 13 | 720p, 10 s: 51 |
+| Wan 2.2 | 480p, 5 s: 30 | 720p, 10 s: 263; 480p, 20 s: 199 |
+
+2k braucht 2 bis 3,5 GB mehr Speicher als 1k. Nicht gemessen sind: alle Stufen auf der 5090, HeartMuLa über 60 s und Wan 2.2 aus einem Bild mit 10 s. LTX-Video hat keine Stufe mit 20 s: Im Probelauf schrumpfte der Gegenstand, und ein Balken stand im Bild.
+
+**Betroffene Dateien:** `devserver/my_app/services/run_choices.py`, `devserver/my_app/lab/output_limits.py`, `devserver/my_app/routes/schema_pipeline_routes.py`, `meta.choices` in elf Output-Configs, `public/ai4artsed-frontend/src/lib/runChoices.ts`, `components/FlowParams.vue`, `components/LeaderSettings.vue`, `views/x2x_flow.vue`
+
+## 2026-12-24: Zwei Orte für Erklärungen; die Infoboxen der Instrumente werden in der Kurzanleitung gelesen
+
+**Anlass:** Projektleitung, 2026-12-24, zu einem Bildschirmfoto von Mean Images mit Hilfegespräch, Kurzanleitung und Infobox zugleich: „Daher braucht es einen Umgang mit den wissenschaftliche(re)n Erläuterungen.“ Und: „nicht 3 orte, sondern 1 statische und 1 dynamischer sollten ausreichen.“ Freigabe des Entwurfs am selben Tag: „ok, machen wie das so!“
+
+**Entscheidung:**
+
+- **Statisch, die Kurzanleitung:** Text, gewählte Modelle und Literaturtitel der Infobox stehen unverändert auf der Seite des Instruments (`InstrumentNote.vue`).
+- **Dynamisch, der Agent an der Maske:** Er kennt Text und Titel aus dem Katalog (`platform_items.json`, Feld `note`).
+- **Am Instrument:** An der Stelle der Infobox steht am Spaltenfuß eine Zeile „Forschungsgrundlagen“ (bei zwei Instrumenten „Quellen“), die die Kurzanleitung bei der Erläuterung öffnet.
+- **Ausnahme:** LoRA Training behält seinen Kasten; er nennt die Werte und die Kosten des Laufs.
+- **Bei iPad-Breite im Querformat** steht das Fenster der Kurzanleitung neben dem Gespräch statt darunter (ab 400 px freier Breite, vorher 520 px).
+
+**Ersetzt:** die Vorgabe vom 2026-08-25/26, nach der die wissenschaftlichen Bezüge am Instrument selbst offen stehen. Am Instrument ist jetzt sichtbar, dass es sie gibt; gelesen werden sie einen Druck entfernt.
+
+**Geprüft und verworfen:** den Text im Seitenzustand an den Agenten zu schicken. Der Seitenzustand läuft durch die Eingangsprüfung auf Namen lebender Personen; die Namen der Verfasser:innen könnten das Gespräch dort sperren.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/InstrumentNote.vue`, `stores/quickGuide.ts`, `components/help/HelpGuide.vue`, `components/help/QuickGuideWindow.vue`, 27 Ansichten in `views/`, `devserver/scripts/build_platform_items.py`, `devserver/my_app/services/platform_items.py`
+
+## 2026-12-24: Die Maske der Hilfe steht in der Kopfzeile
+
+**Anlass:** Projektleitung, 2026-12-24: „Die Masken werden etwas verkleinert und ‚wohnen‘ defaultmäßig ab jetzt in/über der Headerzeile zwischen dem Kursleiter-Dropdown und dem ‚Home‘-Haus.“
+
+**Entscheidung:**
+
+- **Platz:** Die Kopfzeile hält zwischen Anmeldefeld und Moduswahl eine Stelle frei (`.figure-home` in `App.vue`), auf jeder Seite und bei jeder Breite. Die Maske misst diese Stelle. Die Suche nach einer freien Ecke je Seite ist entfernt.
+- **Größe:** 44 px statt 48 bis 66 px.
+- **Ziehen bleibt:** Eine gezogene Maske bleibt auf der Seite, ein Doppelklick bringt sie in die Kopfzeile zurück. Früher gespeicherte Orte gelten nicht mehr, sie wurden gegen eine Maske auf der Seite gewählt.
+- **Gespräch:** Aus der Kopfzeile öffnet es sich unter allen Leisten am oberen Rand; im Latent Lab und im Canvas liegt der Startknopf in der zweiten Leiste.
+- **Schmale Fenster:** Unter 1160 px zeigt das Anmeldefeld nur sein Symbol (vorher 1082 px). Unter 1020 px stehen Moduswahl und Name enger; die rechte Gruppe bleibt bis etwa 841 px ganz im Fenster (vorher 910 px, Issue #186).
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/App.vue`, `components/ChatOverlay.vue`, `components/SignInField.vue`, `components/help/QuickGuideWindow.vue`
+
+## 2026-12-23: Der Help-Agent steht wieder als Theatermaske auf der Seite; die Kurzanleitung ist ein eigenes Fenster
+
+**Anlass:** Projektleitung, 2026-12-23, zum Fenster aus `6a004c04b`: „nun hast Du ein altes Info-System gegen ein neues Info-System ersetzt und den aufwändig über Monate programmierten Help-Agent einfach eliminiert“. Auftrag: „Stelle also den Help-Agent vollständig wieder her, exakt wie er war.“ Und: „dann eben wieder die Theatermaske“.
+
+**Entscheidung:**
+
+- **Hilfe ist der Agent:** `ChatOverlay.vue`, `FigureMask.vue` und `stores/pageFigure.ts` stehen Zeichen für Zeichen auf dem Stand vor `0c553a7ae` (2026-12-21). Die Theatermaske steht auf der Seite und lässt sich ziehen, das Gespräch öffnet sich an ihr, beim ersten Besuch einer Seite öffnet es sich mit deren Beschreibung.
+- **Die Kurzanleitung ist ein eigenes Fenster:** Das Fragezeichen in der Kopfzeile öffnet sie (`QuickGuideWindow.vue`), dort, wo bis dahin die Dokumentation stand. Das Fenster ist beweglich, enthält kein Gespräch und öffnet sich nie von selbst.
+- **Trennung:** Der Help-Agent wird in kein Informationsfenster eingebaut und durch keines ersetzt.
+
+**Folge:** Wie vor dem 2026-12-21 liegt die Auskunft über zurückgehaltenes Material unter einer offenen Ebene (Einstellungen, 3D-Studio).
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/ChatOverlay.vue`, `components/FigureMask.vue`, `components/help/QuickGuideWindow.vue`, `stores/pageFigure.ts`, `App.vue`, `lib/inlineIcons.ts`, `docs/handbuch_lehrkraefte/build_kurzanleitung_pdf.py`
+
+## 2026-12-23: Das Hilfefenster zeigt die gestalteten Seiten der Kurzanleitung; der Reiter „Dokumentation“ entfällt
+
+**Teilweise überholt am 2026-12-23** (Eintrag darüber): Das Fenster gehört der Kurzanleitung allein. Der Reiter „Dialog“ und die Zeile „Über diese Seite“ entfallen; das Gespräch steht an der Maske.
+
+**Anlass:** Projektleitung, 2026-12-23, zum Fenster aus `1da1204ed`: „"Dokumentation" ist ja offenbar nicht mehr sinnvoll.“ Und: „aus welchem Grund werden die Kurzanleitungs-Seiten nicht einfach eingeblendet? Hier sind nun weitgehend nichtssagende Hilfetexte neben komplexen und nicht grafisch aufgelösten "Kurzanleitungen".“
+
+**Entscheidung:**
+
+- **Kurzanleitung:** Das Fenster öffnet auf der Seite der Kurzanleitung, die zum Ort gehört, in der Gestaltung des Drucks: Kopf in der Kapitelfarbe, Abbildung, nummerierte Schritte, Instrumententabelle, Register zum Blättern. Quelle ist allein `docs/ssot/`.
+- **Als HTML, nicht als Bild der PDF-Seite:** Das Blatt folgt der Breite des Fensters und der Schriftgröße, bleibt lesbar und auswählbar, liegt auf Deutsch und Englisch vor, und jedes Instrument ist von seiner Zeile aus zu öffnen.
+- **Zwei Reiter:** Kurzanleitung und Dialog. Das Gesamtverzeichnis (`DocDirectory.vue`) ist durch das Register ersetzt und entfernt.
+- **„Über diese Seite“** steht im Dialog als geschlossene Zeile und öffnet sich nicht mehr von selbst.
+- **Texte über die Plattform** (Über, Prinzipien, Praxiseinsatz, Neuigkeiten, Lizenz) stehen unverändert unter `/dokumentation`, erreichbar über das §-Menü der Kopfzeile (Über, Neuigkeiten, Lizenz).
+
+**Folge:** Ein neues Bildschirmfoto der Kurzanleitung erscheint nach `build_from_ssot.py` auch in der Hilfe; `--check` meldet, wenn beide auseinanderlaufen.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/components/help/HelpGuide.vue`, `components/ChatOverlay.vue`, `components/docs/DocumentationTabs.vue`, `lib/helpPlaces.ts`, `App.vue`, `views/DokumentationView.vue`, `assets/quick-guide/`, `assets/fonts/quick-guide/`, `devserver/scripts/build_from_ssot.py`; entfernt: `components/docs/DocDirectory.vue`
+
+## 2026-12-23: Die Hilfe ist ein bewegliches Fenster über der Seite; das Hilfesymbol ersetzt die Theatermasken
+
+**Teilweise überholt am 2026-12-23** (zwei Einträge darüber): Die Theatermaske ist wieder das Zeichen der Hilfe, und das bewegliche Fenster gehört der Kurzanleitung. Es öffnet sich nicht von selbst.
+
+**Anlass:** Projektleitung, 2026-12-23: „Das neue Help verschiebt die Inhalte der Haupt-Page. Das ist unzulässig und nicht von mir autorisiert. Es bleibt ein OVERLAY.“ Beanstandet außerdem: starres Fenster, zu kleine und nicht verstellbare Schrift, kleine Links am unteren Rand, die weitere Ebenen ohne Orientierung öffnen. Auftrag: das UI der Hilfe zurücksetzen und neu bauen.
+
+**Entscheidung:** Die Bedienoberfläche aus `0c553a7ae` (UCD-823, 2026-12-21, angedockte Spalte) ist zurückgenommen.
+
+- **Überlagerung:** Das Fenster liegt über der Seite. Breite, Ränder und Lage der Seite hängen nie davon ab, ob es offen ist.
+- **Beweglich:** Titelzeile zum Verschieben, jede Kante und Ecke für die Größe, sieben Schriftstufen (85 bis 200 %). Alles bleibt auf dem Gerät gespeichert.
+- **Ein Fenster:** Alles steht in einem Fenster mit Reitern (deren Inhalt: Eintrag darüber). `DokumentationModal` ist entfallen.
+- **Zeichen:** Material Symbols `help` in der Kopfzeile. Damit endet das Zeichen der Entscheidung vom 2026-08-09 (`theater_comedy`); ihr Grundsatz, keine Figur mit Gesicht und Namen, gilt weiter.
+- **Selbstöffnung:** Beim ersten Besuch einer Seite öffnet sich das Fenster wieder von selbst (bis `0c553a7ae` so, dort entfernt).
+
+**Nicht betroffen:** die Texte aus `docs/ssot/`, der Name „Challenge“, die Zeichen im Fließtext, die beiden PDF und die Gesprächslogik.
+
+**Folge:** Die Auskunft über zurückgehaltenes Material liegt jetzt auch über einer offenen Ebene (Einstellungen, 3D-Studio). Vorher stand sie verdeckt darunter.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/App.vue`, `components/ChatOverlay.vue`, `components/help/HelpGuide.vue`, `components/docs/DocumentationTabs.vue`, `components/docs/DocDirectory.vue`, `composables/useFloatingWindow.ts`, `lib/helpPlaces.ts`, `lib/inlineIcons.ts`; entfernt: `components/DokumentationModal.vue`, `components/FigureMask.vue`
+
+## 2026-12-23: Das Experiment „Trans-Aktion“ (Poesie-Perspektiven, abduktive Interception) ist eingestellt
+
+**Anlass:** Projektleitung, 2026-12-23: „die Poesie-Prompts haben allerdings immer nur Kitsch hervorgebracht“. Und: „Ja, ich denke wir können dies Experiment nun dokumentiert einstellen. Die Idee einer Textwirkung auf textstruktureller Ebene gleitet an der Verarbeitungsweise der LLM schlichtweg ab. Bei Clip hatte so etwas noch funktioniert (Youth Slang, Hühnersprache hatten verzerrte Bilder hervrobringen können).“
+
+**Entscheidung:** Der Plan vom 2026-02-24 wird nicht weiter verfolgt. Das betrifft die abduktive Interception und ihre drei Schichten: mechanische Kollision, zu kleines Modell, SLERP zwischen Gedicht und Prompt. Die sechs Configs `poetry_basho`, `poetry_hoelderlin`, `poetry_mirabai`, `poetry_nahuatl`, `poetry_sappho` und `poetry_yoruba_oriki` bleiben mit `display.hidden: true` ausgeblendet. Damit ist auch die offene Frage der Code-Sichtung vom 2026-10-10 beantwortet (S-029).
+
+**Was gelaufen ist:** Ein Probelauf mit Rilkes „Der Panther“ auf `qwen3:1.7b` (2026-02-24) gab das Gedicht wörtlich wieder und schrieb einen zweiten Text daneben. Seit dem 2026-02-28 schrieb das reguläre Modell der Stufe 2, seit dem 2026-09-06 mit ausgeschriebenen Gedichten statt Stichwortketten. Die drei Schichten wurden nicht gebaut und nicht erprobt.
+
+**Verhältnis zum Eintrag vom 2026-09-07:** Jener Eintrag führt die ausbleibende Wirkung von Jugendslang, Pig Latin und Kettenübersetzung auf die gekürzte Meta-Anweisung zurück und nennt als weitere Spur den freigegebenen T5-Tokenbereich. Die Begründung vom 2026-12-23 nennt die Verarbeitungsweise der LLM. Eine Testreihe vom selben Tag (Forschungsrepo, Studie `2026-12_sprachliche_stoerung_textencoder`, 138 Bilder) findet beide Ursachen. Auf SD 3.5 Large fehlt beim kurzen Jugendslang das Haus in drei von drei Bildern, wenn nur CLIP den Text verarbeitet, und steht in drei von drei, sobald T5 dabei ist. Der lange Slang aus der gekürzten Meta-Anweisung enthält das Wort „house“ und ergibt auch mit CLIP allein ein Haus. Pig Latin ergibt auf Flux 2 die ungestörte Szene, auf Flux 3 Klein nicht. Der T5-Tokenbereich ist nicht variiert. Die erhaltenen Vorschaubilder von Jugendslang und Pig Latin entstanden auf SD 3.5 Large mit `clip_g` und `t5xxl` und einem Text von höchstens 55 Wörtern (Forschungsrepo, Studie `2026-09_sprachliche_eingriffe_projektlaufzeit`).
+
+**Nicht betroffen:** Jugendslang, Pig Latin und Kettenübersetzung bleiben in der Auswahl.
+
+**Betroffene Dateien:** keine Code-Dateien; der Plan vom 2026-02-24 trägt den Vermerk.
+
+## 2026-12-23: Druckblatt und PDF-Export tragen eine Bande unter dem Bild
+
+**Anlass:** Projektleitung, 2026-12-23: „Druckseite/PDF: die ist ohnehin noch nicht gestaltet. Hier wäre ja auch genug Raum für eine schicke Bande.“ Und: „Konfigurierbar wäre super. Prompt-Fassung:Rechne damit dass die abgekürzt werden müssen; Interception macht zu langen Prompts“
+
+**Entscheidung:**
+
+- **Druckblatt:** Ein Bild steht auf einem A4-Blatt. Darunter liegt eine Bande: links „AI GENERATED“ oder „AI MODIFIED“, ATELIER und der Lehrstuhl, rechts Schritte, CFG, Seed, Modell und Zeitpunkt. Darunter stehen Original-Prompt und Interception-Ergebnis.
+- **Kürzung:** Der Original-Prompt bekommt drei Zeilen, das Interception-Ergebnis fünf, ein Text allein acht. Was nicht passt, endet in „…“. Das Blatt bleibt eine Seite.
+- **Einstellung der Kursleitung:** „Bande auf Druckblatt und PDF“, dazu fünf Felder für die Angaben. Zu Beginn sind alle an. Sie gilt wie die Kennzeichnung für die eigene Nutzung und alle Kurse des Kontos. Ohne Bande druckt die Plattform das Bild wie zuvor.
+- **Kennzeichnung:** Sie steht auf der Bande, sobald die Kursleitung sie eingeschaltet hat, auch wenn für die Plattform der Chip gewählt ist. Das Bild auf dem Blatt bleibt frei.
+- **PDF-Export:** Dieselbe Bande steht unter jedem Bild und Filmbild, ohne die Texte, die der Bericht ohnehin aufführt.
+
+**Folge:** Ein Lauf hält Schritte und CFG jetzt am Bild fest. Bei älteren Läufen fehlen diese beiden Angaben auf dem Blatt.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/lib/printBand.ts`, `lib/printMedia.ts`, `components/LeaderSettings.vue`, `components/SessionExportView.vue`, `stores/labAuth.ts`; `devserver/my_app/lab/print_band.py`, `services/run_sheet.py`, `services/pipeline_recorder.py`, `routes/auth_routes.py`, `routes/media_routes.py`
+
+## 2026-12-23: Eine Kursleitung kann Werke sichtbar und hörbar als KI-Erzeugnisse kennzeichnen
+
+**Anlass:** Projektleitung, 2026-12-22: „ergänzbar wären vermutlich auch vom Kursleitenden schaltbare sichtbare Wasserzeichen und Äquivalente für Audioausgaben?“ Eine erste Fassung (Schalter im Kurs, Icon der EU mit seinem Kasten oben rechts im Bild) stand am 2026-12-23 auf Development. Dazu am selben Tag: „So etwas sollte in ein Kursleitung-Settingsmenü, nicht in das Kursmenü.“, „und ist diese sehr massive Kennzeichnung in DIESER Weise Pflicht??? MIt schwarzem intergrund, das bIld praktisch zerstörend?“, „und rechts oben, statt wie ALLE Bildhinweise in der kompletten Publikationsgeschichte rechts unten?“, „"Mein Bereich" ist idiotisch benannt“ und „Auswählbar frü Kursleitung: Chip im Bild unten rechts oder als Bande unterhalb.“
+
+**Entscheidung:** Die Kennzeichnung ist eine Einstellung des Kontos (`User.ai_sign`), im „Bereich der Kursleitung“ unter dem Reiter „Einstellungen“. Sie gilt für die eigene Nutzung und für alle Kurse, die das Konto leitet, und ist bei einem neuen Konto aus. Die maschinenlesbare Kennzeichnung hängt nicht davon ab.
+
+- **Form:** „Chip im Bild unten rechts“ (klein, halb durchsichtig) oder „Bande unterhalb“ (schmaler Streifen unter dem Bild, das Bild bleibt ganz). Eingeschaltet gilt die Bande, bis die andere Form gewählt wird. Die Schrift ist die der EU-Icons, „AI GENERATED“ oder „AI MODIFIED“, ohne deren Kasten.
+- **Ton:** Vor der heruntergeladenen Datei sagt die Stimme der Plattform in der Sprache der Oberfläche, dass sie mit KI erzeugt wurde.
+- **Ort:** Auf der Plattform steht das Zeichen an der Karte, die gespeicherte Datei bleibt unverändert. In die Datei kommt es erst in der Kopie, die die Plattform verlässt: Herunterladen, Drucken, Export.
+- **Bearbeitete eigene Bilder:** Ein Bild oder Film, den die KI aus einem mitgebrachten Bild macht, trägt in der Datei jetzt den IPTC-Wert `compositeWithTrainedAlgorithmicMedia` („Edited using Generative AI“), auch wenn die Einstellung aus ist. Danach richtet sich, welche der beiden Schriften steht. 3D-Modelle und Töne aus einem Bild gelten als erzeugt.
+- **„Mein Bereich“ entfällt.** Passwort und Nutzungsvereinbarung stehen im selben Reiter „Einstellungen“; `/account` führt zum Bereich der Kursleitung.
+
+**Rechtslage:** Eine sichtbare Offenlegung verlangt Art. 50 Abs. 4 der Verordnung (EU) 2024/1689 für Deepfakes. Form, Ort und Größe schreibt er nicht vor, und das Icon der EU ist ein Angebot des Code of Practice.
+
+**Begründung:** Die Plattform arbeitet mit ihren Ausgaben weiter (nächster Lauf im Flow, Schleife im Canvas, Favoriten). Ein in die gespeicherte Datei gezeichnetes Zeichen ginge als Bildinhalt in das nächste Bild ein.
+
+**Folgen:** Wer den Schalter in einem Kurs eingeschaltet hatte, hat die Kennzeichnung jetzt in allen Kursen, als Bande. Film und Ton werden für die gekennzeichnete Kopie einmal neu kodiert. Ein 3D-Modell hat keinen Platz für ein Zeichen und heißt dann beim Herunterladen `_ai_generated`. Ein über das Kontextmenü des Browsers gespeichertes Bild trägt nur die maschinenlesbare Kennzeichnung. Einzelheiten: `ARCHITECTURE PART 36`, Abschnitt 12.
+
+**Betroffene Dateien:** `devserver/my_app/services/ai_sign/`, `devserver/my_app/services/watermark_service.py`, `devserver/my_app/services/pipeline_recorder.py`, `devserver/my_app/services/run_scope.py`, `devserver/my_app/utils/media_ref.py`, `devserver/my_app/routes/media_routes.py`, `devserver/my_app/routes/scene3d_routes.py`, `devserver/my_app/routes/auth_routes.py`, `devserver/my_app/services/supertonic_backend.py`, `devserver/my_app/lab/models.py`, `devserver/my_app/lab/db.py`, `devserver/my_app/lab/runtime_state.py`, `public/ai4artsed-frontend/src/components/AiSign.vue`, `public/ai4artsed-frontend/src/components/LeaderSettings.vue`, `public/ai4artsed-frontend/src/lib/aiSign.ts`, `public/ai4artsed-frontend/src/lib/downloadMedia.ts`, `public/ai4artsed-frontend/src/views/educator/EducatorDashboard.vue`
+
 ## 2026-12-23: Ein Modell steht in den Einstellungen mit dem Pfad seines Anbieters, und der Pfad bestimmt den Anbieter
 
 **Anlass:** Projektleitung, 2026-12-23: „Ich sehe KEINENE EINZIGEN GRUND wieso hier nicht die jeweiligen Pdfadangaben der Provider, wie man diese AUF DEN SEITEN DDR PROVIDER FINDET UND KOPOIERT, ÜBERALL erscheinen sollten. Und ich sehe KEINENE GRUND nicht eine dynamische Lister der für einen API-Key verfügbaren Modelle einzublenden, die nach den eingetippen Namen filtert.“ `anthropic/claude-opus-5.6`, von OpenRouter kopiert, stand nicht im Modellregister, wurde wie geschrieben gespeichert und als Modell des Anbieters Anthropic gelesen, für den kein Schlüssel hinterlegt ist. Das Feld zeigte danach `claude-opus-5.6`.
@@ -169,12 +329,13 @@
 7. Gebaut wird aus benannten Teilen, jedes aus einfachen Körpern (Quader, Zylinder, Kugel, Ring, gedrehtes Profil, ausgeschnittene Fläche, gebogener Stab) mit Maßen, Farbe und Oberfläche. Ein Bildmodell ist daran nicht beteiligt; die Projektleitung will mit diesem Fenster über die Festlegung auf das Diffusionsprinzip hinaus. Das Modell schreibt eine Beschreibung in fester Form und keinen Programmcode: Der Server prüft sie, das Fenster rechnet die Körper daraus. So bleibt jedes Teil einzeln wählbar, und das Modell kann an Vorhandenes anbauen (aus der Weltkugel wird ein Globus mit Gestell). Größere Vorhaben entstehen über mehrere Nachrichten; die Antwort nennt, was noch kommt.
 8. Die Bedienung folgt den üblichen 3D-Programmen: Zoom mit Rad, zwei Fingern, Knöpfen und Tasten, feste Ansichten, Mehrfachauswahl, Maße in Zahlen, Schrittweiten, Kopieren, Löschen, Ausblenden, Tastenkürzel. Projektleitung, 2026-12-16: „Bedienung bitte vollständig und professionell. Man kann nicht zoomen“. Seit dem 2026-12-19 verschiebt ein Wischen mit zwei Fingern auf dem Trackpad die Ansicht, wie auf allen Tischen der Plattform; bis dahin zoomte es. Auf einem Trackpad ohne eingestellten Rechtsklick meldet macOS den Druck rechts als linke Taste, und damit blieb dort nur das Drehen. Projektleitung, 2026-12-19: „man kann nicht nach links oder recht/oben/unten verschieben, nur drehe. Rechte Maustaste identisch mit Linker Maustaste. Repariere das“. Das Mausrad und das Spreizen zoomen weiter; ohne Auswahl verschieben auch die Pfeiltasten. Die große Ansicht eines 3D-Objekts (`MediaFullscreen`) hält es ebenso.
 9. Die Favoriten liefern Material für die Szene (2026-12-17). Projektleitung: „Jedes erzeugte Objekt in der Favleiste muss sich hier hineinziehen lassen. Aber auch 2D-Objekte undf Videos sollten sich dort als 2D-Objekte hineinziehen lassen.“ Die Favoritenleiste steht dafür im Fenster. Ein Favorit, der über der Szene losgelassen wird, steht an dieser Stelle; über der Bibliothek losgelassen, kommt er in die Bibliothek. Was dort liegt, wird mit dem Tisch aufbewahrt, steht also jeder Szene dieses Tisches zur Verfügung, und auch das Sprachmodell kann es holen. 3D-Objekte kommen unverändert; Bilder und Videos werden aufrecht stehende flache Objekte, deren längste Seite 1 m misst und deren durchsichtige Stellen ausgespart sind. Videos laufen ohne Ton. Klänge, Texte und Skizzen aus Programmcode lassen sich nicht hineinziehen. Damit 3D-Objekte in die Leiste kommen, tragen sie seither überall den Favoritenstern.
-10. Ein 3D-Prompt lässt sich in einzelne Objekte zerlegen (2026-12-18). Projektleitung: „eine komplette Propmt-Szene per 3D-Dffusion zu fahren ist eh Unsinn. Viel produktive wäre es jeden 3D-Prompt in eine atomare Liste aufzuteilen, Einzelobjekte zu erzeugen (Bibliothek, sonst neu) und diese dann zu komponieren. DAS wäre auch eine Verfügung über die Ergebnisse von Diffusion (ähnlich konzeptinoell Akroasys) anstatt sich ihnen auszuliefern.“ und zum Ort: „Das wäre also ein neuer Blender/LLM-2/3D-Modus unter dem 3D-Icon“. Unter dem 3D-Icon im Flow steht dafür neben Hunyuan3D „3D-Szene“; Hunyuan3D bleibt voreingestellt. Der Lauf endet mit der Bauliste im 3D-Fenster und einer leeren Szene. Die Liste lässt sich ändern, kürzen und ergänzen, bevor etwas entsteht. Für jedes Objekt ist die Herkunft wählbar: Bibliothek, Favoriten, neu gebaut vom Sprachmodell oder einzeln generiert mit Hunyuan3D. Voreingestellt ist der Fund aus der Bibliothek, sonst „neu gebaut“; generiert wird nur auf ausdrückliche Wahl. Die Liste geht mit der abgelegten Szene mit; steht beim Schließen noch kein Objekt in der Szene, bleibt sie mit dem Tisch aufbewahrt, und „Manuell bearbeiten“ öffnet sie wieder. Seit dem 2026-12-19 wartet dabei kein Objekt auf ein anderes: Bibliothek und Favoriten, Neugebautes und Generiertes laufen nebeneinander, jedes kommt in die Szene, sobald es fertig ist, und was misslingt, wird genannt und hält den Rest nicht auf. Projektleitung, beim Testen im WLAN: „Allerdings lädt auch im WLAN nicht von der Bauliste“; bis dahin standen Objekte der Bibliothek hinter solchen an, die das Sprachmodell in zwei bis drei Minuten baut. Was auf oder neben etwas gehört, das später fertig wird, rückt dann dorthin, außer eine Hand hat es inzwischen bewegt. Der Dialog bleibt währenddessen offen.
+10. Ein 3D-Prompt lässt sich in einzelne Objekte zerlegen (2026-12-18). Projektleitung: „eine komplette Propmt-Szene per 3D-Dffusion zu fahren ist eh Unsinn. Viel produktive wäre es jeden 3D-Prompt in eine atomare Liste aufzuteilen, Einzelobjekte zu erzeugen (Bibliothek, sonst neu) und diese dann zu komponieren. DAS wäre auch eine Verfügung über die Ergebnisse von Diffusion (ähnlich konzeptinoell Akroasys) anstatt sich ihnen auszuliefern.“ und zum Ort: „Das wäre also ein neuer Blender/LLM-2/3D-Modus unter dem 3D-Icon“. Unter dem 3D-Icon im Flow steht dafür neben Hunyuan3D „3D-Szene“; Hunyuan3D bleibt voreingestellt. Der Lauf endet mit der Bauliste im 3D-Fenster und einer leeren Szene. Die Liste lässt sich ändern, kürzen und ergänzen, bevor etwas entsteht. Für jedes Objekt ist die Herkunft wählbar: Bibliothek, Favoriten, neu gebaut vom Sprachmodell oder einzeln generiert mit Hunyuan3D. Voreingestellt ist der Fund aus der Bibliothek, sonst „neu gebaut“; generiert wird nur auf ausdrückliche Wahl. Die Liste geht mit der abgelegten Szene mit; steht beim Schließen noch kein Objekt in der Szene, bleibt sie mit dem Tisch aufbewahrt, und der nächste Start mit „3D-Studio“ öffnet sie wieder. Seit dem 2026-12-19 wartet dabei kein Objekt auf ein anderes: Bibliothek und Favoriten, Neugebautes und Generiertes laufen nebeneinander, jedes kommt in die Szene, sobald es fertig ist, und was misslingt, wird genannt und hält den Rest nicht auf. Projektleitung, beim Testen im WLAN: „Allerdings lädt auch im WLAN nicht von der Bauliste“; bis dahin standen Objekte der Bibliothek hinter solchen an, die das Sprachmodell in zwei bis drei Minuten baut. Was auf oder neben etwas gehört, das später fertig wird, rückt dann dorthin, außer eine Hand hat es inzwischen bewegt. Der Dialog bleibt währenddessen offen.
 11. Einzelne Objekte aus der Szene lassen sich als Favorit ablegen (2026-12-18). Projektleitung: „außerdem will ich gelungene Objekte speichern können (als Fav).“ Der Stern in der Werkzeugleiste legt das ausgewählte Objekt als eigene GLB-Datei mit Namen, Herkunft, Maßen und Teilen ab, mit einem Bild, das durch die Bildprüfung geht.
 12. Blender auf dem Server ist an das Fenster angebunden (2026-12-19), auf denselben Auftrag hin („Anbindung an eine PROFESSIONELLE SOFTWARE“). „Mit Blender rendern“ rechnet die Szene in der Ansicht, mit dem Licht, dem Untergrund und dem Himmel des Fensters mit dem Raytracer Cycles. „Als Blender-Datei speichern“ gibt dieselbe Szene als `.blend` mit benannten Objekten, Texturen, Licht, Kamera und den Quellenangaben aus. Das 3D-Fenster bleibt die Arbeitsfläche, auch auf dem iPad; Blender läuft ohne eigene Oberfläche, und die Szene verlässt den Server nicht. Das gerenderte Bild geht durch die Bildprüfung und trägt die AI-Origin Disclosure wie jedes Ergebnis der Plattform.
 13. Der Untergrund der Szene ist wählbar, und der Himmel steht auch im Fenster (2026-12-19). Projektleitung: „ok, wählbaren Untergrund und dazu den Himmel auch im Fenster.“ Die Bibliothek hat dafür den Ordner „Untergrund“ mit 21 Einträgen, vom Gras bis zu den Fliesen; gewählt wird von Hand, im Dialog oder über die Bauliste, und jede Wahl ist rücknehmbar. Voreingestellt bleibt der glatte Boden. 19 stammen von Poly Haven und ambientCG (beide CC0), das Wasser und der glatte Boden aus der Plattform. Ein Untergrund bedeckt den ganzen Boden; eine Fläche darin, etwa ein Weg oder ein Teich, ist ein Objekt. Der Himmel und das Licht folgen dem eingestellten Sonnenstand. Fenster und Blender rechnen beides nach denselben Vorgaben: Der Himmel des Fensters ist aus dem von Blender gemessen, der Boden wird in beiden gleich ausgelegt, Helligkeit und Farbkurve sind dieselben. Ein gerendertes Bild enthält damit keinen Himmel und keinen Boden, der vorher nicht zu sehen war. Was nur der Raytracer rechnet, kommt beim Rendern hinzu: Spiegelungen der Objekte und das Licht, das sie einander zuwerfen. Wo die Ansicht sehr dunkel wäre, etwa in einem geschlossenen Raum, hellt Blender das Bild auf.
 14. Das Fenster hat einen Festkörpermodus (2026-12-19). Projektleitung: „es braucht einen "Festkörpermodus", damit nicht alles in allem versinken kann“. Solange er an ist, geht kein Objekt in ein anderes oder in den Boden, ob von Hand, in Zahlen, im Dialog oder aus der Bauliste. Er ist voreingestellt an und lässt sich mit einem Knopf oder der Taste C ausschalten. Gerechnet wird an der gezeichneten Form: Ein Stuhl passt unter den Tisch, ein Huhn unter den Baum. Was gezogen wird, hält am Hindernis, gleitet daran entlang, und das Hindernis wird umrandet. Was an einen besetzten Ort gesetzt wird, steht am nächsten freien Platz. Teppiche und andere flache Sachen bis 5 cm Höhe werden bestiegen. Laub gibt nach, Stämme nicht. Nichts fällt, Angestoßenes bleibt stehen, und was auf einem Tisch steht, geht mit ihm nicht mit. Das Einschalten verschiebt nichts: Was schon ineinandersteckt, bleibt so, bis es bewegt wird. Teile desselben Objekts sind füreinander durchlässig, weil eine Schublade in ihrem Schrank steckt.
 15. Jeder Knopf der beiden Leisten sagt in einer Karte, wie er heißt, welche Taste er hat und wozu er da ist (2026-12-19). Projektleitung: „und ergänze Hover-Infformationen beim 3D-Menü“. Auf dem iPad erscheint die Karte, solange ein Finger den Knopf hält. Wo der Name alles sagt (Löschen, Duplizieren, Zoom), steht kein weiterer Satz.
+16. Der Einstieg ist die Wahl „3D-Studio“ unter dem 3D-Icon (2026-12-23). Der Knopf „Manuell bearbeiten“ im Kopfkasten ist entfallen. Er stammt vom 2026-12-16, als es die Wahl unter dem 3D-Icon noch nicht gab, und stand seit dem 2026-12-20 bei jedem Bild und Video im Kreis. Projektleitung: „"Manuell bearbeiten" erscheint nun überall. Das macht keinen Sinn. […] bei 3D 3D-Studio auszuwählen wäre doch absolut hinreichend.“ Damit der Start auch das Wiederöffnen trägt, werden dieselben Worte nur einmal zerlegt: Liegt die Szene, die aus ihnen entstand, im Kreis, oder bewahrt der Tisch ihre Bauliste auf, öffnet sich diese, wie sie verlassen wurde.
 
 **Was aus Veröffentlichungen in Punkt 10 eingegangen ist (2026-12-18 gelesen):**
 
@@ -1380,7 +1541,7 @@ is transmitting* (LessWrong, 10/2026); White & Gunstone 1992, *Probing Understan
 - Fehlversuche (3.2.2): Je Konto wartet der nächste Versuch ab dem 10. Fehlversuch in Folge, 30 Sekunden und dann verdoppelt bis höchstens 1 Stunde; nach 100 Fehlversuchen in Folge ist das Passwort genommen. Eine Kursleitung bekommt dann einen neuen Link vom Admin, der Admin ein neues Passwort über `set_admin_account.py`. Je Netzadresse gilt ein Budget von 10 falschen Passwörtern, von dem alle 60 Sekunden eines zurückkommt; ein unbekannter Link kostet wie ein falsches Passwort, der Code eines Platzes im Feld der Kursleitungen nichts. Ein unbekanntes Konto wird gegen einen Stellvertreter-Hash geprüft, damit die Antwortzeit gleich bleibt.
 - Das Settings-Passwort ist ein eigener Authenticator mit eigenem Zähler (`settings_password_state`): nach 100 Fehlversuchen in Folge gesperrt, bis `set_admin_account.py` es neu setzt; eines, das die Regeln ablehnen, öffnet nichts. Eine bestehende Settings-Sitzung endet mit der Sperre.
 - Sitzungen (5.1): Der CSRF-Token entsteht bei der Anmeldung und wird geprüft bei Passwortänderung, Linkerzeugung sowie Ändern und Löschen eines Kontos unter „Manage users“. Nach 30 Tagen ist eine neue Anmeldung fällig. Ein Hash mit weniger als den aktuellen PBKDF2-Iterationen wird bei der Anmeldung erneuert.
-- Eine Kursleitung ändert ihr Passwort in „Mein Bereich“ mit dem bisherigen; danach enden ihre übrigen Anmeldungen. Ein Admin ändert seines über den Befehl.
+- Eine Kursleitung ändert ihr Passwort in „Mein Bereich“ (seit 2026-12-23 der Reiter „Einstellungen“ im „Bereich der Kursleitung“) mit dem bisherigen; danach enden ihre übrigen Anmeldungen. Ein Admin ändert seines über den Befehl.
 - Jedes Ereignis eines Passworts (Link erzeugt, gesetzt, genommen, gesperrt, Links geschlossen) steht mit Zeitpunkt und, wo jemand anderes es auslöste, mit dessen Konto in `password_events` (4.1).
 
 **Abweichungen und Grenzen:**
@@ -1488,7 +1649,7 @@ is transmitting* (LessWrong, 10/2026); White & Gunstone 1992, *Probing Understan
 - Meldet sich in einem anderen Tab dieses Browsers ein anderes Konto an, während die Zeile über das Ende der Anmeldung eines Platzes steht, bleibt die Zeile stehen, bis jemand sie schließt oder sich auf dieser Seite anmeldet. Ist das andere Konto ein Platz, prüft die Seite nach dem Schließen dessen Platz. Kommt derselbe Platz zurück, geht die Zeile. „Anmelden“ in der Zeile führt zur Anmeldung und danach auf die Seite zurück.
 - Im Browser führt jede Seite außer Startseite, Anmeldung, Impressum und Datenschutzerklärung zur Anmeldung und danach auf die verlangte Seite (`src/router/index.ts`). Ohne Anmeldung zeigt die Kopfzeile weder die Modusauswahl noch die Knöpfe für Dokumentation, Einstellungen, Stimme und Hintergrund noch die Statusanzeige (Warteschlange, Verbrauch, DSGVO, Filterstufe); die Hilfe und die Favoritenleiste fehlen. Endet die Anmeldung, während eine Seite offen ist, die eine Anmeldung braucht, und ist niemand mehr angemeldet, wechselt die Seite zur Anmeldung.
 - Kursleitung und Admin stimmen der Nutzungsvereinbarung bei der Anmeldung zu. Fehlt die Zustimmung zur geltenden Fassung, zeigt die Anmeldeseite nach dem Passwort den Text der Vereinbarung und das Häkchen, und der Knopf heißt "Agree and sign in" (`auth.agreeAndSignIn`; deutsch „Zustimmen und anmelden“, sobald die Übersetzung steht). Der Server legt je Zustimmung die Fassung, den Zeitpunkt und die Sprache des Textes ab (Tabelle `terms_acceptances`, `devserver/my_app/lab/terms.py`). Die Fassung trägt das Datum des Textes, den 17.03.2026. Ändert sich der Text, bekommt `TERMS_VERSION` das Datum der Änderung, und jedes Konto stimmt bei der nächsten Anmeldung neu zu. Plätze stimmen nicht zu: Die Vereinbarung richtet sich an die Kursleitung, die den Kurs für seine Plätze öffnet.
-- „Mein Bereich“ (`/account`, im Menü der Anmeldung in der Kopfzeile) zeigt, wann das Konto welcher Fassung zugestimmt hat, den Text der Vereinbarung und den Satz, dem es zugestimmt hat. Der Satz, dass dort bald Werke, Entwürfe und Prompts erscheinen, entfällt; die Skizze zeigt ihn nicht.
+- „Mein Bereich“ (`/account`, im Menü der Anmeldung in der Kopfzeile; seit 2026-12-23 der Reiter „Einstellungen“ im „Bereich der Kursleitung“) zeigt, wann das Konto welcher Fassung zugestimmt hat, den Text der Vereinbarung und den Satz, dem es zugestimmt hat. Der Satz, dass dort bald Werke, Entwürfe und Prompts erscheinen, entfällt; die Skizze zeigt ihn nicht.
 - Die Skizze vom 14.11. zeigt „Fassung vom 14.11.2026“. Gebaut ist die Fassung vom 17.03.2026: Ihre Regel legt als Fassung das Datum der Bedingungen ab, und deren Wortlaut ist seit dem 17.03.2026 unverändert.
 - Die Seite `/usage-agreement` und ihr Cookie `usage_agreement_accepted` entfallen. Die Adresse führt zur Startseite.
 - Der Rechner, auf dem der Server läuft, ist kein Admin mehr. Bis zum 15.11. öffnete ein Aufruf der Einstellungen von dort die Einstellungen ohne Passwort, und ein Browser ohne andere Anmeldung galt danach als erstes Admin-Konto. Die Einstellungen verlangen jetzt, auch dort, eine Anmeldung als Kursleitung oder Admin und dazu das Settings-Passwort oder die Rolle Admin. Ohne Anmeldung nimmt der Server kein Settings-Passwort an.
@@ -1510,7 +1671,7 @@ is transmitting* (LessWrong, 10/2026); White & Gunstone 1992, *Probing Understan
 - Abmelden beendet nur die Sitzung im eigenen Browser. Flask hält die Sitzung im signierten Cookie, und jede Antwort erneuert ihn; eine Kopie davon bleibt gültig, solange sie spätestens nach 24 Stunden wieder benutzt wird, auch nach einer Änderung des Passworts. Sie endet, wenn das Konto deaktiviert oder gelöscht wird oder `TERMS_VERSION` wechselt. Die 24 Stunden galten vorher ebenso.
 - Eine Kursleitung, die das Settings-Passwort kennt, öffnet die Einstellungen der ganzen Installation. Das Zahnrad der Einstellungen steht für Plätze und Kursleitungen weiter in der Kopfzeile.
 - Im Vite-Entwicklungsserver (Port 5173) gehen einige Anfragen ohne Cookie an den Server und werden abgewiesen. lab6000 und die Produktion liefern das gebaute Frontend vom Server selbst aus und sind davon nicht betroffen.
-- Ändert sich der Text der Vereinbarung, muss der Text der alten Fassung unter ihrem Datum lesbar bleiben. „Mein Bereich“ zeigt heute den geltenden Text.
+- Ändert sich der Text der Vereinbarung, muss der Text der alten Fassung unter ihrem Datum lesbar bleiben. Der Reiter „Einstellungen“ im „Bereich der Kursleitung“ zeigt heute den geltenden Text.
 - Die Übersetzungen der neuen Texte (`WO-2026-11-15-sign-in-terms`).
 
 **Betroffene Dateien:** `devserver/my_app/lab/sign_in_gate.py`, `devserver/my_app/lab/terms.py`, `devserver/my_app/lab/models.py`, `devserver/my_app/lab/auth_service.py`, `devserver/my_app/__init__.py`, `devserver/my_app/routes/auth_routes.py`, `devserver/my_app/routes/settings_routes.py`, `devserver/my_app/routes/gpu_gate_routes.py`, `devserver/my_app/routes/static_routes.py`, `devserver/config.py`, `devserver/my_app/services/canvas_recorder.py`, `devserver/my_app/services/canvas_executor.py`, `devserver/scripts/devserver_sign_in.py` mit den Skripten, die es nutzen, `devserver/tests/test_sign_in_gate.py`, `devserver/tests/test_devserver_sign_in.py`, `devserver/tests/test_canvas_recorder_reads_its_run.py`, `devserver/tests/test_gate_cache_headers.py`, `devserver/tests/lab_sign_in.py` und die Tests, die eine Anmeldung brauchen, `public/ai4artsed-frontend/src/router/index.ts`, `App.vue`, `stores/labAuth.ts` mit Tests, `views/LoginView.vue`, `views/AccountView.vue`, `components/SignInField.vue`, `components/SettingsAuthModal.vue`, `views/SettingsView.vue`, `components/UsageTermsText.vue`, `components/__tests__/PlaceSignInEnded.spec.ts`, `lib/termsVersion.ts`, `lib/signInLapse.ts` mit Test, `lib/signInTab.ts` mit Test, `main.ts`, `services/api.ts`, `composables/useGenerationStream.ts`, `composables/usePlaceSessionCheck.ts` mit Test, die Streams in `views/x2x_flow.vue`, `components/MediaInputBox.vue`, `views/cover_band.vue` und `views/TrainingView.vue` mit Test, `views/educator/EducatorDashboard.vue`, `i18n/en.ts`, `i18n/WORK_ORDERS.md`, `docs/ELEMENT_STRUCTURE_REGISTRY.md`; entfernt: `views/UsageAgreementView.vue`.

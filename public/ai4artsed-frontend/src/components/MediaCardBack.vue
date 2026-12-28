@@ -144,7 +144,7 @@
     <template v-if="disclosure?.present">
       <MediaBackHead
         :label="t('x2xFlow.aiMark')"
-        :text="disclosure.marked ? t('x2xFlow.aiMarkYes') : t('x2xFlow.aiMarkNone')"
+        :text="marking"
       />
       <p
         class="mcb-fact"
@@ -154,7 +154,7 @@
           [disclosure.standard, disclosure.carrier].filter(Boolean).join(' · ')
         "
       >
-        {{ disclosure.marked ? t('x2xFlow.aiMarkYes') : t('x2xFlow.aiMarkNone') }}
+        {{ marking }}
       </p>
     </template>
 
@@ -211,6 +211,13 @@ const { disclosure } = useMediaDisclosure(
   toRef(props, 'mediaUrl'),
   toRef(props, 'active'),
 )
+/** What the file says of itself: made with AI, changed with AI, or nothing. */
+const marking = computed(() => {
+  if (!disclosure.value?.marked) return t('x2xFlow.aiMarkNone')
+  return disclosure.value.digital_source_type.endsWith('/compositeWithTrainedAlgorithmicMedia')
+    ? t('x2xFlow.aiMarkModified')
+    : t('x2xFlow.aiMarkYes')
+})
 </script>
 
 <style scoped>

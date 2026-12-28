@@ -180,7 +180,7 @@
 
             <p v-if="series.errorMessage.value" class="lab-prep-err">{{ series.errorMessage.value }}</p>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.interception.models.referencesTitle')">
               <h3>{{ t('latentLab.interception.tabs.interception-models.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.interception.models.noteBody').split('\n\n')"
@@ -195,7 +195,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="lab-plot">
@@ -268,6 +268,7 @@ import { usePromptPresets } from '@/lib/promptPresets'
 import PerspectivePicks, { type PerspectivePick } from '@/components/PerspectivePicks.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import InterceptionSeriesGrid from '@/components/InterceptionSeriesGrid.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import SelectedModelsNote from '@/components/SelectedModelsNote.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'

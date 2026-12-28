@@ -2252,6 +2252,15 @@ export const en = {
     mImage: 'image',
     mVideo: 'video',
     mSound: 'sound',
+    paramRatio: 'Aspect ratio',
+    paramSize: 'Resolution',
+    paramSeconds: 'Duration',
+    paramLikeImage: 'as the image',
+    paramByPrompt: 'by prompt',
+    paramInSeconds: '{n} s',
+    paramUpToSeconds: 'up to {n} s',
+    paramPrevious: '{name}: previous value',
+    paramNext: '{name}: next value',
     m3d: '3d',
     prefilterNote: 'quick keyword reading; a small local model refines it live, like the safety check',
     mediumColTitle: 'taking shape as',
@@ -3364,6 +3373,7 @@ export const en = {
     promptSubmitted: 'prompt as submitted',
     aiMark: 'AI marking',
     aiMarkYes: 'AI-generated (marked in the file)',
+    aiMarkModified: 'AI-modified (marked in the file)',
     aiMarkNone: 'none in the file',
   },
   surrealizer: {
@@ -6035,6 +6045,14 @@ export const en = {
     },
   },
 
+  // The labels on the band under a picture on paper (lib/printBand.ts), set in
+  // capitals there.
+  printBand: {
+    steps: 'Steps',
+    cfg: 'CFG',
+    seed: 'Seed',
+    model: 'Model',
+  },
   resonaMediaCard: {
     flipToBack: 'Turn the card',
     flipToFront: 'Back to the front',
@@ -6186,10 +6204,10 @@ export const en = {
   trashy: {
     title: 'Help',
     quickGuideTab: 'Quick guide',
-    dialogTab: 'Dialogue',
     stepsHeading: 'Operation',
     instrumentsHeading: 'Instruments',
-    allPlaces: 'Complete directory',
+    textSmaller: 'Smaller text',
+    textLarger: 'Larger text',
     pdfQuickGuide: 'Quick guide (PDF)',
     pdfHandbook: 'Handbook (PDF)',
     placeholder: 'Your question…',
@@ -6200,7 +6218,6 @@ export const en = {
     internalInference: 'internal inference',
     sendError: 'Sorry, there was an error sending the message. Please try again.',
     sendTooltip: 'Send message (Enter)',
-    openTooltip: 'Open help — drag to move, double-click to reset',
     closeTooltip: 'Close',
     addressTooltip: 'About this page',
     analysisReflectionLoading: 'Looking at the analysis...',
@@ -6249,15 +6266,15 @@ export const en = {
     passwordSet: 'Password set.',
   },
   account: {
-    title: 'My area',
-    // "My area" (views/AccountView.vue): when the account agreed to which
+    // The settings of the course leader area
+    // (components/LeaderSettings.vue): when the account agreed to which
     // version of the conditions of use. {date} and {time} are the moment,
     // {version} the date of the version.
     termsAgreedAt: 'Agreed on {date} at {time}, version of {version}',
     // Under the conditions: the sentence at the checkbox the account agreed
     // with (usageAgreement.checkbox), quoted.
     termsAgreedSentence: 'Agreed: “{sentence}”',
-    // A course leader's password in "My area" (2026-11-20). passwordSetAt is
+    // A course leader's password (2026-11-20). passwordSetAt is
     // the gloss under the heading; {date} and {time} are the moment it was
     // last set.
     passwordTitle: 'Password',
@@ -6269,7 +6286,7 @@ export const en = {
     passwordChangeFailed: 'The password could not be changed.',
   },
   // What every page that sets a password says (views/PasswordLinkView.vue,
-  // views/AccountView.vue; devserver/my_app/lab/password_policy.py, rules of
+  // components/LeaderSettings.vue; devserver/my_app/lab/password_policy.py, rules of
   // NIST SP 800-63B-4). {minimum}, {maximum} and {length} are numbers of
   // characters.
   password: {
@@ -6335,6 +6352,9 @@ export const en = {
   },
   educator: {
     dashboard: 'Course leader area',
+    // The tabs of the area: the courses, and the settings of the account
+    // (components/LeaderSettings.vue); the second one is `settings` below.
+    courses: 'Courses',
     comingSoon: 'Your courses and interception prompts will appear here soon.',
     // courses
     createCourse: 'Create course',
@@ -6362,6 +6382,18 @@ export const en = {
     settings: 'Settings',
     promptName: 'Course name',
     canViewWorks: 'Allow me to view participants\u2019 works',
+    // The visible sign and the spoken announcement (lib/aiSign.ts), in the
+    // settings of the account, and the two forms of the sign.
+    aiSign: 'Visible and audible AI marking',
+    aiSignChip: 'Chip in the picture, bottom right',
+    aiSignBand: 'Band below',
+    // The band under a picture on paper (components/LeaderSettings.vue): the
+    // setting and the parts that have no label of their own elsewhere.
+    printBand: 'Band on print sheet and PDF',
+    printBandNumbers: 'Steps, CFG, seed',
+    printBandDate: 'Date and time',
+    highestResolution: 'Highest resolution',
+    chooseSeconds: 'Selectable duration for sound and video',
     // places (2026-09-23): one per device, each entered with its code
     places: 'Places',
     placeCount: '{n} place | {n} places',
@@ -6538,7 +6570,7 @@ export const en = {
       displayName: 'Display name (optional)',
       // Gloss under the display name: the account gets the address as its
       // name where the field stays empty (admin_users_routes.py).
-      displayNameHint: 'Shown in the list and in “My area”. Empty: the e-mail address.',
+      displayNameHint: 'Shown in the list and in “Course leader area”. Empty: the e-mail address.',
       create: 'Create account',
       creating: 'Creating\u2026',
       // Gloss under the button (2026-11-21, devserver/my_app/lab/passwords.py):
@@ -6735,8 +6767,8 @@ export const en = {
       midiCC: 'CC {n}',
     },
   },
-  // The name of the one agent standing on a page — its mask's accessible name
-  // and tooltip. Which one appears comes from the route table in App.vue.
+  // `help` is the accessible name and the tooltip of the help icon in the
+  // header (App.vue).
   figure: {
     advice: 'Advice',
     contest: 'Contest',

@@ -52,7 +52,7 @@
       <button v-else type="button" class="s3c-act" :disabled="travel.stops.length < 2 || !!busy" @click="emit('play')">
         <svg viewBox="0 -960 960 960" aria-hidden="true"><path :d="DRAWING.play" /></svg>{{ t('x2xFlow.scene3d.playTravel') }}
       </button>
-      <button v-if="busy === 'film'" type="button" class="s3c-act" @click="emit('stop')">
+      <button v-if="busy === 'film' || busy === 'send'" type="button" class="s3c-act" @click="emit('stop')">
         <svg viewBox="0 -960 960 960" aria-hidden="true"><path :d="DRAWING.stop" /></svg>{{ t('x2xFlow.scene3d.cancelFilm') }}
       </button>
       <button v-else type="button" class="s3c-act" :disabled="travel.stops.length < 2 || !!busy" @click="emit('film')">

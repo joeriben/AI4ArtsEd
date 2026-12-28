@@ -341,13 +341,14 @@ Sechs `router-link`, jeder mit einem Material-Symbols-SVG (24 px,
 /kickin, /kickin-perblock → KickinView.vue, KickinPerBlockView.vue
 /settings → LandingView.vue
 /impressum, /datenschutz, /dokumentation → die gleichnamigen Views
-/login, /account, /usage-agreement → die gleichnamigen Views
+/login → LoginView.vue
 /educator, /educator/courses/:id → LandingView.vue mit der Ebene der Kursleitung (App.vue); die Funktionen des Admins sind Reiter der Einstellungen (seit 2026-11-22)
 /dev/pixel-editor, /animation-test → Entwicklerflaechen
 
 Umleitungen:
 /execute/:configId, /text-transformation, /t2i-flow, /image-transformation,
 /multi-image-transformation, /x2x-legacy → /x2x-flow
+/account → /educator (seit 2026-12-23), /usage-agreement → /
 /surrealizer → /latent-lab/encoder-fusion
 /decomposition → /latent-lab
 /training → /latent-lab/lora-sd35

@@ -24,6 +24,9 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import sessionmaker, scoped_session, DeclarativeBase
 
+from .output_limits import DEFAULT_STORED as OUTPUT_LIMITS_DEFAULT
+from .print_band import ALL as PRINT_BAND_ALL
+
 logger = logging.getLogger(__name__)
 
 
@@ -145,6 +148,9 @@ def init_db() -> None:
     _create_tables()
     _ensure_columns()
     _mark_chosen_passwords()
+    _ai_sign_to_accounts()
+    # After `users.ai_sign`, which stands before it in the model.
+    _ensure_columns(_LATER_COLUMNS)
     _ensure_indexes()
     _drop_columns()
     _migrate_access_windows()
@@ -219,9 +225,17 @@ _ADDED_COLUMNS = (
     ("courses", "together_profile", "VARCHAR(24) NOT NULL DEFAULT 'workshop'"),
 )
 
+# The same for a column that follows one a step of its own adds.
+_LATER_COLUMNS = (
+    # The band under a printed picture, 2026-12-23 (lab/print_band.py).
+    ("users", "print_band", f"VARCHAR(64) NOT NULL DEFAULT '{PRINT_BAND_ALL}'"),
+    # How far the Flow's model chip goes, 2026-12-24 (lab/output_limits.py).
+    ("users", "output_limits", f"VARCHAR(32) NOT NULL DEFAULT '{OUTPUT_LIMITS_DEFAULT}'"),
+)
 
-def _ensure_columns() -> None:
-    """Add the columns of `_ADDED_COLUMNS` that an older file lacks.
+
+def _ensure_columns(columns=_ADDED_COLUMNS) -> None:
+    """Add the columns of `columns` that an older file lacks.
 
     Every ALTER stands on its own and a failure is logged, never raised: the
     read and the write are two statements, so a second process that starts at
@@ -233,7 +247,7 @@ def _ensure_columns() -> None:
     """
     from sqlalchemy import text
 
-    for table, column, decl in _ADDED_COLUMNS:
+    for table, column, decl in columns:
         try:
             with engine.begin() as con:
                 rows = con.execute(text(f"PRAGMA table_info({table})")).fetchall()
@@ -295,6 +309,44 @@ def _mark_chosen_passwords() -> None:
     if marked is not None:
         logger.info(f"[LAB-DB] added users.password_must_change; "
                     f"{marked} course-leader account(s) set a password of their own at the next sign-in")
+
+
+def _ai_sign_to_accounts() -> None:
+    """Add `users.ai_sign` to an older file. On 2026-12-23 the visible AI sign
+    was for some hours a switch of the course (`courses.ai_sign`); the account
+    that leads a course which had it on receives it, as the band below the
+    picture, and the course's column goes, in the same transaction. Logged,
+    never raised, for the reason `_ensure_columns` gives.
+    """
+    try:
+        raw = engine.raw_connection()
+        try:
+            con, isolation = _own_transaction(raw)
+            try:
+                cur = con.cursor()
+                cur.execute("BEGIN IMMEDIATE")
+                try:
+                    users = _column_names(cur, "users")
+                    if users and "ai_sign" not in users:
+                        cur.execute("ALTER TABLE users ADD COLUMN ai_sign VARCHAR(8) NOT NULL DEFAULT ''")
+                        logger.info("[LAB-DB] added users.ai_sign")
+                    if "ai_sign" in _column_names(cur, "courses"):
+                        cur.execute(
+                            "UPDATE users SET ai_sign = 'band' WHERE ai_sign = '' AND id IN "
+                            "(SELECT e.user_id FROM course_educators e "
+                            "JOIN courses c ON c.id = e.course_id WHERE c.ai_sign = 1)")
+                        cur.execute("ALTER TABLE courses DROP COLUMN ai_sign")
+                        logger.info("[LAB-DB] the AI sign of the courses stands with their leaders")
+                    cur.execute("COMMIT")
+                except BaseException:
+                    cur.execute("ROLLBACK")
+                    raise
+            finally:
+                con.isolation_level = isolation
+        finally:
+            raw.close()
+    except Exception as e:
+        logger.warning(f"[LAB-DB] users.ai_sign not added: {e}")
 
 
 # Indexes over columns of `_ADDED_COLUMNS`. `create_all` builds a table's

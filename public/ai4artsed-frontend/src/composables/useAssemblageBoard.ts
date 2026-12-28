@@ -45,6 +45,8 @@ export interface AsmItem {
    * window closes. A scene is kept as a model since.
    */
   scene?: KeptScene
+  /** On a 3D card the 3D studio left: the words its build list was split from. */
+  splitFrom?: string
   /**
    * Artifacts dragged off the output box carry the run that produced them. That
    * run_id is what post-production resolves; an uploaded file has no run, which

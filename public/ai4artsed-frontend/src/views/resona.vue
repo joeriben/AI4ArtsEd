@@ -1480,7 +1480,7 @@ import PlatformVoice, {
   type VoiceAnchor as PlatformVoiceAnchor,
 } from '@/components/PlatformVoice.vue'
 import { apiBase, type TogetherProfile } from '@/services/labApi'
-import { downloadMedia, mediaExtension } from '@/lib/downloadMedia'
+import { HELD_ADDRESS, downloadBlob, downloadMedia, mediaExtension } from '@/lib/downloadMedia'
 
 const { t, locale } = useI18n()
 // The stream of this page's own turn: the reply spot follows it, not a
@@ -3174,6 +3174,16 @@ async function spawnGraphRun(g: GeneratedGraph) {
             box.finishedAt = Date.now()
             break
           }
+          case 'cancelled': {
+            // The card has no stop of its own. The run was ended from outside
+            // (POST /api/canvas/runs/<id>/cancel, by its seat, the course's
+            // leader or an admin): what had finished is shown, nothing failed.
+            const d = event.data as { results?: Record<string, unknown>; executionOrder?: string[] }
+            box.results = extractGraphResults(d.results || {}, d.executionOrder || [])
+            box.status = 'complete'
+            box.finishedAt = Date.now()
+            break
+          }
           case 'error': {
             const d = event.data as { message?: string }
             box.status = 'error'
@@ -3194,6 +3204,7 @@ async function spawnGraphRun(g: GeneratedGraph) {
     case 'aborted':
       return  // silent: no error card, no journal write (pre-refactor behavior)
     case 'complete':
+    case 'cancelled':
       reportStatus = 'completed'
       break
     case 'server_error':
@@ -3259,7 +3270,13 @@ async function downloadBoxMedia(box: MediaBox) {
   const runIdMatch = box.outputUrl.match(/\/api\/media\/\w+\/(.+)$/)
   const runId = runIdMatch ? runIdMatch[1] : 'media'
   const ext = mediaExtension(box.mediaType)
-  await downloadMedia(box.outputUrl, `ai4artsed_${runId}.${ext}`)
+  const name = `ai4artsed_${runId}.${ext}`
+  if (box.brought && HELD_ADDRESS.test(box.outputUrl)) {
+    // Somebody's own picture while it is still being checked: no run made it.
+    downloadBlob(await (await fetch(box.outputUrl)).blob(), name)
+    return
+  }
+  await downloadMedia(box.outputUrl, name)
 }
 
 async function toggleFavorite(box: MediaBox) {

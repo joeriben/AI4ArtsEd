@@ -122,9 +122,15 @@ def serve_exports(path):
         elif path.endswith('.txt'):
             mime_type = 'text/plain'
 
-    # Send file
+    # Send file, or the copy with the visible sign where the page asked for it
+    # (`?sign=<language>`: the export of the works of a course that shows it).
     from flask import send_file
-    return send_file(file_path, mimetype=mime_type)
+    from my_app.services.ai_sign import signed_answer
+    entity_type = next((str(entity.get('type') or '')
+                        for entity in recorder.metadata.get('entities', [])
+                        if entity.get('filename') == filename), '')
+    return (signed_answer(file_path, mime_type, file_path.name, entity_type=entity_type)
+            or send_file(file_path, mimetype=mime_type))
 
 
 @static_bp.route('/api/docs/pdf/<string:doc_key>')

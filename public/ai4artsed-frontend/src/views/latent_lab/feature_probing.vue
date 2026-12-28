@@ -184,12 +184,12 @@
             <p v-if="errorMessage" class="lab-prep-err">{{ errorMessage }}</p>
             <p v-if="perspectiveError" class="lab-prep-err">{{ perspectiveError }}</p>
 
-            <!-- The explanation box at the foot of the preparing column, the
-                 platform's `.lab-note` (docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
+            <!-- The explanation of the instrument, read in the quick guide
+                 (InstrumentNote, docs/ELEMENT_STRUCTURE_REGISTRY.md). Its
                  heading is the menu title of this surface, its text is
                  `latentLab.probing.noteBody`, cut into paragraphs at the blank line,
                  and the titles it cites stand under it in LabReferences. -->
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.probing.referencesTitle')">
               <h3>{{ t('latentLab.imageLab.tabs.probing.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.probing.noteBody').split('\n\n')"
@@ -200,7 +200,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- What came out, at one seed: the picture prompt A makes, the same
@@ -223,7 +223,7 @@
                       :is-favorited="isFavorited(originalRunId)"
                       :label="t('latentLab.probing.originalLabel')"
                       @toggle-favorite="toggleFavorite(originalRunId)"
-                      @print="printMedia(originalImage ? `data:image/png;base64,${originalImage}` : '')"
+                      @print="printMedia(originalImage ? `data:image/png;base64,${originalImage}` : '', { runId: originalRunId })"
                       @download="downloadOriginal"
                     />
                   </div>
@@ -245,7 +245,7 @@
                       :is-favorited="isFavorited(modifiedRunId)"
                       :label="t('latentLab.probing.modifiedLabel')"
                       @toggle-favorite="toggleFavorite(modifiedRunId)"
-                      @print="printMedia(modifiedImage ? `data:image/png;base64,${modifiedImage}` : '')"
+                      @print="printMedia(modifiedImage ? `data:image/png;base64,${modifiedImage}` : '', { runId: modifiedRunId })"
                       @download="downloadModified"
                     />
                   </div>
@@ -267,7 +267,7 @@
                       :is-favorited="isFavorited(originalBRunId)"
                       :label="t('latentLab.probing.originalBLabel')"
                       @toggle-favorite="toggleFavorite(originalBRunId)"
-                      @print="printMedia(originalBImage ? `data:image/png;base64,${originalBImage}` : '')"
+                      @print="printMedia(originalBImage ? `data:image/png;base64,${originalBImage}` : '', { runId: originalBRunId })"
                       @download="downloadOriginalB"
                     />
                   </div>
@@ -290,6 +290,7 @@
 
 <script setup lang="ts">
 import ColumnFold from '@/components/ColumnFold.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'

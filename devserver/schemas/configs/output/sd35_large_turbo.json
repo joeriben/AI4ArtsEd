@@ -51,6 +51,11 @@
     ]
   },
   "meta": {
+    "choices": {
+      "ratio": {"steps": ["21:9", "16:9", "3:2", "4:3", "1:1", "3:4", "2:3", "9:16", "9:21"], "default": "1:1"},
+      "size": {"steps": ["1k"], "default": "1k"},
+      "grid": 64
+    },
     "stage": "output",
     "model": "DEFAULT",
     "model_file": "sd3.5_large_turbo.safetensors",
@@ -65,14 +70,6 @@
     "gpu_vram_mb": 30000,
     "estimated_duration_seconds": "3-5",
     "recommended_resolution": "1024x1024",
-    "supported_resolutions": [
-      "512x512",
-      "768x768",
-      "1024x1024",
-      "1280x1280",
-      "1024x768",
-      "768x1024"
-    ],
     "notes": "Adversarial Diffusion Distillation from SD3.5 Large. 4 steps, CFG 1.0 \u2014 ComfyUI computes uncond + (cond - uncond) * cfg, so 1.0 is what the Diffusers twin writes as guidance_scale 0.0. Same triple encoder setup (CLIP-L + CLIP-G + T5-XXL). The interception prompt (translated by Stage 3) is passed through unchanged to all three encoders — the regular SD3 path (paper Fig. 2a). No per-encoder keyword splitting.",
     "display_name": "SD 3.5 Large Turbo",
     "icon": "⚡",

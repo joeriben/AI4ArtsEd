@@ -208,8 +208,9 @@ ailit_mapping:
   adapted_b:
   - competence: Shape 1
     level: Intermediate
-    justification_en: 'Modification: the purpose is read from the Help text (resistance to ideas), while key
-      constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3).
+    justification_en: 'Modification: the purpose and surface rules (resistance to ideas, last paragraph only,
+      autonomous generation or refusal) stand in the header-anchored Quick Guide panel, while their performative
+      effect on an argument is experienced directly through use (S3).
       Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial
       chatbots perceptible (cf. Sharma et al. 2024).'
   - competence: Create 4

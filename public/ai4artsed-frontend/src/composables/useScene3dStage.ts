@@ -50,7 +50,8 @@ import { widen } from '@/lib/scene3dShade'
 import { createSky } from '@/lib/scene3dSky'
 import { createSurfaces, type Make } from '@/lib/scene3dSolids'
 import { GAP, placeAround, placeBeside, roomFor, roomOn, type Footprint, type Side } from '@/lib/scene3dSpace'
-import type { SceneTravel, SceneView } from '@/services/scene3dFiles'
+import { isOwnPicture } from '@/composables/useMediaDisclosure'
+import type { KeptFile, SceneTravel, SceneView } from '@/services/scene3dFiles'
 import type { KeptEntry } from '@/composables/useScene3dWanted'
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- three carries no types here */
@@ -76,6 +77,8 @@ export interface ThingFile {
   url: string
   /** A picture or a film, which stands on a sheet. Anything else is a model. */
   flat?: Flat
+  /** Of these: somebody's own, or made out of one (isOwnPicture). */
+  own?: boolean
   /** The names of the nodes that are parts, each with its title. */
   parts?: { node: string; title: string }[]
   /** A made mesh has no measure of its own: its longest side becomes one metre. */
@@ -608,7 +611,8 @@ export function createScene3dStage(
     const loaded = file.flat ? undefined : (await loader.loadAsync(file.url)).scene
     const about = loaded?.userData?.scene3d
     if (!about || typeof about !== 'object') {
-      const { object, body } = await unpack(file, loaded)
+      const [{ object, body }, own] = await Promise.all([unpack(file, loaded), !!file.flat && isOwnPicture(file.url)])
+      if (own) file.own = true
       return {
         place: (at) => [enter({ title, origin, object, file }, cameWith(body, file, title), at === 'there' ? null : at)],
       }
@@ -636,7 +640,7 @@ export function createScene3dStage(
       if (Array.isArray(kept) && kept.length === 16) o.matrix.fromArray(kept)
     }
     const placed = [...loaded.children].filter((o: any) => o.userData?.scene3d).map((object: any) => {
-      const { title = '', origin = '', flat, lies } = object.userData.scene3d
+      const { title = '', origin = '', flat, own, lies } = object.userData.scene3d
       const parts: (Omit<Piece, 'id' | 'thing' | 'parts'> & { lies?: unknown })[] = []
       object.traverse((o: any) => {
         const part = o.userData?.scene3dPart
@@ -649,7 +653,7 @@ export function createScene3dStage(
       delete object.userData.scene3d
       parts.forEach((p) => delete p.object.userData.scene3dPart)
       const piece = take(
-        { title, origin, object, ...(flat ? { file: { url: '', flat } } : {}) },
+        { title, origin, object, ...(flat ? { file: { url: '', flat, ...(own ? { own } : {}) } } : {}) },
         parts.map(({ lies: _, ...part }) => part),
       )
       lie(object, lies)
@@ -661,19 +665,23 @@ export function createScene3dStage(
     return placed
   }
 
+  /** Whether one of these shows a picture somebody brought in. */
+  const hasOwn = (some = standing()) => some.some((t) => !!t.file?.own && !hidden.has(t))
+
   /** The scene, or some things of it, as one model, a binary glTF as every
    *  other 3D result is one, of what is not hidden. Each thing carries its name, its
    *  origin and how it lies (`extras.scene3d`), each part its own
    *  (`extras.scene3dPart`), and the scene what it is told (`about`), so that
    *  `openCard` takes the file apart again. A film goes in as the picture it
    *  shows at this moment. Null where nothing stands. */
-  async function model(about: SceneAbout, some = standing()): Promise<{ mesh: Blob; names: string[] } | null> {
+  async function model(about: SceneAbout, some = standing()): Promise<Pick<KeptFile, 'mesh' | 'names' | 'own'> | null> {
     const kept = some.filter((t) => !hidden.has(t))
     if (!kept.length) return null
     const lies = (o: any) => o.matrix.toArray().map((n: number) => Number(n.toPrecision(8)))
     for (const t of kept) {
       t.object.userData.scene3d = {
         title: t.title, origin: t.origin, lies: lies(t.object), ...(t.file?.flat ? { flat: t.file.flat } : {}),
+        ...(t.file?.own ? { own: true } : {}),
       }
       for (const p of t.parts) {
         p.object.userData.scene3dPart = { title: p.title, lies: lies(p.object), ...(p.make ? { make: p.make } : {}) }
@@ -689,7 +697,7 @@ export function createScene3dStage(
     out.children.push(...kept.map((t) => t.object))
     try {
       const mesh = await new GLTFExporter().parseAsync(out, { binary: true, onlyVisible: true, maxTextureSize: 2048 })
-      return { mesh: new Blob([mesh as ArrayBuffer], { type: 'model/gltf-binary' }), names: kept.map((t) => t.title) }
+      return { mesh: new Blob([mesh as ArrayBuffer], { type: 'model/gltf-binary' }), names: kept.map((t) => t.title), own: hasOwn(kept) }
     } finally {
       out.children.length = 0
       shut.forEach((p) => { p.object.visible = true })
@@ -1813,7 +1821,7 @@ export function createScene3dStage(
     /** The whole scene, or the pieces given, from a side or from here. */
     look: (from?: From, some?: Piece[]) => view.look(around(some?.length ? some : standing()), from),
     zoom: view.zoom, slide: view.slide, viewer: view.viewer,
-    setLight, light: () => ({ ...light }), openGround, ground: floor.lies, describe, picture, seen, dispose,
+    setLight, light: () => ({ ...light }), openGround, ground: floor.lies, describe, picture, hasOwn, seen, dispose,
     lens: view.lens, setLens: view.setLens,
     travel: () => copied(travel), setTravel, stopHere,
     /** A kept view, on the way there. */

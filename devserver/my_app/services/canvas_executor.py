@@ -22,7 +22,8 @@ import re
 import time
 from typing import Dict, List, Any, Optional, Generator, Tuple
 from my_app.services.chunk_llm_steps import LlmStepError, run_llm_steps
-from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS
+from my_app.services.generation_abort import current_run_aborted, end_if_stopped
+from my_app.services.pipeline_recorder import IMAGE_CHECKED_LEVELS, taken_back_when_stopped
 from my_app.services.research_retention import loggable
 from my_app.services.canvas_graph_authoring import CONCEPT_CONFIGS
 from my_app.services.safety_level_resolver import STRICTEST
@@ -491,6 +492,12 @@ class CanvasWorkflowExecutor:
             - ('node_complete', {node_id, node_type, output_preview})
 
         After iteration completes, call get_result() to get final result.
+
+        A run that is stopped (canvas_run_service.cancel_run, UCD-965) starts
+        no further node, and the node it was stopped in leaves no result, no
+        output on record and no node_complete. Every node asks after each model
+        call whether the run still stands (generation_abort.end_if_stopped),
+        before it keeps or reports what the call gave back.
         """
         # Find source nodes
         source_nodes = self._find_source_nodes()
@@ -510,6 +517,9 @@ class CanvasWorkflowExecutor:
 
         # Execute work queue
         while work_queue and self.execution_count < MAX_TOTAL_EXECUTIONS:
+            if current_run_aborted():
+                self._end_stopped()
+                return
             work_item = work_queue.pop(0)
             node_id = work_item['node_id']
             node = self.node_map.get(node_id)
@@ -518,7 +528,6 @@ class CanvasWorkflowExecutor:
 
             node_type = node.get('type')
             self.execution_count += 1
-            self.execution_trace.append(node_id)
 
             # Yield progress event
             yield ('progress', {
@@ -529,14 +538,25 @@ class CanvasWorkflowExecutor:
             })
 
             # Execute the node
-            output_data, output_type, metadata = self._execute_node(
-                node,
-                work_item['input_data'],
-                work_item['data_type'],
-                work_item['source_node_id'],
-                work_item['source_node_type'],
-                work_item.get('connection_label')
-            )
+            try:
+                output_data, output_type, metadata = self._execute_node(
+                    node,
+                    work_item['input_data'],
+                    work_item['data_type'],
+                    work_item['source_node_id'],
+                    work_item['source_node_type'],
+                    work_item.get('connection_label')
+                )
+            except Exception:
+                # RunStopped, or whatever the interrupted work raised instead.
+                if not current_run_aborted():
+                    raise
+                logger.info(f"[Canvas Executor] Stopped in {node_id} ({node_type})")
+                self._end_stopped(node_id)
+                return
+            # The trace names the nodes that ran, not the one that is running:
+            # a stop reads it while a node computes (result_so_far).
+            self.execution_trace.append(node_id)
 
             # Yield node_complete event
             yield ('node_complete', {
@@ -595,11 +615,7 @@ class CanvasWorkflowExecutor:
 
         self._final_result = {
             'success': not self.node_errors,
-            'results': self.results,
-            'collector_items': self.collector_items,
-            # What each generation's card shows on its back; see _execute_generation.
-            'card_meta': self.card_meta,
-            'execution_trace': self.execution_trace,
+            **self.result_so_far(),
             'errors': self.node_errors,
         }
         # One authoritative failure message, built where the failures are known.
@@ -612,6 +628,25 @@ class CanvasWorkflowExecutor:
                 f"{e.get('node_id')} ({e.get('node_type')}): {e.get('error')}"
                 for e in self.node_errors
             )
+
+    def result_so_far(self) -> Dict[str, Any]:
+        """What the finished nodes gave. Read by the stop too, from another
+        thread and while a node computes, hence copies."""
+        return {
+            'results': dict(self.results),
+            'collector_items': list(self.collector_items),
+            # What each generation's card shows on its back; see _execute_generation.
+            'card_meta': dict(self.card_meta),
+            'execution_trace': list(self.execution_trace),
+        }
+
+    def _end_stopped(self, interrupted: Optional[str] = None) -> None:
+        """The run was stopped: what had finished stands, and nothing is an error."""
+        if interrupted and interrupted not in self.results:
+            # The perspective drawn for a text nobody wrote (_lens_of_run).
+            if self.recorder.metadata.get('drawn_perspectives', {}).pop(interrupted, None):
+                self.recorder._save_metadata()
+        self._final_result = {'success': False, 'stopped': True, **self.result_so_far()}
 
     def get_result(self) -> Dict[str, Any]:
         """Get the final execution result after execute_with_events() completes."""
@@ -666,6 +701,8 @@ class CanvasWorkflowExecutor:
         the board reads for this node. The text itself is never changed.
         """
         verdict = check_result_text(text, level=self.safety_level, field=node_type)
+        # A check a stop interrupted answers no verdict, which would withhold.
+        end_if_stopped()
         if verdict.passed:
             return False
         logger.warning(f"[Canvas Executor] {node_type} {node_id}: withheld at the result")
@@ -847,6 +884,7 @@ class CanvasWorkflowExecutor:
                 index=input_data.get('index'),
                 level=self.safety_level,
             )
+            end_if_stopped()
             if self._withheld(node_id, 'image_evaluation', analysis_text, output='',
                               metadata={'preset': preset}, model=vision_model):
                 return '', 'text', None
@@ -871,6 +909,7 @@ class CanvasWorkflowExecutor:
             return analysis_text, 'text', None
 
         except Exception as e:
+            end_if_stopped()
             error_msg = f"Vision analysis failed: {str(e)}"
             self.results[node_id] = {
                 'type': 'image_evaluation',
@@ -915,6 +954,7 @@ class CanvasWorkflowExecutor:
             model=llm_model, debug=True
         )
         response = asyncio.run(self.engine.process_request(req))
+        end_if_stopped()
         output = response.output_str if response.success else ''
         if output and self._withheld(node_id, 'random_prompt', output, output='',
                                      preset=preset, model=response.model_used):
@@ -1034,6 +1074,7 @@ class CanvasWorkflowExecutor:
             loop_once=True,
         )
         response = asyncio.run(self.engine.process_request(req))
+        end_if_stopped()
         output = response.output_str if response.success else ''
         error = response.error if not response.success else None
         # The refusal the safety prefix asks for is a block of this node, not
@@ -1105,6 +1146,7 @@ class CanvasWorkflowExecutor:
             loop_once=True,
         )
         response = asyncio.run(self.engine.process_request(req))
+        end_if_stopped()
         output = response.output_str if response.success else ''
         if output and self._withheld(node_id, 'translation', output, output='',
                                      model=response.model_used):
@@ -1180,6 +1222,7 @@ class CanvasWorkflowExecutor:
             loop_once=True,
         )
         response = asyncio.run(self.engine.process_request(req))
+        end_if_stopped()
         output = response.output_str if response.success else ''
         if output and self._withheld(node_id, 'model_adaption', output, output='',
                                      model=response.model_used, config_id=config_id,
@@ -1345,6 +1388,7 @@ class CanvasWorkflowExecutor:
         answer, _status = _run_optimize_prompt(
             {'input_text': prompt, 'output_config': config_id, 'has_input_image': True},
             self.safety_level, pictures=pictures)
+        end_if_stopped()
         if not answer.get('success'):
             failure = {'error': answer.get('error') or 'The prompt adaption failed'}
             if answer.get('safety_block'):
@@ -1476,7 +1520,9 @@ class CanvasWorkflowExecutor:
         # direct route; a step that fails ends the node.
         try:
             step_results = run_llm_steps(_output_chunk(config_id), prompt_data)
+            end_if_stopped()
         except LlmStepError as e:
+            end_if_stopped()
             error = f'A language-model step of the workflow failed: {e}'
             self.results[node_id] = {'type': 'generation', 'output': None, 'error': error,
                                      'configId': config_id}
@@ -1502,6 +1548,7 @@ class CanvasWorkflowExecutor:
                 continue
             for_model[name] = text
         verdict = check_before_model(for_model, level=self.safety_level, images=pictures or ())
+        end_if_stopped()
         if not verdict.passed:
             reason = verdict.reason or 'Content blocked by safety check'
             self.results[node_id] = {
@@ -1572,24 +1619,29 @@ class CanvasWorkflowExecutor:
             # canvas recorder clobber the pipeline recorder's output_image entity in
             # the shared metadata.json, and made both overwrite the same
             # _active_recorders cache slot -> media endpoint 404 -> card hung.
-            gen_result = asyncio.run(execute_stage4_generation_only(
-                prompt=prompt_data, output_config=config_id,
-                safety_level=self.safety_level, run_id=f"{self.run_id}__{node_id}",
-                device_id=self.device_id,
-                seed=generation_seed,
-                width=generation_width,
-                height=generation_height,
-                steps=generation_steps,
-                cfg=generation_cfg,
-                secondary_text=secondary_text,
-                alpha_factor=node.get('alpha_factor'),
-                fusion_strategy=node.get('fusion_strategy'),
-                step_results=step_results,
-                concepts=concepts,
-                combine_at=node.get('combine_at'),
-                input_image=pictures.get('input_image'),
-                multi_images={k: v for k, v in pictures.items() if k != 'input_image'} or None,
-            ))
+            # A stop leaves nothing of it: no folder, no prompt, no picture
+            # the check had not judged yet.
+            with taken_back_when_stopped(f"{self.run_id}__{node_id}"):
+                gen_result = asyncio.run(execute_stage4_generation_only(
+                    prompt=prompt_data, output_config=config_id,
+                    safety_level=self.safety_level, run_id=f"{self.run_id}__{node_id}",
+                    device_id=self.device_id,
+                    seed=generation_seed,
+                    width=generation_width,
+                    height=generation_height,
+                    steps=generation_steps,
+                    cfg=generation_cfg,
+                    secondary_text=secondary_text,
+                    alpha_factor=node.get('alpha_factor'),
+                    fusion_strategy=node.get('fusion_strategy'),
+                    step_results=step_results,
+                    concepts=concepts,
+                    combine_at=node.get('combine_at'),
+                    input_image=pictures.get('input_image'),
+                    multi_images={k: v for k, v in pictures.items() if k != 'input_image'} or None,
+                    keep_when_stopped=False,
+                ))
+                end_if_stopped()
             if gen_result['success']:
                 output = gen_result['media_output']
                 self.seeds_behind[node_id] = behind | {(output or {}).get('seed')}
@@ -1641,6 +1693,7 @@ class CanvasWorkflowExecutor:
                     self.results[node_id]['vlm_description'] = gen_result.get('vlm_description')
                 return None, 'image', None
         except Exception as e:
+            end_if_stopped()
             self.results[node_id] = {'type': 'generation', 'output': None, 'error': str(e), 'configId': config_id}
             return None, 'image', None
 
@@ -1679,6 +1732,7 @@ class CanvasWorkflowExecutor:
             model=llm_model, debug=True
         )
         response = asyncio.run(self.engine.process_request(req))
+        end_if_stopped()
 
         if not response.success:
             self.results[node_id] = {
@@ -1821,6 +1875,7 @@ Strukturiere deine Antwort klar und beziehe dich auf die Text-Nummern."""
             style_prompt=instruction, model=llm_model, debug=True
         )
         response = asyncio.run(self.engine.process_request(req))
+        end_if_stopped()
         output = response.output_str if response.success else ''
         if output and self._withheld(
                 node_id, 'comparison_evaluator', output, output='', model=response.model_used,

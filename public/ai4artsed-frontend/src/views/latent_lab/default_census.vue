@@ -179,7 +179,7 @@
 
             <!-- Ohne Text kein Kasten: eine Ueberschrift ueber nichts sieht aus
                  wie ein Fehler. -->
-            <aside v-if="noteText" class="lab-note">
+            <InstrumentNote v-if="noteText" :label="t('latentLab.census.referencesTitle')">
               <h3>{{ t('compare.tabs.census') }}</h3>
               <p>{{ noteText }}</p>
               <LabReferences
@@ -187,7 +187,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="lab-plot">
@@ -279,6 +279,7 @@ import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples, { type PromptExample } from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import MediaGridCell from '@/components/MediaGridCell.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { useDeviceId } from '@/composables/useDeviceId'

@@ -76,10 +76,10 @@
 
             <!-- Through which text parts each of the models that are on reads
                  the sentence, in the makers' own words, with the titles under
-                 it: `.lab-note` at the foot of the preparing column, as on the
-                 Model Comparison, and one paragraph per model that is on, so
-                 the box never describes a row that is off screen. -->
-            <aside v-if="noteParagraphs.length" class="lab-note">
+                 it, read in the quick guide (InstrumentNote), as on the Model
+                 Comparison, and one paragraph per model that is on, so it
+                 never describes a row that is off screen. -->
+            <InstrumentNote v-if="noteParagraphs.length" :label="t('compare.languageNote.referencesTitle')">
               <h3>{{ t('compare.tabs.language') }}</h3>
               <p v-for="para in noteParagraphs" :key="para.id">{{ para.text }}</p>
 
@@ -88,7 +88,7 @@
                 :items="noteReferences"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="lab-plot">
@@ -200,6 +200,7 @@ import ShellRun from '@/components/ShellRun.vue'
 import ChipSelect from '@/components/ChipSelect.vue'
 import LanguageChipSelector from '@/components/LanguageChipSelector.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import {
   failureKey,

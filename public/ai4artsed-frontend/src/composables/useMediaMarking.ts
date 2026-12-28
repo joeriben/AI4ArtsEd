@@ -13,18 +13,21 @@
  * carries nothing.
  */
 
-import { carriesDisclosure, downloadBlob, unmarkedName } from '@/lib/downloadMedia'
+import { signWish } from '@/lib/aiSign'
+import { carriesDisclosure, downloadBlob, signBlob, unmarkedName } from '@/lib/downloadMedia'
 
 /**
  * Hand bytes to the server for marking. Returns the original blob on failure.
  * `unmarked` where the disclosure is not in what comes back, read off the bytes.
  * Only for a medium: anything else (a preset, a workflow) is saved as it is.
+ * `own` where somebody's own picture is in it: it is marked as edited with AI.
  */
-export async function markBlob(blob: Blob): Promise<{ blob: Blob; unmarked: boolean }> {
+export async function markBlob(blob: Blob, own = false): Promise<{ blob: Blob; unmarked: boolean }> {
   let result = blob
   try {
     const form = new FormData()
     form.append('file', blob)
+    if (own) form.append('own_picture', 'true')
     const response = await fetch('/api/media/mark', { method: 'POST', body: form })
     if (response.ok) {
       const marked = await response.blob()
@@ -39,8 +42,13 @@ export async function markBlob(blob: Blob): Promise<{ blob: Blob; unmarked: bool
 /**
  * Save a blob the browser made, marked: the cause, or '' (lib/downloadMedia.ts).
  * A file the disclosure did not get into is saved with `_ai_generated` in its name.
+ * Where the session shows the AI sign, the signed copy is saved (lib/aiSign.ts);
+ * one the sign did not get into is marked all the same.
  */
 export async function downloadMarkedBlob(blob: Blob, filename: string): Promise<string> {
+  const wish = signWish()
+  const signed = wish ? await signBlob(blob, wish) : null
+  if (signed && !signed.unmarked) return downloadBlob(signed.blob, filename)
   const marked = await markBlob(blob)
-  return downloadBlob(marked.blob, marked.unmarked ? unmarkedName(filename) : filename)
+  return downloadBlob(marked.blob, signed || marked.unmarked ? unmarkedName(filename) : filename)
 }

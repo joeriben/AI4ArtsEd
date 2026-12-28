@@ -111,7 +111,7 @@
               </div>
             </details>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.crossmodal.mmaudio.referencesTitle')">
               <h3>{{ t('latentLab.crossmodal.tabs.mmaudio.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.crossmodal.mmaudio.noteBody').split('\n\n')"
@@ -122,7 +122,7 @@
                 :title="t('latentLab.crossmodal.mmaudio.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- What came out: one row per press, NEWEST AT THE TOP, so the run
@@ -220,6 +220,7 @@ import MediaGridCell from '@/components/MediaGridCell.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
 import ShellRun from '@/components/ShellRun.vue'
 import SeedControl from '@/components/SeedControl.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useDetailsState } from '@/composables/useDetailsState'
 import { useFavoritesStore } from '@/stores/favorites'

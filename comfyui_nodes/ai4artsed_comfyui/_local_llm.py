@@ -139,6 +139,28 @@ INT8_BELOW_LINEAR_PARAMS = 5_000_000_000
 TOKEN_EVENT = "ai4artsed.llm.token"
 
 
+def token_publisher(node_id: Optional[str]) -> Callable[[str], None]:
+    """What publishes a piece of an answer on the websocket (TOKEN_EVENT)
+    while the node `node_id` writes it: to the client of the prompt that is
+    executing now."""
+    # The prompt and the client the way ComfyUI's own progress hook learns
+    # them (main.py, hijack_progress): the executing context first, the
+    # server's record of the last prompt behind it.
+    from comfy_execution.utils import get_executing_context
+    from server import PromptServer
+    server = PromptServer.instance
+    context = get_executing_context()
+    prompt_id = context.prompt_id if context is not None else server.last_prompt_id
+    client_id = server.client_id
+
+    def publish(piece: str) -> None:
+        server.send_sync(TOKEN_EVENT,
+                         {"prompt_id": prompt_id, "node": node_id, "text": piece},
+                         client_id)
+
+    return publish
+
+
 def models_root() -> str:
     return os.path.join(folder_paths.models_dir, FOLDER_NAME)
 
@@ -569,14 +591,24 @@ def _load_report():
     report as a warning and raises a RuntimeError that names none of the
     errors (utils/loading_report.py log_state_dict_report), and the loading
     info from_pretrained returns leaves them out (LoadStateDictInfo.to_dict).
-    The report is the one place the cause stands."""
+    The report is the one place the cause stands.
+
+    A transformers logger set above WARNING (TRANSFORMERS_VERBOSITY=error)
+    keeps its warnings from the report: its level is held down to WARNING
+    for the read and restored to what the library carried after it."""
     handler = _LoadReport()
     library = logging.getLogger("transformers")
+    level = library.level
+    quiet = library.getEffectiveLevel() > logging.WARNING
+    if quiet:
+        library.setLevel(logging.WARNING)
     library.addHandler(handler)
     try:
         yield handler.messages
     finally:
         library.removeHandler(handler)
+        if quiet:
+            library.setLevel(level)
 
 
 def _conversion_errors(texts: List[str]) -> List[str]:
@@ -642,9 +674,12 @@ def _pool(device: torch.device) -> str:
 def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Built:
     """Read the snapshot onto the card and wrap it for ComfyUI.
 
-    The room is made first (_card.room_for: what ComfyUI can take off the
-    card leaves it, and the build is refused by name when the card still
-    lacks the room). Weights read as published go straight onto the card,
+    The processor and the tokenizer are read before the weights, so a
+    build that fails there has taken nothing off the card and read
+    nothing onto it. The room is made first (_card.room_for: what ComfyUI
+    can take off the card leaves it, and the build is refused by name
+    when the card still lacks the room). Weights read as published go
+    straight onto the card,
     one tensor at a time (device_map; core_model_loading.py
     _materialize_copy slices a tensor out of the safetensors file and moves
     it, so what RAM holds at any moment is the few tensors in transit, a
@@ -689,8 +724,17 @@ def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Bui
     "out of memory" first when the card ran out: transformers 5 skips a
     tensor it cannot convert, reads on, and raises after the read without
     the cause (_load_report), and a read that ends without an error but
-    quantised fewer linear layers than planned holds more than was made
-    room for. Then the model is announced to ComfyUI as loaded
+    quantised other linear layers than planned holds more or less than was
+    made room for -- the count checked only where the build quantises on
+    the fly, for a checkpoint its maker quantised (plan.quantization_config
+    is None) may hold torchao's wrapper subclasses where the plan planned
+    none and is read as it is. Everything between the read and the
+    announcement runs under one release guard: until ComfyUI is told of
+    them the weights sit on the card unregistered and would stay pinned on
+    a held error (ComfyUI collects only what it knows of), so a build that
+    fails in between lets go of what it read before its error is raised
+    on, and after the announcement nothing fails before the model is
+    returned. Then the model is announced to ComfyUI as loaded
     (_card.announce_on_card), with what its weights take on the card counted
     from the tensors that hold them (_card.module_bytes): ComfyUI's own count
     reads each tensor's shape and dtype, and a quantised weight reports
@@ -719,6 +763,14 @@ def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Bui
     logger.info(f"[AI4ArtsEd LLM] Building {dir_name} ({config.model_type}, vision={vision}, "
                 f"{file_bytes / 2**30:.1f} GB on disk; weights {plan.label}, "
                 f"{plan.card_bytes / 2**30:.1f} GB on the card) from {path} onto {device}")
+    # Read before the weights: a build that fails here has taken nothing
+    # off the card and read nothing onto it.
+    if vision:
+        processor = AutoProcessor.from_pretrained(path)
+        tokenizer = processor.tokenizer
+    else:
+        processor = None
+        tokenizer = AutoTokenizer.from_pretrained(path)
     _card.room_for(plan.card_bytes, plan.working_bytes, dir_name)
 
     load_kwargs = dict(config=config, dtype=torch.bfloat16, device_map={"": str(device)},
@@ -744,13 +796,26 @@ def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Bui
         # service's text backend ran every model of the Text Lab eager.
         load_kwargs["attn_implementation"] = "eager"
     cls = AutoModelForImageTextToText if vision else AutoModelForCausalLM
+    # torchao quantises on torch's current accelerator (integrations/
+    # torchao.py TorchAoQuantize._quantize,
+    # torch.accelerator.current_accelerator()) and its int4 tile-packed
+    # format asks the capability of that device without an index
+    # (Int4TilePackedTo4dTensor.from_hp): a read onto a CUDA card runs
+    # under ComfyUI's own device context, which sets torch's current
+    # device to the card and restores it after
+    # (comfy.model_management.cuda_device_context). Where ComfyUI, or a
+    # test stub, has none, the read runs as before.
+    context = (comfy.model_management.cuda_device_context(device)
+               if cuda and hasattr(comfy.model_management, "cuda_device_context")
+               else contextlib.nullcontext())
     with _load_report() as report:
         try:
             if staged:
-                with torch.inference_mode(False), torch.no_grad():
+                with context, torch.inference_mode(False), torch.no_grad():
                     hf, loading_info = cls.from_pretrained(path, **load_kwargs)
             else:
-                hf, loading_info = cls.from_pretrained(path, **load_kwargs)
+                with context:
+                    hf, loading_info = cls.from_pretrained(path, **load_kwargs)
         except Exception as e:
             # The model transformers read lives on in the frames of the
             # traceback; cleared, the collection gives its tensors back.
@@ -760,55 +825,52 @@ def _build(dir_name: str, as_published: bool, bits: Optional[int] = None) -> Bui
             if not (errors or _ran_out(report)):
                 raise
             raise RuntimeError(_not_as_planned(dir_name, plan, None, errors, _ran_out(report))) from e
-    recorded = dict(loading_info.get("conversion_errors") or {})
-    quantised = _quantised_linears(hf)
-    if recorded or quantised != plan.quantised:
-        texts = report + [str(v) for v in recorded.values()]
-        errors = _conversion_errors(texts) or sorted(recorded)
+    try:
+        recorded = dict(loading_info.get("conversion_errors") or {})
+        quantised = _quantised_linears(hf)
+        # The layer count is checked where the build quantises on the fly:
+        # a checkpoint its maker quantised (plan.quantization_config is
+        # None) may hold torchao's wrapper subclasses where the plan
+        # planned none, and is read as it is.
+        if recorded or (plan.quantization_config is not None and quantised != plan.quantised):
+            texts = report + [str(v) for v in recorded.values()]
+            errors = _conversion_errors(texts) or sorted(recorded)
+            raise RuntimeError(_not_as_planned(dir_name, plan, quantised, errors, _ran_out(texts)))
+
+        read = ""
+        if staged:
+            peak = torch.cuda.max_memory_allocated(device) - before
+            _trim_the_pool(device)
+            trimmed = _pool(device)
+            with torch.inference_mode(False), torch.no_grad():
+                hf.to(device)
+            read = (f"; read into RAM and quantised on the card one layer at a time, "
+                    f"{peak / 2**30:.2f} GB on the card at the peak of the read "
+                    f"({plan.working_bytes / 2**30:.2f} GB were reserved beside the weights); "
+                    f"the card's pool: {trimmed} after the read, {_pool(device)} with the weights on it")
+        elif cuda:
+            read = (f"; the read took {(torch.cuda.max_memory_allocated(device) - before) / 2**30:.2f} GB "
+                    f"at its peak, {plan.working_bytes / 2**30:.2f} GB were reserved beside the weights")
+        hf.eval()
+        module = TransformersModule(hf)
+        card_bytes = _card.module_bytes(module)
+        logger.info(f"[AI4ArtsEd LLM] Built {dir_name}: weights {plan.label}, "
+                    f"{card_bytes / 2**30:.2f} GB on the card, {quantised} linear layers quantised{read}")
+        eos_ids = _stop_ids(getattr(hf.generation_config, "eos_token_id", None), tokenizer.eos_token_id)
+        eos_texts = tuple(tokenizer.decode([i]) for i in eos_ids)
+        patcher = _card.wrap(module, size=card_bytes)
+        _card.announce_on_card(patcher)
+    except Exception as e:
+        # The weights sit on the card unregistered until the announcement;
+        # a build that fails in between gives them back -- the frames of the
+        # traceback cleared (what they hold of the read is collected while
+        # the caller holds the error), the wrapped tensors released, the
+        # pool trimmed -- before its error is raised on.
+        traceback.clear_frames(e.__traceback__)
         _card._release_wrapped_tensors(hf)
         del hf
         _trim_the_pool(device)
-        raise RuntimeError(_not_as_planned(dir_name, plan, quantised, errors, _ran_out(texts)))
-
-    read = ""
-    if staged:
-        peak = torch.cuda.max_memory_allocated(device) - before
-        _trim_the_pool(device)
-        trimmed = _pool(device)
-        try:
-            with torch.inference_mode(False), torch.no_grad():
-                hf.to(device)
-        except Exception as e:
-            traceback.clear_frames(e.__traceback__)
-            _card._release_wrapped_tensors(hf)
-            del hf
-            _trim_the_pool(device)
-            raise
-        read = (f"; read into RAM and quantised on the card one layer at a time, "
-                f"{peak / 2**30:.2f} GB on the card at the peak of the read "
-                f"({plan.working_bytes / 2**30:.2f} GB were reserved beside the weights); "
-                f"the card's pool: {trimmed} after the read, {_pool(device)} with the weights on it")
-    elif cuda:
-        read = (f"; the read took {(torch.cuda.max_memory_allocated(device) - before) / 2**30:.2f} GB "
-                f"at its peak, {plan.working_bytes / 2**30:.2f} GB were reserved beside the weights")
-    hf.eval()
-    if vision:
-        processor = AutoProcessor.from_pretrained(path)
-        tokenizer = processor.tokenizer
-    else:
-        processor = None
-        tokenizer = AutoTokenizer.from_pretrained(path)
-
-    module = TransformersModule(hf)
-    card_bytes = _card.module_bytes(module)
-    logger.info(f"[AI4ArtsEd LLM] Built {dir_name}: weights {plan.label}, "
-                f"{card_bytes / 2**30:.2f} GB on the card, {quantised} linear layers quantised{read}")
-    patcher = _card.wrap(module, size=card_bytes)
-    _card.announce_on_card(patcher)
-
-    eos_ids = _stop_ids(getattr(hf.generation_config, "eos_token_id", None), tokenizer.eos_token_id)
-    eos_texts = tuple(tokenizer.decode([i]) for i in eos_ids)
-
+        raise
     return Built(dir_name=dir_name, path=path, patcher=patcher, module=module,
                  processor=processor, tokenizer=tokenizer, config=config,
                  vision=vision, eos_ids=eos_ids, eos_texts=eos_texts, weight_bytes=card_bytes,

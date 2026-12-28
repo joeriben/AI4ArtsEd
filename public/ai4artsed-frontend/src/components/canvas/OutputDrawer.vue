@@ -454,7 +454,7 @@ function onCarry(e: DragEvent, item: DrawerItem) {
 }
 
 function handlePrint(item: DrawerItem) {
-  printMedia(getOutputUrl(item))
+  printMedia(getOutputUrl(item), { runId: item.runId, kind: getMediaType(item) })
 }
 
 /**

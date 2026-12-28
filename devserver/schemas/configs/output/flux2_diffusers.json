@@ -91,7 +91,8 @@
     "color": "#FF6B35",
     "category": "image_generation",
     "difficulty": 2,
-    "order": 20
+    "order": 20,
+    "offered_on_canvas": false
   },
   "tags": {
     "en": [

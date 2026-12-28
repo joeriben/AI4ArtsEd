@@ -30,9 +30,9 @@
   "counts": {
     "places": 33,
     "instruments": 28,
-    "scenarios": 134,
-    "handbook_examples": 44,
-    "direct_a": 166,
+    "scenarios": 136,
+    "handbook_examples": 46,
+    "direct_a": 170,
     "adapted_b": 22,
     "beyond_reports": 29,
     "languages": 11
@@ -328,9 +328,33 @@
             "de": "Außerschulische Bildungsarbeit oder Projekttag · Medienwerkstatt · 4 bis 5 Stunden",
             "en": "non-formal, media workshop or project day, 4–5 h"
           }
+        },
+        {
+          "id": "S7",
+          "kind": "chapter_example",
+          "title": {
+            "de": "Spekulative Gegen-Denkmäler und hybride Objekt-Rezepte nach dem 3D Additivist Cookbook",
+            "en": "Speculative counter-monuments and hybrid object recipes after the 3D Additivist Cookbook"
+          },
+          "setting": {
+            "de": "Schule oder außerschulische Medienwerkstatt · Fach: Kunst · 90 Minuten",
+            "en": "formal or non-formal, art, 90 min"
+          }
+        },
+        {
+          "id": "S8",
+          "kind": "chapter_example",
+          "title": {
+            "de": "Bühnenbild, Figurenkonstellation und Kamerafahrt als stummes Stationendrama",
+            "en": "Stage set, figure constellation and camera path as a silent station drama"
+          },
+          "setting": {
+            "de": "Schule oder außerschulische Medienwerkstatt · Fach: Kunst, Darstellendes Spiel oder Medienbildung · 2 × 90 Minuten",
+            "en": "formal or non-formal, art, drama or media education, 2 × 90 min"
+          }
         }
       ],
-      "scenario_count": 6,
+      "scenario_count": 8,
       "ailit_direct_a": [
         {
           "competence": "Create 2",
@@ -345,7 +369,7 @@
         {
           "competence": "Create 2",
           "level": "Advanced",
-          "justification_en": "S2 weeks 3 and 4: multi-image merge from shared peer favorites and a picture plus sound joined into a voiced still-image video; S2 week 6 and S6: the exhibition and the cross-media relay presented from the element backs."
+          "justification_en": "S2 weeks 3 and 4: multi-image merge from shared peer favorites and a picture plus sound joined into a voiced still-image video; S2 week 6 and S6: the exhibition and the cross-media relay presented from the element backs; S8: upright backdrops, 3D scene blocking, camera-path video and generated or recorded sound integrated across two sessions."
         },
         {
           "competence": "Create 1",
@@ -370,22 +394,22 @@
         {
           "competence": "Create 4",
           "level": "Intermediate",
-          "justification_en": "S2 week 6, S4, S5 and S6: element backs (submitted prompt, model, AI marking) serve as provenance for exhibition labels and handwritten object cards; S4 and S5 explicitly clarify permission before uploading or training and discuss when to avoid AI altogether; S2 week 6 marks pieces intentionally created without AI."
+          "justification_en": "S2 week 6, S4, S5 and S6: element backs (submitted prompt, model, AI marking) serve as provenance for exhibition labels and handwritten object cards; S4 and S5 explicitly clarify permission before uploading or training and discuss when to avoid AI altogether; S2 week 6 marks pieces intentionally created without AI; S7 and S8 clarify rights before photographing found objects or backdrops and credit `CC0`, `CC BY 4.0` and `MIT` library sources alongside deliberate abstention from generative runs."
         },
         {
           "competence": "Engage 3",
           "level": "Advanced",
-          "justification_en": "S1 and S2 week 6: groups sort accepted, revised and rejected outputs spatially on the workspace, share selections under All, and walk the class through their arrangement, orally justifying their criteria for accepting, revising or rejecting each result."
+          "justification_en": "S1 and S2 week 6: groups sort accepted, revised and rejected outputs spatially on the workspace, share selections under All, and walk the class through their arrangement, orally justifying their criteria for accepting, revising or rejecting each result; S7 (assessing *TRELLIS.2* meshes and intermediate views against the object recipe); S8 (accepting, revising or rejecting scene-dialogue placements and sound trials against the staged situation)."
         },
         {
           "competence": "Manage 3",
           "level": "Advanced",
-          "justification_en": "S6: each group decides per relay stage what it contributes by hand and what a model makes, documenting the division on its relay card; S2: the same division across weeks."
+          "justification_en": "S6: each group decides per relay stage what it contributes by hand and what a model makes, documenting the division on its relay card; S2: the same division across weeks; S8: groups fix human and computed shares across physical tableau, backdrop choice, blocking, camera dramaturgy and sound in a shared production log."
         },
         {
           "competence": "Manage 4",
           "level": "Intermediate",
-          "justification_en": "S1 (redirecting runs via hand-edited intermediate text and spatial selection), S2 week 1 (hand edit of prompt interception text), S5 (checking against style criteria and adjusting adapter/strength or working by hand)."
+          "justification_en": "S1 (redirecting runs via hand-edited intermediate text and spatial selection), S2 week 1 (hand edit of prompt interception text), S5 (checking against style criteria and adjusting adapter/strength or working by hand), S8 (checking peer descriptions, camera stops and sound attempts against the opening sentence and redirecting or continuing by hand)."
         },
         {
           "competence": "Shape 3",
@@ -395,11 +419,31 @@
         {
           "competence": "Shape 2",
           "level": "Basic",
-          "justification_en": "S5: criteria for \"still counts as our style\" are fixed before running the adapters, and outputs at two strengths are judged against them."
+          "justification_en": "S5: criteria for \"still counts as our style\" are fixed before running the adapters, and outputs at two strengths are judged against them; S7: pairs record a criterion for the single-photo *TRELLIS.2* body during the recipe phase before starting the run."
+        },
+        {
+          "competence": "Create 4",
+          "level": "Advanced",
+          "justification_en": "S7 (alongside S2 week 6 and S5): studio work sheets separate adoption, modification, generation and own placement across `CC0`, `CC BY 4.0` and `MIT` library assets, rights-cleared found-object photos and *TRELLIS.2* meshes while distinguishing legal licence chains from postcolonial questions of possession and noting what remains unknown about the cultural artifact."
+        },
+        {
+          "competence": "Manage 1",
+          "level": "Advanced",
+          "justification_en": "S7 and S8 (with S2 week 5): groups weigh spatial judgement, consent and provenance before each phase to decide whether single-photo 3D reconstruction, comparison diffusion, backdrop generation or sound synthesis is warranted or whether manual placement, handmade backdrops, own recordings or silence take precedence."
+        },
+        {
+          "competence": "Manage 2",
+          "level": "Intermediate",
+          "justification_en": "S8 and S7: maintaining fixed geometry, lighting and eyelines across multi-stop camera paths (with *Cycles* smoothing ray-tracing sample noise over a predetermined 3D scene) and testing the same small object shift in both 3D scene and denoised image expose the benefits and drawbacks of explicit spatial construction versus end-to-end statistical generation."
+        },
+        {
+          "competence": "Shape 1",
+          "level": "Advanced",
+          "justification_en": "S7 (and S8 when testing the Build list): inspecting computationally completed *TRELLIS.2* back sides and prompt-decomposed Build lists against provenance entries and bodily blocking clarifies each system's purpose, intended use, structural constraints and representational blind spots."
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's example for Create 2 Advanced has learners join a text generator's outline, an image generator's picture and a coding assistant's code into one prototype. S2 and S6 do that with multi-image merges, a picture and a sound joined into a voiced video, and executable code inspected and varied in the sandbox within a shared course relay, and then move into two areas of aesthetic education beyond the framework's classroom examples: first, curating and spatially arranging a whole series of their own works on the workspace requires an autonomous aesthetic judgement that goes past individual accept/revise/reject decisions (nearest: Engage 3 Advanced); second, reading and rewriting the visible Prompt Interception element makes the linguistic interface between their own idea and the technical system itself an object of critique (cf. Fritzsche 2016; Meyer & Jörissen 2018).",
+      "beyond_framework_en": "the framework's example for Create 2 Advanced has learners join a text generator's outline, an image generator's picture and a coding assistant's code into one prototype. S2, S6, S7 and S8 span multi-image merges, voiced videos, executable code, speculative counter-monuments and silent station dramas, and reach beyond cognitive-instrumental competence descriptors on four grounds: first, *non-assessability*, as shifts in world- and self-relations (*Bildung I/II* and moments of transgression at an unclassifiable assemblage or a revealed backdrop edge; cf. Jörissen & Marotzki 2009; Jörissen 2013) cannot be prescribed or graded as observable performance; second, *aesthetic dissensus*, which questions the regime of visibility, interface translation (*Prompt Interception*, Fritzsche 2016; Meyer & Jörissen 2018) and archive order itself rather than merely accepting, revising or rejecting a system's output (Jörissen 2020); third, *embodied-spatial judgement* in physical tableaux, seams, shadows and camera distances, which precedes any AI system yet supplies the criteria for judging its outputs (Pinkert 2017; Jörissen et al. 2025); and fourth, *collective sympoiesis* around a shared studio scene that exceeds individualised competence attribution (Jörissen 2022; Jörissen & Baumann 2025).",
       "figures": [
         {
           "id": "fig_01_flow_aktivkreis",
@@ -794,7 +838,7 @@
         {
           "competence": "Shape 1",
           "level": "Intermediate",
-          "justification_en": "Modification: the purpose is read from the Help text (resistance to ideas), while key constraints (last paragraph only, autonomous generation or refusal) are discovered through use (S3). Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial chatbots perceptible (cf. Sharma et al. 2024)."
+          "justification_en": "Modification: the purpose and surface rules (resistance to ideas, last paragraph only, autonomous generation or refusal) stand in the header-anchored Quick Guide panel, while their performative effect on an argument is experienced directly through use (S3). Ex negativo, encountering a non-sycophantic dialogue makes the hidden default politeness of commercial chatbots perceptible (cf. Sharma et al. 2024)."
         },
         {
           "competence": "Create 4",
@@ -2214,7 +2258,7 @@
         {
           "competence": "Shape 1",
           "level": "Intermediate",
-          "justification_en": "S8: the glossary's first line names what the instrument does, for whom (read from the platform's description of the Latent Lab in the Help) and what it cannot do, and the sentences per term name the inputs (prompt, negative prompt, seed, steps, CFG, backbone) and how the output comes about; the framework's classroom example has learners identify a tool's primary task and explain what input it uses and how the outputs execute the task."
+          "justification_en": "S8: the glossary's first line names what the instrument does, for whom (read from the header-anchored Quick Guide and SSoT directory entry for the Latent Lab) and what it cannot do, and the sentences per term name the inputs (prompt, negative prompt, seed, steps, CFG, backbone) and how the output comes about; the framework's classroom example has learners identify a tool's primary task and explain what input it uses and how the outputs execute the task."
         }
       ],
       "ailit_adapted_b": [],
@@ -2557,7 +2601,7 @@
         }
       ],
       "ailit_adapted_b": [],
-      "beyond_framework_en": "the framework's expectations assume that how an AI system works can be described, and its Engage 2 examples have learners describe it. Here the description is attempted and fails at the level of the dimension, on purpose, with the whole table on screen; what remains is the experience of a way of working that functions and has no names in it, and the protocol of having tried. The Latent Lab's own purpose in the Help names it: \"to explore the in-between spaces of an AI that are never shown\", \"to open the black box a little\". The framework has no competence for the experience of opacity and none for failure as a form of knowledge; this instrument is built on both.",
+      "beyond_framework_en": "the framework's expectations assume that how an AI system works can be described, and its Engage 2 examples have learners describe it. Here the description is attempted and fails at the level of the dimension, on purpose, with the whole table on screen; what remains is the experience of a way of working that functions and has no names in it, and the protocol of having tried. On the surface's SSoT entry (header-anchored Quick Guide and directory entry), ranked vector differences between two prompts are transferred by range while dimension identifiers such as `d1478` carry no semantic labels and denote only internal coordinates of the respective encoder. The framework has no competence for the experience of opacity and none for failure as a form of knowledge; this instrument is built on both.",
       "figures": [
         {
           "id": "fig_20_detail_dimension_explorer_steuerung",
@@ -4170,6 +4214,120 @@
       "authors_year": "Yang, Y., Sun, F.-Y., Weihs, L., VanderBilt, E., Herrasti, A., Han, W., Wu, J., Haber, N., Krishna, R., Liu, L., Callison-Burch, C., Yatskar, M., Kembhavi, A., & Clark, C. (2024).",
       "citation": "Holodeck: Language Guided Generation of 3D Embodied AI Environments. *Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR 2024)*. https://arxiv.org/abs/2312.09067",
       "url": "https://arxiv.org/abs/2312.09067"
+    },
+    {
+      "cite_key": "al_badri_2017",
+      "authors_year": "Al-Badri, N., & Nelles, J. N. (2017).",
+      "citation": "*NefertitiHack*. In M. Allahyari & D. Rourke (Eds.), *The 3D Additivist Cookbook* (PDF S. 264–265). Amsterdam: Institute of Network Cultures. https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/",
+      "url": "https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/"
+    },
+    {
+      "cite_key": "allahyari_2017",
+      "authors_year": "Allahyari, M., & Rourke, D. (Eds.) (2017).",
+      "citation": "*The 3D Additivist Cookbook*. Amsterdam: Institute of Network Cultures. https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/",
+      "url": "https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/"
+    },
+    {
+      "cite_key": "allahyari_soulellis_2017",
+      "authors_year": "Allahyari, M., & Soulellis, P. (2017).",
+      "citation": "*Material Speculation: ISIS* / *The Distributed Monument*. In M. Allahyari & D. Rourke (Eds.), *The 3D Additivist Cookbook* (PDF S. 129–131). Amsterdam: Institute of Network Cultures.",
+      "url": "https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/"
+    },
+    {
+      "cite_key": "deswaef_2017",
+      "authors_year": "Deswaef, J., & Plummer-Fernandez, M. (2017).",
+      "citation": "*Shiv Integer*. In M. Allahyari & D. Rourke (Eds.), *The 3D Additivist Cookbook* (PDF S. 79–80). Amsterdam: Institute of Network Cultures.",
+      "url": "https://networkcultures.org/blog/publication/the-3d-additivist-cookbook/"
+    },
+    {
+      "cite_key": "dixon_2007",
+      "authors_year": "Dixon, S. (2007).",
+      "citation": "*Digital Performance: A History of New Media in Theatre, Dance, Performance Art and Installation*. Cambridge, MA: MIT Press.",
+      "url": null
+    },
+    {
+      "cite_key": "fischer_lichte_2005",
+      "authors_year": "Fischer-Lichte, E., Horn, C., Umathum, S., & Warstat, M. (Hrsg.) (2005).",
+      "citation": "*Diskurse des Theatralen*. Tübingen: A. Francke.",
+      "url": null
+    },
+    {
+      "cite_key": "frolunde_2012",
+      "authors_year": "Frølunde, L. (2012).",
+      "citation": "Machinima Filmmaking as Culture in Practice: Dialogical Processes of Remix. In J. Fromme & A. Unger (Eds.), *Computer Games and New Media Cultures* (S. 491–507). Dordrecht: Springer. https://doi.org/10.1007/978-94-007-2777-9_31",
+      "url": "https://doi.org/10.1007/978-94-007-2777-9_31"
+    },
+    {
+      "cite_key": "joerissen_2013",
+      "authors_year": "Jörissen, B. (2013).",
+      "citation": "Transgressive Artikulationen. Eine Skizze zum Zusammenhang von Kunst, Medialität und Kultureller Bildung. In S. Burkhardt, T. Meyer & M. Urlaß (Hrsg.), *convention.* (Kunst Pädagogik Partizipation, Bd. 3, S. 97–102). München: kopaed.",
+      "url": null
+    },
+    {
+      "cite_key": "joerissen_2020",
+      "authors_year": "Jörissen, B. (2020).",
+      "citation": "„Ästhetische Bildung“ im Regime des Komputablen. *Zeitschrift für Pädagogik*, 66(3), 341–356. https://doi.org/10.25656/01:25798",
+      "url": "https://doi.org/10.25656/01:25798"
+    },
+    {
+      "cite_key": "joerissen_2022",
+      "authors_year": "Jörissen, B. (2022).",
+      "citation": "Digitale Sympoiesis und kulturelle Resilienz. Alternative Perspektiven auf Digitalisierung im Anthropozän. *Vierteljahrsschrift für wissenschaftliche Pädagogik*, 98, 474–489. https://doi.org/10.30965/25890581-09703066",
+      "url": "https://doi.org/10.30965/25890581-09703066"
+    },
+    {
+      "cite_key": "joerissen_2026",
+      "authors_year": "Jörissen, B. (2026).",
+      "citation": "Digitalität im erziehungstheoretischen Blick. Strukturelle und epistemische Perspektiven. In T. Fuchs et al. (Hrsg.), *Digitalität. Erziehungswissenschaftliche Erkundungen einer kulturellen Transformation* (S. 24–40). Weinheim: Beltz Juventa.",
+      "url": null
+    },
+    {
+      "cite_key": "joerissen_baumann_2025",
+      "authors_year": "Jörissen, B., & Baumann, V. (2025).",
+      "citation": "Generative Künstliche Intelligenz: Ästhetische Medienbildung als kritische Intervention. In S. Brand, S. Eder, M. Gerstmann, A. Spengler & E.-H. Tappe (Hrsg.), *Zwischen Kunst und Künstlichkeit* (Schriften zur Medienpädagogik 61, S. 3–27). München: kopaed.",
+      "url": null
+    },
+    {
+      "cite_key": "joerissen_klepacki_2026",
+      "authors_year": "Jörissen, B., & Klepacki, L. (2026).",
+      "citation": "„Cultural Resilience“ and the Cultivation of a Postdigital Planetary Dissensus. In J. Engel & C. Wulf (Eds.), *Planetary Awareness in the Anthropocene. Frameworks for Action* (Manuskriptfassung im Druck, S. 1–18).",
+      "url": null
+    },
+    {
+      "cite_key": "joerissen_et_al_2025",
+      "authors_year": "Jörissen, B., Klepacki, L., Flasche, V., & Zahn, M. (2025).",
+      "citation": "Wahrnehmungskrisen. „Generative Künstliche Intelligenz“ als Herausforderung pädagogischer und erziehungswissenschaftlicher Wahrnehmungsweisen. In T. Sturm et al. (Hrsg.), *Krisen und Transformationen: Anschlüsse an den 29. Kongress der Deutschen Gesellschaft für Erziehungswissenschaft* (S. 419–430). Opladen: Verlag Barbara Budrich. https://doi.org/10.2307/jj.26657240",
+      "url": "https://doi.org/10.2307/jj.26657240"
+    },
+    {
+      "cite_key": "joerissen_marotzki_2009",
+      "authors_year": "Jörissen, B., & Marotzki, W. (2009).",
+      "citation": "*Medienbildung. Eine Einführung. Theorie, Methoden, Analysen*. Bad Heilbrunn: Klinkhardt.",
+      "url": null
+    },
+    {
+      "cite_key": "meyer_2014",
+      "authors_year": "Meyer, T. (2014).",
+      "citation": "*Postironischer Realismus. Zum Bildungspotenzial von Cultural Hacking* (Manuskriptfassung, PDF S. 1–10).",
+      "url": null
+    },
+    {
+      "cite_key": "moersch_2021",
+      "authors_year": "Mörsch, C. (2021).",
+      "citation": "*Decolonizing Arts Education. Skizze zu einer diskriminierungskritischen Aus- und Weiterbildung an der Schnittstelle von Bildung und Künsten* (Dossier in der Wissensbibliothek, aufbauend auf einem Kölner Tagungsvortrag vom Mai 2017).",
+      "url": null
+    },
+    {
+      "cite_key": "pinkert_2017",
+      "authors_year": "Pinkert, U. (2017).",
+      "citation": "Das Wissen der Künste innerhalb künstlerischer (theatraler) Verfahren. Vortrag auf der Jahrestagung der Wissensplattform Kulturelle Bildung Online (PDF S. 1–11). Wolfenbüttel: Bundesakademie für Kulturelle Bildung. https://doi.org/10.25529/92552.299",
+      "url": "https://doi.org/10.25529/92552.299"
+    },
+    {
+      "cite_key": "wagner_2022",
+      "authors_year": "Wagner, E. (2022).",
+      "citation": "Von der Entmachtung des westlichen Blicks. Eine Prognose zum Ende der documenta als Ausstellungsformat. *Kunst + Unterricht*, 459/460, 72–73.",
+      "url": null
     }
   ],
   "ailit_summary": {
@@ -4186,11 +4344,11 @@
       "non_fits": "The competences the instrument's scenarios do not reach, named by the report."
     },
     "totals": {
-      "direct_a": 166,
+      "direct_a": 170,
       "adapted_b": 22,
       "beyond_reports": 29,
       "reports": 33,
-      "scenarios": 134
+      "scenarios": 136
     },
     "by_domain": {
       "Engage": {
@@ -4198,15 +4356,15 @@
         "adapted_b": 11
       },
       "Create": {
-        "direct_a": 33,
+        "direct_a": 34,
         "adapted_b": 2
       },
       "Manage": {
-        "direct_a": 14,
+        "direct_a": 16,
         "adapted_b": 1
       },
       "Shape": {
-        "direct_a": 36,
+        "direct_a": 37,
         "adapted_b": 8
       }
     }

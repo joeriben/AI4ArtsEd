@@ -8,7 +8,7 @@
  * with comes from the one table; the bytes' own type corrects it.
  */
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
-import { carriesDisclosure, downloadMedia, mediaExtension, unmarkedName, withExtensionOf } from '../downloadMedia'
+import { carriesDisclosure, downloadMedia, mediaExtension, takenHome, unmarkedName, withExtensionOf } from '../downloadMedia'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -121,5 +121,31 @@ describe('unmarkedName', () => {
     expect(unmarkedName('run_7_ai_generated.png')).toBe('run_7_ai_generated.png')
     expect(unmarkedName('media')).toBe('media_ai_generated')
     expect(unmarkedName('sketch.v2.js')).toBe('sketch.v2_ai_generated.js')
+  })
+})
+
+describe('takenHome', () => {
+  const wish = { language: 'de', form: 'band' } as const
+  const iptc = 'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'
+  const answer = (status: number, body = '') => ({
+    ok: status === 200, status, statusText: '',
+    blob: async () => ({ type: 'image/png', arrayBuffer: async () => new TextEncoder().encode(body).buffer }),
+  })
+
+  it('is the file as it is stored, named, where the signed copy is not to be had', async () => {
+    const asked: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
+      asked.push(url)
+      return url.includes('sign=') ? answer(524) : answer(200, `..${iptc}..`)
+    }))
+    expect((await takenHome('/api/media/video/run_1/0', wish)).unmarked).toBe(true)
+    expect(asked).toEqual(['/api/media/video/run_1/0?sign=de&form=band', '/api/media/video/run_1/0'])
+  })
+
+  it('says no such thing of a photograph, and fails where the file is gone', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (url: string) => (url.includes('sign=') ? answer(503) : answer(200, 'photo'))))
+    expect((await takenHome('/api/media/uploads/a1', wish)).unmarked).toBe(false)
+    vi.stubGlobal('fetch', vi.fn(async () => answer(404)))
+    await expect(takenHome('/api/media/image/run_1/0', wish)).rejects.toThrow('404')
   })
 })

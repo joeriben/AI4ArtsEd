@@ -249,6 +249,19 @@ def test_the_marker_goes_with_the_last_stamped_run(store, monkeypatch):
     assert not marker.exists()
 
 
+def test_a_stopped_run_goes_and_its_device_folder_with_the_day(store, monkeypatch):
+    _set(monkeypatch, "24h")
+    run = _run(store, OLD_DAY, "run_stopped", stamped_at=datetime.now(timezone.utc))
+    beside = _run(store, OLD_DAY, "run_beside", stamped_at=LONG_AGO, device="dev_b")
+    with pytest.raises(ValueError):
+        rr.discard_run("run_stopped", run.parent)
+    rr.discard_run("run_stopped", run)
+    assert not run.exists() and run.parent.is_dir() and beside.is_dir()
+    rr.sweep_runs()
+    rr.sweep_runs()
+    assert not (store / OLD_DAY).exists()
+
+
 def test_the_sweep_reads_only_marked_days(store, monkeypatch):
     _set(monkeypatch, "24h")
     folder = _run(store, OLD_DAY, "run_due", stamped_at=LONG_AGO)

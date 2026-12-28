@@ -162,3 +162,59 @@ describe('chooseCourse and a sign-out', () => {
     expect(auth.activeCourseId).toBeNull()
   })
 })
+
+describe('the visible AI sign', () => {
+  const says = (ai_sign: string | null, own_ai_sign: string | null) =>
+    ({ data: { ...ownUse.data, ai_sign, own_ai_sign } })
+
+  it('is the leader\'s own from the sign-in on, and goes with the sign-out', async () => {
+    const auth = useLabAuthStore()
+    post.mockResolvedValueOnce({ data: { user: educator, ai_sign: 'chip' } })
+    await auth.login('edu', 'x')
+    expect([auth.aiSign, auth.ownAiSign]).toEqual(['chip', 'chip'])
+    post.mockResolvedValueOnce({ data: {} })
+    await auth.logout()
+    expect([auth.aiSign, auth.ownAiSign]).toEqual([null, null])
+  })
+
+  it('follows the course chosen, beside the account\'s own setting', async () => {
+    const auth = useLabAuthStore()
+    get.mockResolvedValueOnce(says('chip', 'chip'))
+    await auth.fetchMe()
+    post.mockResolvedValueOnce({ data: { ...inCourse(4, 'A').data, ai_sign: null, own_ai_sign: 'chip' } })
+    await auth.chooseCourse(4)
+    expect([auth.aiSign, auth.ownAiSign]).toEqual([null, 'chip'])
+  })
+
+  it('is what the server answers the choice with', async () => {
+    const auth = useLabAuthStore()
+    get.mockResolvedValueOnce(says(null, null))
+    await auth.fetchMe()
+    post.mockResolvedValueOnce(says('band', 'band'))
+    await auth.chooseAiSign('band')
+    expect(post).toHaveBeenCalledWith(
+      expect.stringContaining('/api/auth/ai-sign'), { form: 'band' }, { withCredentials: true })
+    expect([auth.aiSign, auth.ownAiSign]).toEqual(['band', 'band'])
+    post.mockRejectedValueOnce(new Error('500'))
+    await expect(auth.chooseAiSign(null)).rejects.toThrow('500')
+    expect(auth.aiSign).toBe('band')
+  })
+
+  it('is waited for by a sign-out: its late cookie would bring the session back', async () => {
+    const auth = useLabAuthStore()
+    get.mockResolvedValueOnce(says(null, null))
+    await auth.fetchMe()
+    let answer: (value: unknown) => void = () => {}
+    post.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+    const chosen = auth.chooseAiSign('band')
+    await Promise.resolve()
+    post.mockResolvedValue({ data: {} })
+    const out = auth.logout()
+    await new Promise((r) => setTimeout(r))
+    expect(post).toHaveBeenCalledTimes(1)
+    answer(says('band', 'band'))
+    await Promise.all([chosen, out])
+    expect(post.mock.calls[1]?.[0]).toContain('/api/auth/logout')
+    expect([auth.user, auth.aiSign, auth.ownAiSign]).toEqual([null, null, null])
+  })
+})

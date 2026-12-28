@@ -8,12 +8,15 @@
   shape instead of a second copy of it. That page went its own way — with
   three machines and no fourth state, the names themselves stand in the node
   rather than behind a press — so x2x_flow is the only caller again. The split
-  still holds for the next one: the LOOK lives here, the POSITION stays with
+  still holds for the next one: the LOOK lives here (the box itself in
+  flow-float.css, shared with FlowParams.vue), the POSITION stays with
   the page, which measures its own stage and passes pixels.
 
   A name that carries `info` has the platform's card beside it when the pointer
   rests on it (`InfoCard` with `InfoCardFacts`); the others
-  keep their `title`.
+  keep their `title`. A model that cannot be chosen says by `data-model-key`
+  which one it is, so the platform's layer opens the card of this model and
+  not the one its short name would be read as.
 -->
 <template>
   <div ref="root" class="bubbles-float" role="listbox" tabindex="-1">
@@ -28,6 +31,7 @@
       :disabled="o.disabled"
       :title="cardOf(o) ? undefined : o.title"
       :data-own-card="cardOf(o) ? '' : undefined"
+      :data-model-key="cardOf(o) || !o.id || !holdsProfile(o.id) ? undefined : o.id"
       @pointerenter="onEnter(o, $event)"
       @pointerleave="leave"
       @pointerdown="onDown(o, $event)"
@@ -55,6 +59,7 @@ import InfoCard from '@/components/InfoCard.vue'
 import InfoCardFacts from '@/components/InfoCardFacts.vue'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
 import { useInfoCard } from '@/composables/useInfoCard'
+import { holdsProfile } from '@/composables/useModelRegister'
 
 /** One choice. `id` is null for the choice that means "not chosen by hand". */
 export interface FlowBubble {
@@ -129,16 +134,8 @@ onMounted(async () => {
 })
 </script>
 
+<style scoped src="./flow-float.css"></style>
 <style scoped>
-.bubbles-float {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px;
-  border: 1px solid var(--surface-3);
-  border-radius: 10px;
-  background: var(--bg-base);
-}
 /* Not hidden: which models this platform has is part of what it says about
    itself. Struck through, because it is there and cannot be reached. */
 .bubble.off {

@@ -62,6 +62,7 @@ FIELDS = (
     ("how", "Wie"),
     ("technical", "Technisch"),
     ("limits", "Grenze, die der Ort selbst nennt"),
+    ("note", "Erlaeuterung mit Forschungsgrundlagen, wie sie an diesem Ort in der Kurzanleitung steht"),
     ("hints", "Was an den Bedienelementen steht"),
     ("reading", "Zum Nachlesen"),
 )

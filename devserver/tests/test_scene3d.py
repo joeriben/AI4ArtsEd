@@ -642,6 +642,85 @@ def test_a_video_of_the_scene_is_a_run_as_a_generated_video_is(blender, monkeypa
     assert send(MP4).status_code == 403 and len(asked) == 3
 
 
+def _film(content=MP4):
+    return {"film": content, "kind": "mp4", "names": "Cow", "device_id": DEVICE, "made_of": {}}
+
+
+def _rendering():
+    return {"model": SCENE, "origins": [], "view": VIEW, "names": "Cow", "device_id": DEVICE, "made_of": {}}
+
+
+@pytest.mark.parametrize("work, asked, check", [
+    ("_run_film", _film, "check_result_video"), ("_run_render", _rendering, "check_result_image"),
+])
+def test_a_stop_during_the_check_keeps_nothing(blender, monkeypatch, work, asked, check):
+    """The reader leaves while the check looks (UCD-966, finding 2). An
+    interrupted check gives no verdict, which counts as refused: that is no
+    refusal to say to anybody, and the file it looked at goes."""
+    import threading
+    import time
+    from my_app.services import generation_abort
+    _, storage, _ = blender
+    gone = threading.Event()
+
+    def interrupted(path, *, level, recorder, entity):
+        assert path.is_file()
+        gone.set()
+        until = time.time() + 5
+        while not generation_abort.current_run_aborted() and time.time() < until:
+            time.sleep(0.01)
+        return Verdict(False, "result", level, "video", "no verdict", "")
+
+    monkeypatch.setattr(scene3d_routes, check, interrupted)
+    payload, status = getattr(scene3d_routes, work)(asked(), "kids", client_gone=gone)
+    assert (payload["status"], status) == ("cancelled", 499)
+    assert not [p for p in storage.rglob("*") if p.is_file() and DEVICE in str(p)]
+
+
+def test_a_render_stopped_in_the_queue_starts_no_blender(monkeypatch):
+    import contextlib
+    import threading
+    from my_app.services import gpu_lease_client, scene3d_blender
+    gone, started = threading.Event(), []
+
+    @contextlib.contextmanager
+    def lease(**_):
+        gone.set()  # the reader left while the run stood in the queue
+        yield
+
+    monkeypatch.setattr(gpu_lease_client, "gpu_lease_sync", lease)
+    monkeypatch.setattr(scene3d_blender, "_run", lambda *a: started.append(a))
+    with pytest.raises(scene3d_blender.Stopped):
+        scene3d_blender.picture(SCENE, VIEW, gone)
+    assert started == []
+
+
+def test_a_scene_with_somebodys_own_picture_in_it_is_marked_as_edited(blender, monkeypatch):
+    """The window says it (`own_picture`), since it alone knows what stands in
+    the scene; without the word it is generated, as before."""
+    import io
+    from my_app.services import scene3d_blender, watermark_service as ws
+    from PIL import Image
+    client, storage, _ = blender
+    out = io.BytesIO()
+    Image.new("RGB", (64, 64), "gray").save(out, format="JPEG")
+    still = out.getvalue()
+    monkeypatch.setattr(scene3d_blender, "picture", lambda *_: still)
+
+    def values(path, **more):
+        form = {"names": "Cow", "device_id": DEVICE, "mesh": (io.BytesIO(SCENE), "scene.glb"),
+                "still": (io.BytesIO(still), "scene.jpg"), "view": json.dumps(VIEW), **more}
+        answer = client.post(f"/api/flow/scene3d/{path}", data=form, content_type="multipart/form-data")
+        assert answer.status_code in (200, 201), answer.get_json()
+        folder, = storage.glob(f"*/{DEVICE}/{answer.get_json()['run_id']}/final")
+        return {ws.disclosed_source_type(file.read_bytes()) for file in folder.iterdir()
+                if file.suffix in (".jpg", ".glb")}
+
+    for path in ("keep", "render"):
+        assert values(path) == {ws.DIGITAL_SOURCE_TYPE_AI}
+        assert values(path, own_picture="true") == {ws.DIGITAL_SOURCE_TYPE_MODIFIED}
+
+
 def test_clouds_come_and_stay_until_somebody_speaks_of_them():
     sun = {"do": "light", "direction": 10, "height": 20}
     assert change({**sun, "cloud": 70}) == {**sun, "cloud": 70} and change(sun) == {**sun, "cloud": 0}
@@ -669,7 +748,7 @@ def test_a_scene_goes_out_as_a_blender_file_and_leaves_no_run(blender):
     client, storage, state = blender
     answer = _send(client, "blend")
     assert answer.status_code == 200 and answer.data == b"BLENDER"
-    assert "scene.blend" in answer.headers["Content-Disposition"]
+    assert "scene_ai_generated.blend" in answer.headers["Content-Disposition"]
     assert not list(storage.rglob("metadata.json"))
     state["refuse"] = True
     assert _send(client, "blend").status_code == 403 and len(state["blender"]) == 1

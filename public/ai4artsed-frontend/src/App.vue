@@ -11,6 +11,9 @@
           <!-- Whom this device is signed in as: a course, the own use, or a
                place; never a person's name (the header is on the projector). -->
           <SignInField />
+          <!-- The place of help's mask: empty, and as large as the mask that
+               stands on it (components/ChatOverlay.vue measures it). -->
+          <span v-if="signedIn" class="figure-home" data-figure-home aria-hidden="true"></span>
         </div>
 
         <div class="header-center">
@@ -78,7 +81,22 @@
                background tone and the conditions of the session belong to
                them. -->
           <nav class="header-nav-links">
-            <span v-if="signedIn" id="atelier-help-anchor" class="help-header-slot"></span>
+            <!-- The quick guide (components/help/QuickGuideWindow.vue). Help is
+                 not here: it is the mask on the page (ChatOverlay). -->
+            <button
+              v-if="signedIn"
+              type="button"
+              class="nav-link guide-link"
+              :class="{ open: quickGuide.open }"
+              :title="$t('trashy.quickGuideTab')"
+              :aria-label="$t('trashy.quickGuideTab')"
+              :aria-expanded="quickGuide.open"
+              @click="quickGuide.open = !quickGuide.open"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24" fill="currentColor">
+                <path d="M478-240q21 0 35.5-14.5T528-290q0-21-14.5-35.5T478-340q-21 0-35.5 14.5T428-290q0 21 14.5 35.5T478-240Zm-36-154h74q0-33 7.5-52t42.5-52q26-26 41-49.5t15-56.5q0-56-41-86t-97-30q-57 0-92.5 30T342-618l66 26q5-18 22.5-39t53.5-21q32 0 48 17.5t16 38.5q0 20-12 37.5T506-526q-44 39-54 59t-10 73Zm38 314q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z"/>
+              </svg>
+            </button>
             <!-- For the admin, the number of date requests that wait
                  (2026-11-22, stores/dateRequests.ts). -->
             <button v-if="signedIn" class="nav-link settings-link" :title="settingsTitle" @click="showSettings = true">
@@ -127,6 +145,14 @@
               <div v-if="legalMenuOpen" class="header-menu legal-menu">
                 <button class="header-menu-option" @click="openImpressum">{{ $t('nav.impressum') }}</button>
                 <button class="header-menu-option" @click="openDatenschutz">{{ $t('nav.privacy') }}</button>
+                <template v-if="signedIn">
+                  <button
+                    v-for="page in ['welcome', 'news', 'license']"
+                    :key="page"
+                    class="header-menu-option"
+                    @click="openAbout(page)"
+                  >{{ $t(`docs.tabs.${page}`) }}</button>
+                </template>
               </div>
             </div>
             <div v-if="signedIn" class="bg-dropdown" ref="bgDropdownRef">
@@ -179,9 +205,9 @@
       <router-view />
     </div>
 
-    <!-- The one mask. Which agent it is, and what it is called, come from the
-         route table below — never from the overlay's own idea of itself. -->
-    <ChatOverlay v-if="signedIn" :figure-label="t('figure.help')" @open-docs="openDokumentationDirectory" />
+    <!-- The one mask: help, on every page. -->
+    <ChatOverlay v-if="signedIn" :figure-label="t('figure.help')" />
+    <QuickGuideWindow v-if="signedIn" v-model="quickGuide.open" />
     <FooterGallery v-if="signedIn && route.path !== '/'" />
 
     <!-- Global overlays -->
@@ -208,7 +234,6 @@
                       :key="leaderLayer.view.id" :course-id="leaderLayer.view.id" />
       </div>
     </OverlayFrame>
-    <DokumentationModal v-model="showDokumentation" :initial-tab="dokumentationInitialTab" />
     <ImpressumModal v-model="showImpressum" />
     <DatenschutzModal v-model="showDatenschutz" />
     <FeedbackModal v-if="signedIn && labAuth.isEducator" />
@@ -239,10 +264,10 @@ import { layerPiece } from './lib/layerPiece'
 import { useLeaderLayerStore, type LeaderView } from './stores/leaderLayer'
 import { useFeedbackModalStore } from './stores/feedbackModal'
 import ChatOverlay from './components/ChatOverlay.vue'
+import QuickGuideWindow from './components/help/QuickGuideWindow.vue'
 import OverlayFrame from './components/OverlayFrame.vue'
 import FooterGallery from './components/FooterGallery.vue'
 import PlaceSignInEnded from './components/PlaceSignInEnded.vue'
-import DokumentationModal from './components/DokumentationModal.vue'
 import ImpressumModal from './components/ImpressumModal.vue'
 import DatenschutzModal from './components/DatenschutzModal.vue'
 import FeedbackModal from './components/FeedbackModal.vue'
@@ -250,6 +275,7 @@ import ModelSteckbrief from './components/ModelSteckbrief.vue'
 import ModelNameLayer from './components/ModelNameLayer.vue'
 import PolicyChips from './components/PolicyChips.vue'
 import SignInField from './components/SignInField.vue'
+import { useQuickGuideStore } from './stores/quickGuide'
 import CountBubble from './components/CountBubble.vue'
 import {
   useUserPreferencesStore,
@@ -400,8 +426,7 @@ const figureTintStyle = computed(() => ({ '--figure-tint': 'var(--figure-tint-bl
 
 const userPreferences = useUserPreferencesStore()
 const currentLanguage = computed(() => locale.value)
-const showDokumentation = ref(false)
-const dokumentationInitialTab = ref<string>('directory')
+const quickGuide = useQuickGuideStore()
 const showImpressum = ref(false)
 const showDatenschutz = ref(false)
 
@@ -460,16 +485,6 @@ function handleClickOutside(e: MouseEvent) {
 onMounted(() => document.addEventListener('click', handleClickOutside))
 onUnmounted(() => document.removeEventListener('click', handleClickOutside))
 
-function openDokumentation() {
-  dokumentationInitialTab.value = 'welcome'
-  showDokumentation.value = true
-}
-
-function openDokumentationDirectory() {
-  dokumentationInitialTab.value = 'directory'
-  showDokumentation.value = true
-}
-
 function openImpressum() {
   showImpressum.value = true
   legalMenuOpen.value = false
@@ -478,6 +493,12 @@ function openImpressum() {
 function openDatenschutz() {
   showDatenschutz.value = true
   legalMenuOpen.value = false
+}
+
+/** What the platform is, its news and its licence (views/DokumentationView.vue). */
+function openAbout(page: string) {
+  legalMenuOpen.value = false
+  void router.push({ path: '/dokumentation', query: { tab: page } })
 }
 
 </script>
@@ -530,14 +551,15 @@ html, body {
    is the mode selector; the two side tracks share what is left equally, so the
    selector stands in the middle of the window, until the row on the right needs
    more than half of it: that track never gets less than its content, and the
-   left one gives way, down to what its group cannot do without: the logo and
-   the name, and below a window of 1082px the symbol of the sign-in field as
-   well (components/SignInField.vue; the text of the field never counts, it is
-   cut instead). Where the window holds less than that, below about 968px,
-   the mode selector moves to the right; below about 926px the right group
-   stands in the padding, and below about 910px its end lies outside the
-   window, where #app cuts it off (issue #186). The 0.75rem between the tracks
-   is the least distance between the three groups. */
+   left one gives way, down to what its group cannot do without: the logo, the
+   name and the place of help's mask, and below a window of 1160px the symbol
+   of the sign-in field as well (components/SignInField.vue; the text of the
+   field never counts, it is cut instead). Where the window holds less than
+   that, below about 1072px and, with the closer row of 1020px and less, again
+   below about 918px, the mode selector moves to the right; below about 857px
+   the right group stands in the padding, and below about 841px its end lies
+   outside the window, where #app cuts it off (issue #186). The 0.75rem between
+   the tracks is the least distance between the three groups. */
 .header-content {
   display: grid;
   grid-template-columns: minmax(min-content, 1fr) auto minmax(max-content, 1fr);
@@ -577,6 +599,15 @@ html, body {
 
 .header-logo-round {
   border-radius: 50%;
+}
+
+/* The place of help's mask, at the end of the left group: directly before the
+   mode selector, so it stands still whatever the sign-in field holds. Its size
+   is the size of the mask. */
+.figure-home {
+  flex: 0 0 44px;
+  height: 44px;
+  margin-inline-start: auto;
 }
 
 .header-center {
@@ -653,13 +684,9 @@ html, body {
 /* The meta row ends on the padding of the header, so it keeps the same
    distance from the window as the picture of the logo on the other side, see
    `.header-content` above. It keeps its own width: its track grows to hold it
-   (minmax(max-content, 1fr)), and from a window of about 910px on nothing in
+   (minmax(max-content, 1fr)), and from a window of about 841px on nothing in
    it is cut or pushed past the edge of the window. The grid's columns are
    logical, so he/ar get the mirror image with them. */
-.help-header-slot {
-  display: contents;
-}
-
 .header-nav-links {
   display: flex;
   align-items: center;
@@ -693,6 +720,22 @@ html, body {
 .nav-link svg {
   width: 20px;
   height: 20px;
+}
+
+/* The quick guide. Brighter than its neighbours: it is looked for. */
+.guide-link {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.guide-link svg {
+  width: 24px;
+  height: 24px;
+}
+
+.guide-link.open {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
 }
 
 /* The containing block of the number of date requests (CountBubble). */
@@ -919,10 +962,22 @@ html, body {
 
 /* Responsive */
 
-@media (max-width: 768px) {
-  .app-header {
-    padding: 0.5rem 1rem;
+/* Below this width the three groups need the room their distances take: the
+   mode selector and the name stand closer, and the row on the right stays
+   inside the window down to a tablet held upright. */
+@media (max-width: 1020px) {
+  .mode-button {
+    padding: 0.5rem;
+    min-width: 44px;
   }
+
+  .app-title {
+    letter-spacing: 1px;
+    margin-inline-end: 0.5rem;
+  }
+}
+
+@media (max-width: 768px) {
 
   .header-content {
     grid-template-columns: auto 1fr auto;
@@ -937,12 +992,10 @@ html, body {
 
   .app-title {
     font-size: 0.65rem;
-    letter-spacing: 1px;
   }
 
   .mode-button {
-    padding: 0.4rem 0.8rem;
-    min-width: 50px;
+    padding: 0.4rem 0.5rem;
   }
 
   .mode-icon {
@@ -971,15 +1024,5 @@ html, body {
   min-height: 0;
   overflow-y: auto;
   color-scheme: dark;
-}
-
-/* Page-adaptive right-hand HelpDock space reservation (UCD-823 Variant 1a):
-   on .shell-page (.shell-bar spans full width), .shell-body narrows under .shell-bar;
-   on non-shell pages, .app-content narrows directly under .app-header. */
-html[data-help-dock="open"] .shell-page .shell-body {
-  padding-inline-end: var(--help-dock-open-w, 0px);
-}
-html[data-help-dock="open"] #app:not(:has(.shell-page)) .app-content {
-  padding-inline-end: var(--help-dock-open-w, 0px);
 }
 </style>

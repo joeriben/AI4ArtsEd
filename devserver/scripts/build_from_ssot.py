@@ -54,6 +54,9 @@ MODEL_KEY_INVENTORIES = ("model_register.json", LOCAL_LLM_TABLE, "local_media_we
 UI_TOKEN_RE = re.compile(r"\{\{i18n:([A-Za-z0-9_.-]+)\}\}")
 COUNT_TOKEN_RE = re.compile(r"\{\{count:([a-z_]+)\}\}")
 SSOT_UI_JSON = REPO_ROOT / "public/ai4artsed-frontend/src/generated/ssot_places_ui.json"
+#: The figures of the quick guide as the app shows them (HelpGuide.vue).
+GUIDE_FIGURE_DIR = REPO_ROOT / "public/ai4artsed-frontend/src/assets/quick-guide"
+GUIDE_FIGURE_WIDTH = 2000
 
 ICON_TOKEN_RE = re.compile(r"\{\{icon:([a-z0-9_]+)\}\}")
 KNOWN_ICON_KEYS = frozenset({
@@ -679,8 +682,8 @@ def render_bib_section(cite_keys: list[str], section_id: str, bib_by_key: dict[s
 # chapter_literature_section.
 CHAPTER_PLACES = {"ch1": "02", "ch2": "03", "ch3": "01", "ch5": "04"}
 CITATION_RE = re.compile(
-    r"\b([A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñć\-]+(?:\s+et\s+al\.|\s+&\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñć\-]+"
-    r"|\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñć\-]+)?),?\s*\(?((?:19|20)\d{2})\b"
+    r"\b([A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñćø\-]+(?:\s+et\s+al\.|\s+&\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñćø\-]+"
+    r"|\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüßéñćø\-]+)?),?\s*\(?((?:19|20)\d{2})\b"
 )
 # Model and system names followed by a version or year are no author citations. The
 # name may sit in the same phrase before the match ("SD 3.5 Large (2024)", "eSpeak NG (1995)").
@@ -1833,7 +1836,7 @@ def render_readme_md(orig_readme: str, bundle: dict, counts: dict[str, str], err
 
 
 def render_ssot_places_ui_json(bundle: dict, counts: dict[str, str], errors: list[str]) -> str:
-    """Deterministic bilingual SSoT manifest for HelpDock (Kurzanleitung) and DokumentationModal (Gesamtverzeichnis)."""
+    """The pages of the quick guide as the app shows them (components/help/HelpGuide.vue)."""
     platform = bundle["platform"]
     qg_cfg = platform["quick_guide"]
     places_by_num = {str(p["number"]).zfill(2): p for p in bundle["places"].values()}
@@ -1850,8 +1853,24 @@ def render_ssot_places_ui_json(bundle: dict, counts: dict[str, str], errors: lis
             "en": resolve_tokens(bi["en"], "en", bundle, counts, errors, f"{ctx}.en", strip_icons=True),
         }
 
+    def _figure(qg: dict, ctx: str) -> dict:
+        source = HANDBUCH_DIR / qg["figure_file"]
+        return {
+            "file": f"{source.stem}.webp",
+            # Of the source: a new screenshot makes this manifest differ, and
+            # with it `--check` fails until the figure is written again.
+            "source": qg["figure_file"],
+            "source_sha": hashlib.sha256(source.read_bytes()).hexdigest()[:16],
+            "alt": _bi_plain(qg["figure_alt"], f"{ctx}.figure_alt"),
+            "caption": _bi_keep_icons(qg["figure_caption"], f"{ctx}.figure_caption"),
+        }
+
     def _qg_payload(qg: dict, ctx: str) -> dict:
         return {
+            "chapter_key": str(qg["chapter_key"]),
+            "kicker_top": _bi_plain(qg["kicker_top"], f"{ctx}.kicker_top"),
+            "kicker_sub": _bi_plain(qg["kicker_sub"], f"{ctx}.kicker_sub"),
+            "figure": _figure(qg, ctx),
             "title": _bi_keep_icons(qg.get("display_title") or qg.get("title"), f"{ctx}.title")
             if (qg.get("display_title") or qg.get("title")) else None,
             "subtitle": _bi_keep_icons(qg["subtitle"], f"{ctx}.subtitle"),
@@ -1869,6 +1888,9 @@ def render_ssot_places_ui_json(bundle: dict, counts: dict[str, str], errors: lis
 
     ep_payload = _qg_payload(qg_cfg["entry_page"], "ui:entry")
     ep_payload["route"] = "/"
+    ep_payload["project_context"] = _bi_keep_icons(qg_cfg["entry_page"]["project_context"], "ui:entry.project")
+    ep_payload["funding_notice"] = _bi_keep_icons(
+        platform["handbook_header"]["cover"]["funding_notice"], "ui:entry.funding")
 
     alias_map = {
         "02": [],
@@ -1929,12 +1951,54 @@ def render_ssot_places_ui_json(bundle: dict, counts: dict[str, str], errors: lis
     payload = {
         "schema": "atelier.ssot_places_ui.v1",
         "version": platform["version"],
+        "register": [
+            {"chapter_key": str(e["chapter_key"]), "title": _bi_plain(e["title"], f"ui:toc:{e['chapter_key']}")}
+            for e in qg_cfg["toc_entries"]
+        ],
         "entry": ep_payload,
         "work_areas": work_areas_out,
         "groups": groups_out,
         "instruments": instruments_out,
     }
     return json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def _guide_figures(manifest_json: str) -> list[dict]:
+    manifest = json.loads(manifest_json)
+    return [page["figure"] for page in [manifest["entry"], *manifest["work_areas"], *manifest["groups"]]]
+
+
+def sync_guide_figures(manifest_json: str, check_only: bool, drifts: list[str]) -> None:
+    """The quick guide's figures as WebP next to the frontend's sources.
+
+    Runs before the manifest is written: a figure is encoded again where the
+    source's hash differs from the one in the manifest on disk.
+    """
+    kept: dict[str, str] = {}
+    if SSOT_UI_JSON.exists():
+        before = json.loads(SSOT_UI_JSON.read_text("utf-8"))
+        for page in [before["entry"], *before["work_areas"], *before["groups"]]:
+            if "figure" in page:
+                kept[page["figure"]["file"]] = page["figure"]["source_sha"]
+    figures = _guide_figures(manifest_json)
+    names = {fig["file"] for fig in figures}
+    if len(names) != len(figures):
+        raise ValueError("two figures of the quick guide share a file name")
+    for fig in figures:
+        target = GUIDE_FIGURE_DIR / fig["file"]
+        if target.exists() and kept.get(fig["file"]) == fig["source_sha"]:
+            continue
+        if check_only:
+            drifts.append(f"Quick-guide figure not in step with {fig['source']}: {target.relative_to(REPO_ROOT)}")
+            continue
+        from PIL import Image
+        GUIDE_FIGURE_DIR.mkdir(parents=True, exist_ok=True)
+        with Image.open(HANDBUCH_DIR / fig["source"]) as im:
+            rgb = im.convert("RGB")
+            if rgb.width > GUIDE_FIGURE_WIDTH:
+                height = round(rgb.height * GUIDE_FIGURE_WIDTH / rgb.width)
+                rgb = rgb.resize((GUIDE_FIGURE_WIDTH, height), Image.Resampling.LANCZOS)
+            rgb.save(target, "WEBP", quality=82, method=6)
 
 
 def render_website_export_json(bundle: dict, counts: dict[str, str], ur_payload: dict,
@@ -2364,7 +2428,9 @@ def run_pipeline(check_only: bool = False, sync_hashes_write: bool = False, skip
     for fn, content in ur_files.items():
         _check_or_write(V13_DIR / fn, content, check_only, drifts)
     _check_or_write(KNOWLEDGE_DIR / "platform_modules.json", pm_json, check_only, drifts)
-    _check_or_write(SSOT_UI_JSON, render_ssot_places_ui_json(bundle, counts, errors), check_only, drifts)
+    ui_json = render_ssot_places_ui_json(bundle, counts, errors)
+    sync_guide_figures(ui_json, check_only, drifts)
+    _check_or_write(SSOT_UI_JSON, ui_json, check_only, drifts)
     _check_or_write(KNOWLEDGE_DIR / "model_profiles.json", render_model_profiles_json(bundle["models"]), check_only, drifts)
     en_docs_changes = diff_managed_docs_entries(en_ts_old, en_ts_new, set(docs_blocks_by_key(bundle)))
     _check_or_write(I18N_DIR / "en.ts", en_ts_new, check_only, drifts)

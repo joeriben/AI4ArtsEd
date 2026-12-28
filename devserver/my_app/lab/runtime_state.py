@@ -143,6 +143,30 @@ class Snapshot:
         course_educators)."""
         return user_id in self.owners.get(course_id, frozenset())
 
+    def ai_sign(self, account_id, course_id) -> Optional[str]:
+        """The form of the visible AI sign ('chip' or 'band'), or None: in a
+        course its leader's setting, without a course the account's own."""
+        ids = self.owners.get(course_id, ()) if course_id is not None else (account_id,)
+        forms = (getattr(self.account(i), "ai_sign", None) for i in ids)
+        return next((form for form in forms if form), None)
+
+    def print_band(self, account_id, course_id) -> Optional[list]:
+        """The parts of the band under a printed picture (lab/print_band.py),
+        or None where it is off: whose setting it is as for `ai_sign`, and
+        every part where nobody holds one."""
+        from .print_band import parts_of
+        ids = self.owners.get(course_id, ()) if course_id is not None else (account_id,)
+        holder = next((a for a in map(self.account, ids) if a is not None), None)
+        return parts_of(getattr(holder, "print_band", None))
+
+    def output_limits(self, account_id, course_id) -> dict:
+        """How far the Flow's model chip goes (lab/output_limits.py): whose
+        setting it is as for `print_band`, the default where nobody holds one."""
+        from .output_limits import limits_of
+        ids = self.owners.get(course_id, ()) if course_id is not None else (account_id,)
+        holder = next((a for a in map(self.account, ids) if a is not None), None)
+        return limits_of(getattr(holder, "output_limits", None))
+
     def access_open(self, course_id, *, now: Optional[_dt.datetime] = None) -> bool:
         """`place_codes.access_open`, from the snapshot: the course is not
         archived, and one of its approved dates runs now, by autostart or

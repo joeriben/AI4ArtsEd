@@ -360,7 +360,8 @@ def _window(config: Any) -> int:
 
 def _answer(model: Any, tokenizer: Any, inputs: Dict[str, Any], window: int,
             prompt_len: int, seen_prompt_len: int, name: str,
-            booking: Any, eos_ids: Optional[Tuple[int, ...]] = None) -> str:
+            booking: Any, eos_ids: Optional[Tuple[int, ...]] = None,
+            on_token: Optional[Callable[[str], None]] = None) -> str:
     """One answer, taken the way _local_llm.generate takes one: streamed,
     so that the repetition guard stops a model that loops; a stopping
     criterion asked after every token (ComfyUI's interrupt, the guard); the
@@ -374,7 +375,7 @@ def _answer(model: Any, tokenizer: Any, inputs: Dict[str, Any], window: int,
     out); without them the model's own generation config decides.
     `booking` (_local_llm.CacheBooking) books the card for the cache as
     the answer fills it; the caller has put the model on the card with its
-    first_reserve."""
+    first_reserve. `on_token` is handed every piece as it is written."""
     from transformers import StoppingCriteriaList, TextIteratorStreamer
     if prompt_len >= window:
         raise ValueError(f"the prompt is {prompt_len} tokens and the window of {name} {window}; "
@@ -404,6 +405,8 @@ def _answer(model: Any, tokenizer: Any, inputs: Dict[str, Any], window: int,
         if not piece:
             continue
         pieces.append(piece)
+        if on_token is not None:
+            on_token(piece)
         if guard.feed(piece):
             stop.repetition.set()
             logger.info(f"[AI4ArtsEd MediaReading] {name} repeated {guard.describe()} and was stopped")
@@ -509,7 +512,8 @@ def _visual_inputs(built: Any, messages: List[dict], video: bool) -> Any:
     return processor(text=[text_prompt], images=images, return_tensors="pt")
 
 
-def _describe_visual(llm_dir: str, content: List[dict], reserve: int, video: bool) -> str:
+def _describe_visual(llm_dir: str, content: List[dict], reserve: int, video: bool,
+                     on_token: Optional[Callable[[str], None]] = None) -> str:
     built = _local_llm.get_built(llm_dir, as_published=False)
     messages = [{"role": "user", "content": content}]
     with built.lock:
@@ -521,12 +525,14 @@ def _describe_visual(llm_dir: str, content: List[dict], reserve: int, video: boo
         device = _local_llm._on_card(built, reserve + booking.first_reserve())
         inputs = inputs.to(device)
         return _answer(model, built.tokenizer, dict(inputs), window, prompt_len, prompt_len, llm_dir,
-                       booking, eos_ids=built.eos_ids)
+                       booking, eos_ids=built.eos_ids, on_token=on_token)
 
 
-def describe_image(llm_dir: str, path: str, prompt: str) -> str:
+def describe_image(llm_dir: str, path: str, prompt: str,
+                   on_token: Optional[Callable[[str], None]] = None) -> str:
     return _describe_visual(llm_dir, [{"type": "image", "image": "file://" + path},
-                                      {"type": "text", "text": prompt}], IMAGE_RESERVE_BYTES, video=False)
+                                      {"type": "text", "text": prompt}], IMAGE_RESERVE_BYTES, video=False,
+                            on_token=on_token)
 
 
 def describe_video(llm_dir: str, path: str, prompt: str) -> str:

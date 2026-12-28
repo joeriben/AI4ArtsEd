@@ -33,7 +33,10 @@ export interface ModelFacts {
    *  across European countries. Never a word -- `modelLabelOf` names it. */
   country?: string
   year?: number
-  openness?: Openness
+  /** The first year of a whole series whose latest is `year`. */
+  year_from?: number
+  /** For a whole series whose models differ in it, every step it holds. */
+  openness?: Openness | Openness[]
   /** Billions. For an image model the image network alone. */
   params_b?: number | null
   /** Where the maker publishes no count: an estimate in billions that others
@@ -554,7 +557,15 @@ export function useModelRegister() {
     const series = familyId(modelId)
     if (series) {
       const f = profiles.value.families[series]!
-      return { maker: f.maker, country: f.country }
+      const members = f.variants.map(k => profiles.value.variants[k]).filter((v): v is ProfileVariant => !!v)
+      const years = members.map(v => v.year).filter((y): y is number => !!y)
+      const steps = (Object.keys(MARK_LEVEL) as Openness[]).filter(o => members.some(v => v.openness === o))
+      return {
+        maker: f.maker,
+        country: f.country,
+        ...(years.length ? { year_from: Math.min(...years), year: Math.max(...years) } : {}),
+        ...(steps.length ? { openness: steps.length === 1 ? steps[0]! : steps } : {}),
+      }
     }
     const key = resolveVariantKey(modelId)
     if (!key) return undefined
@@ -569,6 +580,13 @@ export function useModelRegister() {
       params_b: v.params_b,
       params_b_estimate: v.params_b_estimate,
     }
+  }
+
+  /** What the model is called where the place has no name of its own for it:
+   *  the variant's full name ('Stable Diffusion 3.5 Large') before the
+   *  register's short one. */
+  function nameOf(modelId: string): string {
+    return profileFacts(modelId)?.name ?? factsFor(modelId)?.name ?? ''
   }
 
   /**
@@ -633,12 +651,16 @@ export function useModelRegister() {
     if (!f) return undefined
     const parts = [
       f.maker,
-      f.year ? String(f.year) : '',
+      f.year ? (f.year_from && f.year_from < f.year ? `${f.year_from}–${f.year}` : String(f.year)) : '',
     ].filter(Boolean)
     const info: ChipInfo = { name }
     if (parts.length) info.line = parts.join(' · ')
-    if (f.openness) {
-      info.mark = { level: MARK_LEVEL[f.openness], text: t(`modelInfo.openness.${f.openness}`) }
+    const steps = f.openness ? [f.openness].flat() : []
+    if (steps.length) {
+      info.mark = {
+        level: steps.length === 1 ? MARK_LEVEL[steps[0]!] : 'partial',
+        text: steps.map(o => t(`modelInfo.openness.${o}`)).join(' · '),
+      }
     }
     // A card with nothing but the name repeats the chip.
     if (!info.line && !info.mark) return undefined
@@ -722,7 +744,7 @@ export function useModelRegister() {
   }
 
   return {
-    factsFor, sizeLabel, sizeWords, sizeText, infoFor, modelLabel, ordered, lineup, lineups,
+    factsFor, nameOf, sizeLabel, sizeWords, sizeText, infoFor, modelLabel, ordered, lineup, lineups,
     profiles, resolveVariantKey, profileFor, roleFor, placeRoleFor, placeRoleId,
     configured, configuredModel,
   }

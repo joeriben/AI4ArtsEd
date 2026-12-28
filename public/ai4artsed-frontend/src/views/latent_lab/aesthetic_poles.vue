@@ -147,7 +147,7 @@
 
             <p v-if="notice" class="lab-prep-err">{{ notice }}</p>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.interception.poles.referencesTitle')">
               <h3>{{ t('latentLab.interception.tabs.interception-poles.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.interception.poles.noteBody').split('\n\n')"
@@ -158,7 +158,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="lab-plot">
@@ -206,6 +206,7 @@ import MediaInputBox from '@/components/MediaInputBox.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import { usePromptPresets } from '@/lib/promptPresets'
 import InterceptionSeriesWall from '@/components/InterceptionSeriesWall.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import {

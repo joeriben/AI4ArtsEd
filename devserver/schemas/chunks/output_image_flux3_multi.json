@@ -222,6 +222,17 @@
         "title": "Empty Negative"
       }
     },
+    "210": {
+      "inputs": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      },
+      "class_type": "EmptyFlux2LatentImage",
+      "_meta": {
+        "title": "Empty Latent for a chosen ratio (linked by latent_image)"
+      }
+    },
     "201": {
       "inputs": {
         "positive": [
@@ -471,6 +482,21 @@
       "field": "inputs.seed",
       "default": 605452029419059,
       "description": "Seed for reproducibility"
+    },
+    "width": {
+      "node_id": "210",
+      "field": "inputs.width",
+      "description": "Image width in pixels, with latent_image; without them the picture takes the shape of the first reference"
+    },
+    "height": {
+      "node_id": "210",
+      "field": "inputs.height",
+      "description": "Image height in pixels, with latent_image"
+    },
+    "latent_image": {
+      "node_id": "3",
+      "field": "inputs.latent_image",
+      "description": "The link to node 210 for a chosen ratio (meta.choices.set of flux3_multi)"
     },
     "sampler_name": {
       "node_id": "3",

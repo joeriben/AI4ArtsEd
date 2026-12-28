@@ -1,6 +1,6 @@
 <!--
-  SelectedModelsNote — the models a comparison is running, inside its
-  `.lab-note` (assets/flow-stage.css).
+  SelectedModelsNote — the models a comparison is running, inside the
+  explanation of the instrument (components/InstrumentNote.vue).
 
   One entry per model the models layer knows (`profileFor`), in the order the
   surface hands them in, each model once: its name, one line of facts (maker ·

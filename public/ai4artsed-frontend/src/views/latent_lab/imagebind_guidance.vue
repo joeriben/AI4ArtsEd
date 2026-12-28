@@ -148,7 +148,7 @@
               </div>
             </details>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.crossmodal.guidance.referencesTitle')">
               <h3>{{ t('latentLab.crossmodal.tabs.guidance.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.crossmodal.guidance.noteBody').split('\n\n')"
@@ -159,7 +159,7 @@
                 :title="t('latentLab.crossmodal.guidance.referencesTitle')"
                 :items="GUIDANCE_REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- What came out: one row per press, NEWEST AT THE TOP, in the run
@@ -266,6 +266,7 @@ import SeedControl from '@/components/SeedControl.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import { useDeviceId } from '@/composables/useDeviceId'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useDetailsState } from '@/composables/useDetailsState'
 import { useFavoritesStore } from '@/stores/favorites'

@@ -1,7 +1,7 @@
 """
 The rules a new password meets, on every way one is set: the link with which a
 course leader sets theirs (routes/auth_routes.py, `set_password_with_link`),
-the change in "My area" (`change_password`), and
+the change in the course leader area (`change_password`), and
 scripts/set_admin_account.py for the admin account and the settings password.
 
 They are the rules of NIST SP 800-63B-4 (August 2025), section 3.1.1.2, for a

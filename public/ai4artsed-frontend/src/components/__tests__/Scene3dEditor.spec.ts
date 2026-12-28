@@ -8,6 +8,7 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { createPinia } from 'pinia'
 import i18n from '@/i18n'
+import { RunAbortedError } from '@/services/directRun'
 
 const post = vi.hoisted(() => vi.fn())
 vi.mock('@/composables/useLabRun', async (original) => ({ ...(await original<object>()), apiPost: post }))
@@ -34,6 +35,8 @@ const stand = vi.hoisted(() => ({
   /** The camera: its focal length, the views it travels through, where it went,
    *  and the videos laid on the table. */
   lens: 40, stops: [] as any[], seconds: 8, went: null as any, films: [] as any[],
+  /** What the table does with a video, where it does not take it at once. */
+  sending: null as null | ((signal: AbortSignal) => Promise<void>),
 }))
 const get = vi.hoisted(() => vi.fn())
 vi.mock('axios', async (original) => {
@@ -68,6 +71,7 @@ vi.mock('@/composables/useScene3dStage', () => {
           }
         },
         model: async (about: any, some?: any[]) => ((stand.leftWith = about), stand.words.length ? { mesh: new Blob(['glTF']), names: some?.map((p) => p.title) ?? [...stand.words], about } : null),
+        hasOwn: () => true,
         picture: async (of?: any[]) => Object.assign(new Blob(['jpeg']), { of: of?.map((p) => p.title) }), goBack() {},
         setShifting: (on: boolean) => { stand.shifting = on },
         find: (id: string) => ({ ...piece(id), id }),
@@ -137,6 +141,7 @@ beforeEach(async () => {
   stand.seconds = 8
   stand.went = null
   stand.films = []
+  stand.sending = null
   post.mockReset()
   blend.mockReset()
   saved.mockClear()
@@ -164,7 +169,7 @@ async function open(scenes: any[] = [], things = [CARD], ownThings: any[] = [], 
     props: {
       generator: null, list: [], ...more,
       things, scenes, ownThings, nameOfConfig: (id: string) => `<${id}>`, takePicture: async () => true,
-      renderPicture: (scene: any) => stand.render(scene),
+      renderPicture: (scene: any, signal: AbortSignal) => stand.render(scene, signal),
       keepModel: async (kept: any) => {
         if (stand.keepFails) throw new Error(stand.keepFails)
         stand.models.push(kept)
@@ -173,7 +178,10 @@ async function open(scenes: any[] = [], things = [CARD], ownThings: any[] = [], 
         if (stand.keepFails) throw new Error(stand.keepFails)
         stand.stars.push(kept)
       },
-      takeFilm: async (film: any) => { stand.films.push(film) },
+      takeFilm: async (film: any, signal: AbortSignal) => {
+        await stand.sending?.(signal)
+        stand.films.push(film)
+      },
     },
     global: { plugins: [i18n, createPinia()], stubs: { transition: true } },
   })
@@ -450,8 +458,54 @@ describe('the 3D window', () => {
     await flushPromises()
     act('Save as video').click()
     await flushPromises()
-    expect(stand.films).toEqual([{ video: expect.any(Blob), ending: 'mp4', names: expect.any(Array) }])
+    expect(stand.films).toEqual([{ video: expect.any(Blob), ending: 'mp4', names: expect.any(Array), own: true }])
     expect(saved).not.toHaveBeenCalled()
+  })
+
+  /** The table as it takes a video or a picture: it ends with its signal. */
+  const until = (signal: AbortSignal) => new Promise<never>((_, stopped) => {
+    signal.addEventListener('abort', () => stopped(new RunAbortedError()))
+  })
+
+  it('stops a video that is on its way to the table, by its button, and says no failure', async () => {
+    let sent!: AbortSignal
+    stand.sending = (signal) => { sent = signal; return until(signal) }
+    button('Camera').click()
+    await flushPromises()
+    const act = (named: string) => [...page().querySelectorAll<HTMLButtonElement>('.s3c-act')].find((one) => one.textContent!.trim() === named)!
+    act('Keep this view').click()
+    act('Keep this view').click()
+    await flushPromises()
+    act('Save as video').click()
+    await flushPromises()
+    expect(page().querySelector('.s3c [role="status"]')!.textContent).toBe('Upload and check')
+    act('Cancel').click()
+    await flushPromises()
+    expect(sent.aborted).toBe(true)
+    expect(stand.films).toEqual([])
+    expect(page().querySelector('.s3d-failure')).toBeNull()
+    expect(act('Save as video').disabled).toBe(false)
+  })
+
+  it('lets a video that is on its way arrive on Escape and when the window closes', async () => {
+    let sent!: AbortSignal
+    let arrives!: () => void
+    stand.sending = (signal) => { sent = signal; return new Promise((go) => { arrives = go }) }
+    button('Camera').click()
+    await flushPromises()
+    const act = (named: string) => [...page().querySelectorAll<HTMLButtonElement>('.s3c-act')].find((one) => one.textContent!.trim() === named)!
+    act('Keep this view').click()
+    act('Keep this view').click()
+    await flushPromises()
+    act('Save as video').click()
+    await flushPromises()
+    press('Escape')
+    expect(sent.aborted).toBe(false)
+    wrapper.unmount()
+    expect(sent.aborted).toBe(false)
+    arrives()
+    await flushPromises()
+    expect(stand.films).toHaveLength(1)
   })
 
   it('answers to the keys of a 3D program, and to none while somebody writes', async () => {
@@ -639,9 +693,10 @@ describe('the 3D window', () => {
       await flushPromises()
       expect(stand.render.mock.calls[0][0]).toMatchObject({ names: stand.words, view: 'the view' })
       expect(cards()[0]!.disabled).toBe(true)
-      expect(button('Render with Blender').disabled).toBe(true)
+      expect(button('Stop').disabled).toBe(false)
       done('/rendered.jpg')
       await flushPromises()
+      expect(button('Render with Blender').disabled).toBe(false)
       expect(cards()[0]!.querySelector('img')!.getAttribute('src')).toBe('/rendered.jpg')
       cards()[0]!.click()
       await flushPromises()
@@ -657,13 +712,27 @@ describe('the 3D window', () => {
       expect(button('Render with Blender').disabled).toBe(false)
     })
 
+    it('stops Blender by the button that started it, and leaves no card and no failure', async () => {
+      let sent!: AbortSignal
+      stand.render = (_: any, signal: AbortSignal) => { sent = signal; return until(signal) }
+      button('Render with Blender').click()
+      await flushPromises()
+      expect(cards()).toHaveLength(1)
+      button('Stop').click()
+      await flushPromises()
+      expect(sent.aborted).toBe(true)
+      expect(cards()).toEqual([])
+      expect(page().querySelector('.s3d-failure')).toBeNull()
+      expect(button('Render with Blender').disabled).toBe(false)
+    })
+
     it('saves the scene as a Blender file', async () => {
       const file = new Blob(['BLENDER'])
       blend.mockResolvedValue(file)
       button('Save as Blender file').click()
       await flushPromises()
       expect(blend.mock.calls[0]![0]).toMatchObject({ names: stand.words, view: 'the view' })
-      expect(saved).toHaveBeenCalledWith(file, 'scene.blend')
+      expect(saved).toHaveBeenCalledWith(file, 'scene_ai_generated.blend')
     })
 
     it('is not offered where the server has none', async () => {

@@ -215,7 +215,7 @@
 
             <p v-if="errorMessage" class="ac-err">{{ errorMessage }}</p>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.attention.referencesTitle')">
               <h3>{{ t('latentLab.imageLab.tabs.attention.label') }}</h3>
               <!-- The two papers this instrument reads FROM. They stood under the
                    page title until the two-column rebuild took the title with it,
@@ -226,7 +226,7 @@
                 :title="t('latentLab.attention.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- Right: the picture with the map over it, as large as the surface
@@ -251,6 +251,7 @@
                     class="heatmap-overlay"
                     :style="{ opacity: heatmapOpacity }"
                   ></canvas>
+                  <AiSign v-if="imageData" :src="`data:image/png;base64,${imageData}`" />
                 </div>
               </div>
             </div>
@@ -290,6 +291,7 @@
 </template>
 
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
 import ColumnFold from '@/components/ColumnFold.vue'
 import { ref, computed, inject, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -304,6 +306,7 @@ import { useRawEncoderPromptPresets } from '@/lib/promptPresets'
 import SeedControl from '@/components/SeedControl.vue'
 import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import ShellRun from '@/components/ShellRun.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 
 import OutputDrawer, { type DrawerItem } from '@/components/canvas/OutputDrawer.vue'
@@ -1313,7 +1316,7 @@ const folded = ref(false)
 <style scoped>
 /* --------------------------------------------------------------------------
    The frame is the Latent Lab's own — `.lab-main` / `.lab-stage` / `.lab-work`
-   / `.lab-col` / `.lab-note` come from assets/flow-stage.css, where the column
+   / `.lab-col` come from assets/flow-stage.css, where the column
    proportion (1fr : 2.0467fr) and its meaning are set once: what prepares and
    reads a run on the left, what came out of it on the right. What stands here
    is only what this instrument adds on top.
@@ -1412,6 +1415,8 @@ const folded = ref(false)
   left: 0;
   width: 100%;
   height: 100%;
+  /* As the picture under it, also with the room for a band (AiSign). */
+  object-fit: contain;
   pointer-events: none;
 }
 

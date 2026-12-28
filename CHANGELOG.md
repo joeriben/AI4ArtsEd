@@ -10,7 +10,51 @@ Commit-Historie nachweisbar.
 
 ## [Unreleased]
 
+## [v2.0.0] — 2026-12-28
+
 ### Geändert
+
+- Hilfesystem, Kurzanleitung im Fenster und Instrumenten-Verweis (23./24.12.): Die angedockte Hilfespalte wird zurückgenommen. Der Help-Agent sitzt wieder an der Theatermaske, standardmäßig 44 px groß in der Kopfzeile zwischen Anmeldefeld und Moduswahl (verschiebbar, per Doppelklick zurücksetzbar; das Gespräch öffnet unter den oberen Leisten). Das Fragezeichen in der Kopfzeile öffnet die gestalteten Seiten der Kurzanleitung aus `docs/ssot/` (mit WebP-Abbildungen über `build_from_ssot.py`, Register und sieben Schriftgrößen) in einem eigenen beweglichen Fenster; Reiter „Dokumentation“ und Gesamtverzeichnis entfallen, Über, Neuigkeiten und Lizenz stehen im `§`-Menü. An 27 Instrumenten ersetzt ein einzeiliger Verweis zur Kurzanleitung die untere Infobox; der Help-Agent kennt alle 27 Erläuterungen über `platform_items.json`. Zugleich liegt die Auskunft über zurückgehaltenes Material über offenen Ebenen, und die Latent-Lab-Gruppenliste der Kurzanleitung erscheint wieder (1da1204ed, 6a004c04b, b5be1add3, 82b64b43e, 2383e7e63).
+
+- Flow-Oberfläche, 3D-Studio-Zugang und Medienleiste (23.12.): Jede Ergebniskarte im Flow (Bild, Klang, Video, 3D und Code) nennt ihre Mediensorte in Großbuchstaben in der Kartenleiste neben PROMPT; nachgeschlagene Quellen behalten ihr Zeichen. Der Knopf „Manuell bearbeiten“ entfällt im Kopfkasten; das 3D-Studio öffnet einheitlich über die Auswahl „3D-Studio“ am 3D-Symbol und den Start und stellt eine aufbewahrte Bauliste oder Szene ohne erneutes Zerlegen wieder her (66b74d6c0, e8a5039e0).
+
+- Experiment „Trans-Aktion“ dokumentiert abgeschlossen (23.12.): Die sechs Poesie-Perspektiven bleiben ausgeblendet; Abschlussvermerk und Hinweis auf die Textencoder-Testreihe sind in `docs/DEVELOPMENT_DECISIONS.md` festgehalten (e91d3fc4c, a439d3b25).
+
+- Anbieter-Modellpfade und Live-Modellisten in den Einstellungen (23.12.): Rollenfelder und Modell-Matrix verwenden den vollständigen Pfad des jeweiligen Anbieters und zeigen diesen gesondert an. Die mit dem hinterlegten Schlüssel erreichbaren Modelle lassen sich nach Anbietern gruppiert auflisten und durch Tippen eingrenzen; der Modellpfad bestimmt den Anbieter. Matrixzellen bleiben beim Schrägstrich erhalten, und die Denkstufe bleibt bei einem Modellwechsel stehen (cfc75f1ae).
+
+- Zufällige Perspektiven bei jedem Lauf (22.12.): „Zufallsperspektive“ und „Zufällige Kunstform“ ziehen in Flow und Canvas nun bei jedem Lauf eine Haltung; Scheibe und Karte nennen deren Namen. Eigener Text oder ein gespeicherter Name macht daraus eine feste Perspektive. Vergleichsflächen und Latent Lab ziehen weiterhin bei der Auswahl, damit alle Reihen unter derselben Haltung laufen (375545228).
+
+- Aktive Plattformdokumentation bereinigt (22.12.): Zwei veraltete Plattformübersichten sind aus der aktiven Dokumentation und dem öffentlichen Export entfernt; ihre Fassungen bleiben in der Git-Historie. Die AI-Literacy-Zuordnung verweist nicht mehr auf die entfernten Texte (a9227b1a8).
+
+- 3D-Studio im Handbuch vertieft (23.12.): Die Kapitelbeispiele S7 zu Additivismus, Gegendenkmälern und Objektrezepten sowie S8 zu stummem Stationsdrama mit Kamerafahrt und Tonmontage ergänzen die deutsch-englischen SSoT- und Handbuchfassungen. Ästhetische und bildungstheoretische Einordnung, Bibliografie und AI-Literacy-Zuordnung sind erweitert; die neu gesetzte A4-Querformat-Ausgabe umfasst 166 Seiten (b8e33ada0).
+
+- Schrittanzeige am Statuschip (08.12.): Die Schritte eines Gesprächszugs stehen nicht mehr dauerhaft am Antwortort, sondern öffnen als Infokarte am Statuschip. Antwortort und Warteanzeige bleiben lesbar (57a021cff).
+
+- Filter- und DS-GVO-Anzeige (09./11.12.): Die Filterzelle nennt `KIDS` und `YOUTH` grün, `ADULTS` bernstein und `RESEARCH` rot. Filter- und DS-GVO-Zelle folgen einer gespeicherten Einstellungsänderung unmittelbar, ohne Seitenreload (42e3e5c45, 36beb452d).
+
+- Handbuch und Plattformwissen redaktionell überarbeitet (08.–12.12.): Die SSoT-, Handbuch- und Hilfstexte erhalten die vollständige Reviewfassung einschließlich der Neufassung von Teil I.1, Quellenkorrekturen und der verbindlichen Begriffe „Aktivzone“ und „Ladekreis“. Die Flow-Persistenz ist in Handbuch und Laufzeitwissen nachgeführt (a66ef17c4, 5c4da602b, 980fd3586, ae06281e3).
+
+- Lokale Bildanalyse und 32-GB-Preset (10.12.): Die Bildanalyse akzeptiert ausschließlich lokale Bildmodelle; externe Anbieter werden bei den Einstellungsrouten abgelehnt. Das lokale 32-GB-Preset verwendet `local/qwen3-vl:8b` für die Bildanalyse und `local/qwen3.5:4b` für die neun Sprach-, Coding- und Wissensrollen (935296fa4).
+
+- Instrumentenspezifische Demo-Prompts (11./12.12.): Die Beispiel-Prompts sind je Instrument verdrahtet und in allen elf Sprachen neu kuratiert. Die zweite Revision stellt weitere geprüfte Sonden bereit, entfernt verworfene Beispiele und ergänzt Schutzregeln für Tokenizer und negative Gewichte (a88bdc0cd, 33ad45c43).
+
+- Together-Profil Lehr-Forschung (10.–19.12.): Frühe Gesprächszüge arbeiten stärker am Material der Teilnehmenden; Literatur kommt später begrenzt hinzu. Das Profil bietet Orientierung zu Forschungsrichtungen und Forschungsstand, durchsucht die Projekt-Zotero-Sammlung lokal im Speicher, stellt weniger Rückfragen und nennt auf Wunsch eine Formulierung. Kurs-Hilfetext, Handbuch und Kurzanleitung beschreiben die Unterstützung eigener Untersuchungen (0c0b4d12c, 50eb38aae, b046e8674, ab981dc2b, 98852d49d).
+
+- Terminologie „Modell“ (17.12.): Sichtbare Texte und englische SSoT-Felder nennen ein Sprach- oder Medienmodell durchgehend „Modell“ beziehungsweise “model”, statt es als „Maschine“ zu bezeichnen; Hardwarebegriffe bleiben unverändert (5af4e014b).
+
+- Flux 3 Multi in Flow (19.12.): Ein bis zehn Bilder mit dem Medium Bild gehen an Flux 3 Multi; Qwen Edit und Qwen Multi stehen dort nicht mehr zur Wahl. Qwen 3.8 27B schreibt den bildbezogenen Prompt. Ein 3D-Objekt wird aus seiner aktuellen Ansicht als Bild einbezogen (b9e64e4f2).
+
+- Bilderketten im Canvas (19.12.): Bild-Eingänge und Ergebnisse anderer Generierungsknoten erreichen das gewählte Modell in der Reihenfolge ihrer Verbindungen. Flux 3 Multi verwendet dieselbe bildbezogene Prompt Adaption wie Flow. Sechs ältere Bild-zu-Bild-Konfigurationen werden nicht mehr im Auswahlfenster angeboten, bestehende Boards bleiben ausführbar (53063187e).
+
+- Bilder aus Gesprächen mit Together und Contesting (19.12.): Beide Agenten können mit Flux 3 Multi ein bis zehn mitgebrachte, gesendete oder im Gespräch erzeugte Bilder weiterverarbeiten. Agententext und bildbezogener Prompt stehen auf der Kartenrückseite; die Kurzanleitung nennt die neue Möglichkeit (f1ffb8d5b, b7548154c).
+
+- Modellnamen und Modellkarten (19.12.): Modellnamen und Einträge geöffneter Auswahllisten öffnen plattformweit ihre Modellkarte; separate Info-Knöpfe entfallen. Fehlende Repository-Aliasse lokaler Sprachmodelle sind ergänzt, und Hersteller, Lizenzen sowie Offenheitsangaben wurden an den jeweiligen Quellen berichtigt, darunter ausführlich bei MMAudio (001702725, 5dbf1373f, f9f3dc626, 0226a58ff, 3eb382244).
+
+- Manuelle Seed-Festlegung als Sonderfall (19.12.): Die Seed-Automatik gilt ohne eigenen Schalter. Nur die standardmäßig deaktivierte „Manuelle Seed-Festlegung“ wird angeboten; mit Haken akzeptiert das Feld einen festen Seed für jeden Lauf (d658b46cd).
+
+- TRELLIS.2 für neue 3D-Objekte (20.12.): TRELLIS.2 ersetzt Hunyuan3D-2 bei der Erzeugung neuer 3D-Objekte in Flow, Together, Canvas und im 3D-Studio. Download, Routing, Vorschau und Modellkarte sind umgestellt; ältere Objekte behalten ihre Herkunftsangabe (893be5098).
+
+- Handbuchabbildungen und -korrekturen (19./20.12.): Der Empfehlungssatz zur Modellauswahl in Abschnitt 5.5 entfällt. Abbildung 4.1 zeigt den Ladekreis mit Stopp-Quadrat, Abbildung 4.21 den Startwert `T = 0,5`. Das Handbuch erhält den Abschnitt zum 3D-Studio mit Fußnoten, die Abbildungen 3.9 und 3.10 sowie den aktualisierten LoRA-VRAM-Dialog 4.33 (075f50441, ad126f3bc, 40d4ebbb6, a2ec82aec).
 
 - Ein einziges Tor hält nun alle Cloud-Aufrufe der Plattform: der eine Reader
   (services/openai_style_stream.py) vergibt je Aufruf einen von zehn Plätzen,
@@ -80,6 +124,36 @@ Commit-Historie nachweisbar.
 
 
 ### Hinzugefügt
+
+- Abbruch am Start-Icon für Stimmen, Canvas-Einzellauf, 3D-Fenster und Bildverständnis (28.12.): `POST /api/speech` streamt auf Wunsch (`enable_streaming`) als SSE-Strom unter `ends_with_its_reader` (Audio als Base64 im Schluss-Frame; bestehende WAV-Antwort unverändert), sodass ein Klick auf die laufende Spalte die Synthese in Supertonic, Piper, eSpeak NG und VoxCPM2 (`POST /cancel` am Worker) gezielt beendet. Im Canvas bricht `POST /api/canvas/runs/<run_id>/cancel` (mit Eigentümerprüfung `run_scope.can_mutate_run`) einzelne Läufe am Server ab (neuer Endzustand `cancelled` mit fertigen Ergebnissen; Auslöser über dem Fortschrittsfenster; Together zeigt das Fertige; unterbrochene Generierungs-Unterordner werden ohne Rückstände entfernt). Im 3D-Fenster wird „Mit Blender rendern“ während des Laufs zu „Stopp“, und „Als Video speichern“ lässt sich auch während Hochladen und Prüfung abbrechen (ohne gespeicherten Datensatz; Schließen oder Escape lässt ein laufendes Video ankommen). Im Bildverständnis streamt der Leser der Medientabelle (`media_analysis`) bei `stream: true` absatzweise mit Ergebnisprüfung je Absatz und bricht über den geschlossenen Stream an ComfyUI ab (optionaler Eingang `stream` am Knoten `ai4artsed_media_reading`) (7a57d5792, 818dba7fc, e33e1f964, 928b4208d).
+
+- Parameter-Chip am Modellnamen im Flow mit Kursleitungs-Grenzen (24.12.): Ein Klick auf den Modellnamen im Vorbereitungskasten des Flow öffnet eine Parameterliste für Seitenverhältnis, Auflösung und Dauer mit Pfeilen für elf Output-Konfigurationen (`meta.choices`); unveränderte Läufe entsprechen dem bisherigen Standard und treffen weiter gespeicherte Standard-Outputs. Die Kursleitung begrenzt unter „Einstellungen“ die höchste Bild- und Videoauflösung sowie die Freigabe wählbarer Dauer (`users.output_limits`; Voreinstellung für neue Konten: 2k, 480p, keine Dauer), was der Server durchsetzt (`run_choices.py`). Läufe mit gewählten Parametern haben keine feste Zeitgrenze und werden im GPU-Gate getrennt gemessen (a1dcb3bf1).
+
+- A4-Druckblatt und PDF-Export mit einstellbarer Bande (23.12.): Gedruckte Bilder stehen auf einem gestalteten A4-Blatt mit einer Bande unter dem Bild (KI-Kennzeichnung, ATELIER und Lehrstuhl, Schritte, CFG, Seed, Modell, Zeitpunkt sowie gekürzter Original- und Interception-Prompt); derselbe Aufbau gilt für den PDF-Export. Im Reiter „Einstellungen“ des Kursleitungsbereichs lassen sich die fünf Felder der Bande konfigurieren (`User.print_band`). Läufe speichern Schritte und CFG am Ergebnis und liefern die Fakten über `GET /api/media/sheet/<run_id>` (debe1d11b).
+
+- Sichtbare und hörbare KI-Kennzeichnung durch die Kursleitung (23.12.): Die Kursleitung wählt im „Bereich der Kursleitung“ unter „Einstellungen“ (Reiter neben „Kurse“; „Mein Bereich“ entfällt, `/account` führt dorthin) für die eigene Nutzung und alle Kurse eine sichtbare und hörbare KI-Kennzeichnung (`User.ai_sign`: aus, kleiner Chip unten rechts im Bild oder Bande unter dem Bild). Eingeschaltet tragen Bilder, Filme und Audio die EU-Zeichen „AI GENERATED“ beziehungsweise „AI MODIFIED“ auf der Oberfläche sowie beim Herunterladen, Drucken und Exportieren; Audiodateien beginnen mit einer Ansage in der Oberflächensprache. Unabhängig von der Einstellung tragen Bilder und Filme aus mitgebrachten Bildern den IPTC-Vermerk „Edited using Generative AI“, und die Plattformstimme lädt unter einer Thread-Sperre (039c3a80b, 0ce9f04e1).
+
+- Rückmeldung und Einwilligung (08.12.): Kursleitende und Verwaltung können eine Rückmeldung mit Diagnosekontext und Screenshot direkt in der Plattform abgeben; die Verwaltung bearbeitet sie im Reiter „Meldungen“. Anmeldung und Konto führen die Nutzungsvereinbarung `2026-12-03` mit zweitem Pflicht-Häkchen sowie gerätebezogenen Datenschutz- und Verwertungstexten ein. Die Triage schwärzt personenbezogene Angaben einschließlich internationalisierter Adressen und komplexer Schreibweisen zuverlässiger (56cd374ef, 738e7e3af, ed63cff14, 05a779412, e9106ad79).
+
+- Together bleibt bei Platz und Konto (08.12.): Gespräch, Bühne, Regale und Notizen bleiben beim Platz beziehungsweise Konto und stehen dadurch auf weiteren Geräten, nach einem Code-Wechsel und beim Kurswechsel zur Verfügung. Ein spät bekannt werdender Sitzungskontext setzt bereits begonnene Arbeit nicht mehr zurück. Handbuch und Laufzeitwissen beschreiben diese Aufbewahrung (967bc2ff4, 680686fed, 2521c9291).
+
+- Quellenadresse auf Bibliothekskarten (08.12.): Eine Dokumentkarte auf Together zeigt unter dem Titel die hinterlegte Adresse des Werks als Link in einem neuen Browser-Tab. DOI-Angaben werden beim Import und für ältere Dokumente geprüft ergänzt (ca0a172cd).
+
+- Ausgelagerter Safety-Klassifikator und ExecutorPool Phase B (10.12.): Der Safety-Klassifikator kann token-gesichert auf einen eigenen LAN-Worker ausgelagert werden. Der Classifier-only-Betrieb, heterogene VRAM-Budgets und die Anzeige des Safety-Dienstes im Backend-Status werden unterstützt (af809cb51).
+
+- Re-enactment mit erneutem Singen und Player-Stapel (11./12.12.): Nach einem Lauf kann ein gewähltes Modell die vorhandenen Songtexte erneut singen. Alle Fassungen bleiben als Player untereinander erhalten, die neueste oben; der Stapel wird mit dem Stimmen-Vergleich geteilt (5ebe2a00c, 238dea065).
+
+- T5-Erweiterung in der Encoder Fusion (11./12.12.): Die Kurztext-Warnung und der standardmäßig deaktivierte Schalter „Prompt für T5 erweitern“ sind wieder vorhanden. Nicht-lateinische und türkische Eingaben mit unbekannten T5-Tokens werden auf Englisch erweitert; ImageBind Guidance startet mit zwölf Sekunden (ad9445954, 5c912e921).
+
+- SSoT-geführte Kurzanleitung (13./14.12.): Die 13-seitige, deutsch-englische „ATELIER Kurzanleitung“ wird aus `docs/ssot/` erzeugt und als A4-Querformat-PDF ausgegeben. Die abgenommenen redaktionellen Korrekturen und die Übersetzung der geänderten Dokumenttexte in die übrigen Plattformsprachen sind enthalten (9e546d6f0, 9e01cd615, 63ebf54f9).
+
+- Gespeicherte Standard-Outputs (19.12.): Ergebnisse, deren Texte und Seeds vollständig von der Plattform stammen, werden einmal berechnet und aus einem installationsseitigen Speicher wiederverwendet. Dies umfasst Messwerte der Bias Research und Mean Images einschließlich fünfzig Bildern und aller Set-Größen. Die Vorfertigung räumt ComfyUI-Ergebnisse regelmäßig ab; fertige Prompts verwenden ihre katalogisierte englische Fassung ohne weiteren Übersetzungsaufruf (91e29d759, 276b68a21, a3aa7c2db, 5b38b0fdc).
+
+- 3D-Studio auf Flow (19.12.): Mehrere 3D-Karten lassen sich gemeinsam von Hand und im Dialog bearbeiten, aus einer Bauliste zusammensetzen und mit Blender rendern. Die Bibliothek enthält 658 geprüfte Objekte; Untergründe und Himmel sind wählbar. Objekte werden unabhängig voneinander fertig, ein Festkörpermodus verhindert Überschneidungen, und Werkzeugkarten erklären die Bedienung. Die Installation liefert Blender 4.5.9 LTS (f89710085, aece95ac0, c1e2ed806, cbe9ab6e6, 2aacd5288, 884cb0dbd).
+
+- Bilder, Videos, Licht und Kamera im 3D-Studio (20./21.12.): Bilder und Videos stehen gemeinsam mit 3D-Modellen im Studio. Bewölkung ist von 0 bis 100 einstellbar; die Kamera bietet 12 bis 200 mm Brennweite, gespeicherte Ansichten und Kamerafahrten. Eine Fahrt kann als geprüftes Video auf die Flow-Fläche gelegt werden. Handbuch, Kurzanleitung und Laufzeitwissen enthalten diese Möglichkeiten (9f5882acb, 5ed3dca5d, 0241264e6).
+
+- HelpDock, Challenge und Dokumentenverzeichnis (21.12.): Die Hilfe öffnet als rechtes, an der Kopfzeile verankertes Dock mit den Bereichen „Kurzanleitung“ und „Dialog“. Die SSoT-geführten Texte enthalten Inline-Symbole und Verweise auf das Gesamtverzeichnis sowie die PDF-Ausgaben. Der Modus Challenge ist unter `/challenge` erreichbar; `/contesting` leitet dorthin weiter (0c553a7ae).
 
 - `GpuGate` verwaltet ComfyUI-Worker als Pool aus `N` Executor-Slots statt als
   einzelnen Endpunkt (`devserver/config/executor_nodes.defaults.json`,
@@ -186,7 +260,7 @@ Commit-Historie nachweisbar.
   stoppbar; die Aufnahme nimmt DOCX, gedruckte Seitenzahlen, Lesart und
   Bibliographie der Quelle auf, und Abbildungen werden bei der Aufnahme
   beschrieben und neben der Extraktion gehalten (3f1b3501c, b1f3de252,
-  583e7652a, 0febed03f, 4ea237e84, 6ed8a3638, 1dc0a1b2, 47e831863, d762f4f91,
+  583e7652a, 0febed03f, 4ea237e84, 6ed8a3638, 1dc0ca1b2, 47e831863, d762f4f91,
   d431fbf07).
 
 - Gemma 4 E2B steht im Register zu einer Probelesung, nicht angeboten; Gemma 4
@@ -407,6 +481,36 @@ Commit-Historie nachweisbar.
 
 ### Behoben
 
+- Pfad-Validierung für Geräte-, Lauf- und Knoten-Kennungen im Laufspeicher (28.12.): `POST /api/canvas/execute-stream`, `canvas_recorder` und `pipeline_recorder` erzwingen für `device_id`, Lauf- und Knoten-Kennungen jeweils genau einen einzelnen Ordnernamen (`one_folder`), sodass präparierte Anfragen keine Verzeichnisse außerhalb des Laufspeichers anlegen oder löschen können (928b4208d, 429a33747).
+
+- FLUX.2 [dev] im Canvas eindeutig über ComfyUI angeboten und FP8-Loader/Entladen behoben (26./28.12.): Die fehlerhafte Diffusers-Fassung (`flux2_diffusers`) erhält `offered_on_canvas: false` und erscheint nicht mehr doppelt neben der funktionierenden ComfyUI-Variante im Auswahlfenster des Canvas (gespeicherte Boards bleiben lesbar). Im GPU-Dienst setzt der FP8-Ladezweig `bf16` als Rechendatentyp für Textencoder und Transformer, und `unload_model` sammelt Referenzzyklen vor dem Leeren des CUDA-Caches (8d0173bbc, 880af8a0e).
+
+- Härtung des lokalen Sprachmodell-Ladens in ComfyUI (24.12.): Das Laden lokaler Sprachmodelle (`_local_llm._build`) schließt das VRAM-Ausnahmefenster zwischen Gewichteladen und Ankündigung auf der Karte, liest Tokenizer und Prozessor vor den Gewichten, bindet das Laden auf CUDA an den Gerätekontext, akzeptiert vorquantisierte torchao-Checkpoints und hält das Transformers-Ladeprotokoll während des Baus auf Warnstufe; begleitende GPU-freie Tests sind ergänzt (24232db63, 95f4511ea, 473467ecc).
+
+- Abdeckungskarte der Safety-Prüfungen vervollständigt (26.12.): Die fehlenden Deklarationen in `devserver/tests/test_safety_coverage_map.py` für die 3D-Studio-Videoroute (`scene3d_routes.py:film` / `_run_film`, Anfragefeld `film`) und die PDF-Dokumentationsroute (`static_routes.py:serve_doc_pdf`) sind nachgetragen; alle 28 Prüfungen der Abdeckungskarte bestehen (00819f764).
+
+- Modellkarten im Flow nach Serverstart verlässlich (23.12.): `PipelineExecutor.ensure_ready` lädt einmal unter einer Sperre, bevor die Routen den Executor freigeben, sodass Modellkarten direkt nach einem Neustart nicht mehr leer bleiben. Fehlen Chunk-Werte, zeigt die Karte den vollen Modellnamen mit Hersteller, Jahr und Offenheit aus der Modellschicht; Modellreihen nennen ihre Jahre und jede vorkommende Offenheitsstufe, und p5.js- sowie Tone.js-Karten benennen das Code-erzeugende Modell (e28608f03, 2bfca33f6, c75a41dd1).
+
+- Latent Lab ohne pauschale VRAM-Sperre (08.12.): Attention Cartography und Dimension Explorer lassen sich auf Karten unter 40 GB wieder öffnen und auf dem ComfyUI-Weg ausführen; die Diffusers-Prüfung bleibt bestehen. Der Überblick erhält Abstand und das Haus-Zeichen (0a733414d).
+
+- Dimension Explorer überträgt B vollständig (08.12.): Eine ausgewählte Dimension wird an allen vom Modell gelesenen Positionen und in der betroffenen Spalte des gepoolten CLIP-Vektors übertragen. Mit allen Dimensionen entspricht das Ergebnis bitgenau B statt weiterhin A zu enthalten (c6a0613d1).
+
+- Flow-Boxen unter der Knotenleiste (08.12.): Prompt-Interception- und Prompt-Adaption-Boxen werden mindestens sechzehn Weltpunkte unter der höchsten Knotenleiste abgelegt. Ziehvorgänge markieren keine Beschriftungen der Leiste oder Karten mehr (4d8daf685).
+
+- Lokale Sprachmodelle ohne cudaMallocAsync-Poolüberschuss (10.12.): Quantisierte Modellgewichte werden zunächst im RAM aufgebaut und anschließend auf die Karte übertragen. Unvollständige Quantisierungen werden abgelehnt, und die Platzprüfung verwendet den tatsächlich verfügbaren statt des nur von ComfyUI gemeldeten Speichers (40cd35cfc).
+
+- Safety-Module konsistent beim Start geladen (11.12.): Safety-Klassifikator und Bildprüfung werden beim Backend-Start zusammen mit der aktuellen Konfiguration eingelesen. Ein später erster Sicherheitscheck kann dadurch nicht mehr neue Module mit veralteter Konfiguration kombinieren (e6fd5cf88).
+
+- Modellanzeige zurück in der Latent-Lab-Leiste (11.12.): Das laufende Modell und sein Ausführungsort stehen wieder in der oberen Leiste; der zusätzliche Chip unten rechts und die Anzeige in der Favoritenleiste entfallen (b9251c488).
+
+- Gesendeter Prompt bleibt im Lauf erhalten (12.12.): Contesting, Together und die Bildvergleiche speichern einen ohne `input_text` gesendeten Prompt als eigene Entität `sent_prompt`. Favoriten, Kartenrückseiten und das Ziehen in andere Flächen verwenden ihn wieder (42f691107).
+
+- HeartMuLa- und VRAM-Aufräumarbeiten (13.12.): HeartMuLa gibt statische KV-Caches und kausale Masken nach einem Lauf frei. Auf Einzelkarten bis 40 GiB kann ein untätiger lokaler Safety-Klassifikator vor einer Speicherablehnung entladen werden; aktive Prüfungen bleiben unangetastet. ComfyUI-Evictions werden bis zum benötigten Freiraum weiterverfolgt, und Re-enactment meldet strukturierte Stationsfehler (d40bda362, 26c448823).
+
+- Läufe direkt am Start-Icon stoppen (14./18.12.): Zahlreiche Latent-Lab-, Vergleichs-, Chat-, Stimmen-, Trainings- und Canvas-Flächen können ihren eigenen Lauf über das Start-Icon abbrechen. Das Schließen eines Streams beendet auch die Arbeit bei ComfyUI beziehungsweise dem GPU-Dienst; ein Abbruch wird nicht als Fehler gewertet. In Flow wirkt der Stopp bereits während Prüfung und Übersetzung nach spätestens einem halben Sekunden-Frame, und die Startbox zeigt danach wieder das Dreieck (730d0ee70, ff6c0ad0e, dfde00de5, ecc585d11, 7ded1a25f, f14b5011a, 25738f6e8, 533df9944, 3f4a8ceb1, 1e2ec7504, c61b9150e, f6bb5db13, bb187d173, 693a02746).
+
+- 3D-Erzeugung und 3D-Karten (15.12.): Together und Contesting erzeugen zunächst ein Bild und daraus das 3D-Objekt. Ihre Karten zeigen das Objekt drehbar an; auf Flow liegt ebenfalls das Modell statt eines flachen Vorschaubilds auf dem Tisch (d8042c1de, eeb51d1d6).
+
 - Die Prüfung vor einem LoRA-Training verlangt den Bedarf der Karte, auf der
   der Lauf läuft — 22 GB freier Grafikspeicher auf Karten unter 40 GB
   Gesamtspeicher, 35 GB ab 40 GB — statt der pauschalen 50 GB, die eine
@@ -517,7 +621,7 @@ Commit-Historie nachweisbar.
 
 - ComfyUI: das erste Wort hinter der Zeile wird nicht zurückgenommen, und
   Klammern in einem Wort bleiben darin; die Vektor-Spitze einer Achse ist 5,
-  die höchste Zahl, bei der keine Achse kollabierte (6c96a0a0a, adc304788).
+  die höchste Zahl, bei der keine Achse kollabierte (6c96a060a, adc304788).
 
 - Die Karte wird für den Key/Value-Cache gebucht, den ein Lauf füllt, nicht
   für sein Fenster (39263ca27).
@@ -595,7 +699,7 @@ Commit-Historie nachweisbar.
 
 - Der Flow: ein leerer aktiver Kreis liest nichts, und das Material außerhalb
   liegt bereit (df9833d1d); die Station, an der ein Lauf wartet, dreht den
-  Ring und zeigt ihre Sekunden hell (b5b4a4cd36); die Warteschlangen-Position
+  Ring und zeigt ihre Sekunden hell (5b4a4cd36); die Warteschlangen-Position
   ist die Hauptzeile der Inferenz-Station (a26eb2478); ein Feld, das auf seine
   Übersetzung oder seine Perspektive wartet, zeigt den Ring (888b820b4); ein
   LoRA, das das gewählte Modell nicht lädt, ist ausgegraut und sagt, mit
@@ -889,9 +993,9 @@ Commit-Historie nachweisbar.
   auch auf dem Workflow-Chunk-Weg hoch, mit derselben Funktion wie die übrigen
   Bildeingänge (4168aa0d).
 
-## Geplante Releases
+## Releases
 
 - `v2.0.0-beta.1` — 2026-10-01
-- `v2.0.0-beta.2` — 2026-11-02
-- `v2.0.0` — 2026-12-15 (Finale Version zum Projektende; danach nur Fixes
-  bis 31.12.2026)
+- `v2.0.0-beta.2` — entfallen (direkter Kurs auf `v2.0.0`)
+- `v2.0.0` — 2026-12-28 (Finale Version zum Projektende; danach nur noch kritische
+  Fixes bis 31.12.2026)

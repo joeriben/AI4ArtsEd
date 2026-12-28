@@ -161,6 +161,7 @@ def create_course():
     if together_profile not in _TOGETHER_PROFILES:
         return jsonify({"error": f"together_profile must be one of {sorted(_TOGETHER_PROFILES)}"}), 400
 
+
     db = SessionLocal()
     course = Course(
         name=name,

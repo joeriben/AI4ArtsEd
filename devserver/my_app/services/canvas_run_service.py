@@ -15,16 +15,23 @@ Why this exists (the failure class it fixes):
       2. appended to events.jsonl in the recorder run folder (one JSON line per
          event, with a running index) — so the event history is restart-fest
          READABLE, and
-    the coarse job state (running/complete/error/interrupted + last event index)
-    is written to status.json in the same folder via an ATOMIC write.
+    the coarse job state (running/complete/error/cancelled/interrupted + last
+    event index) is written to status.json in the same folder via an ATOMIC write.
 
     The SSE route becomes a TAIL over this: a reader can attach at any event
     index (?after=<n> / Last-Event-ID), replay what it missed from the buffer
     (or from events.jsonl if the job left memory), then follow live. Reconnect
     is therefore lossless within a live process.
 
-    The executor itself (canvas_executor.CanvasWorkflowExecutor) is UNCHANGED —
-    this is only the execution shell around it.
+    The executor itself (canvas_executor.CanvasWorkflowExecutor) knows nothing of
+    jobs, events or readers — this is only the execution shell around it.
+
+A reader that leaves does not stop a run; whoever owns it does (cancel_run,
+UCD-965, 2026-12-28). The worker runs under the run's own id
+(generation_abort.ended_when_its_reader_leaves), so the stop reaches what the
+run has on the card, at ComfyUI and at the GPU service, and the executor starts
+no further node. A stopped run ends with the event and the state `cancelled`,
+which is no error: it carries what had finished before the stop.
 
 Scope note (Auftrag D1): a torn run is recovered as PARTIAL (finished nodes are
     on disk, reachable via /api/media/image/<run_id>). This service does NOT
@@ -46,6 +53,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from my_app.services import generation_abort
 from my_app.services.canvas_executor import CanvasWorkflowExecutor
 from my_app.services.canvas_recorder import get_canvas_recorder, cleanup_canvas_recorder
 from my_app.services.pipeline_recorder import generate_run_id
@@ -58,7 +66,11 @@ EVENTS_FILENAME = "events.jsonl"
 STATUS_FILENAME = "status.json"
 
 # Terminal job states. Once a job reaches one of these, no more live events come.
-TERMINAL_STATES = {"complete", "error", "interrupted"}
+TERMINAL_STATES = {"complete", "error", "cancelled", "interrupted"}
+
+# The events a run ends with. `interrupted` is a state only: nobody was left to
+# publish an event for it.
+TERMINAL_EVENTS = ("complete", "error", "cancelled")
 
 # Cap the in-memory event buffer per run so a pathological graph can't grow it
 # without bound. events.jsonl on disk stays complete regardless; a reader that
@@ -68,13 +80,15 @@ MAX_BUFFER_EVENTS = 5000
 # ── registry ─────────────────────────────────────────────────────────────────
 
 # run_id -> job dict. Guarded by _JOBS_LOCK.
-#   state:        running | complete | error | interrupted
+#   state:        running | complete | error | cancelled | interrupted
 #   events:       List[dict]  (ring buffer; each event has "_i": running index)
 #   n_events:     int         (total events ever produced == next index)
 #   cond:         threading.Condition  (bound to _JOBS_LOCK; notified per event)
 #   run_folder:   str
 #   error:        Optional[str]
 #   started_at / finished_at: iso strings
+#   executor:     the run's CanvasWorkflowExecutor once the worker has made it
+#   publishing:   threading.Lock (one event at a time; see _publishing_lock)
 _JOBS: Dict[str, Dict[str, Any]] = {}
 _JOBS_LOCK = threading.Lock()
 _JOBS_COND = threading.Condition(_JOBS_LOCK)
@@ -166,13 +180,46 @@ def _read_events_file(run_folder: Path, after: int = -1) -> List[Dict[str, Any]]
 
 # ── event publishing ─────────────────────────────────────────────────────────
 
+def _publishing_lock(run_id: str) -> Optional[threading.Lock]:
+    """The lock one event of this run is published under, None for an unknown run.
+
+    The worker publishes, and so does the request that stops the run. Without
+    it both could take the same running index, or the worker's status write
+    could land on disk after the stop's.
+    """
+    with _JOBS_COND:
+        job = _JOBS.get(run_id)
+        return None if job is None else job.setdefault("publishing", threading.Lock())
+
+
+def _has_ended(run_id: str) -> bool:
+    with _JOBS_COND:
+        job = _JOBS.get(run_id)
+        return job is None or job["state"] in TERMINAL_STATES
+
+
 def _publish(run_id: str, event_type: str, data: Dict[str, Any],
-             state: Optional[str] = None, error: Optional[str] = None) -> None:
+             state: Optional[str] = None, error: Optional[str] = None) -> bool:
+    """Publish one event of the run, unless the run has ended. Returns whether
+    it was published: a run ends once, and nothing follows its terminal event,
+    whichever of the worker and the stop comes second."""
+    publishing = _publishing_lock(run_id)
+    if publishing is None:
+        return False
+    with publishing:
+        if _has_ended(run_id):
+            return False
+        _publish_locked(run_id, event_type, data, state=state, error=error)
+        return True
+
+
+def _publish_locked(run_id: str, event_type: str, data: Dict[str, Any],
+                    state: Optional[str] = None, error: Optional[str] = None) -> None:
     """Assign a running index, append to the in-memory buffer AND events.jsonl,
-    then notify readers. Called only from the worker thread.
+    then notify readers. Called by _publish, under the run's publishing lock.
 
     If `state` is given, the job state transition happens in the SAME critical
-    section as the buffer append — so for a terminal event (complete/error) there
+    section as the buffer append — so for a terminal event (TERMINAL_EVENTS) there
     is no window where state is terminal but the event isn't yet buffered. This
     is what lets a reader break on the terminal state without ever missing the
     terminal event, and guarantees status.json (written here) is consistent the
@@ -237,23 +284,28 @@ def _publish(run_id: str, event_type: str, data: Dict[str, Any],
 
 def _set_state(run_id: str, state: str, error: Optional[str] = None) -> None:
     """Transition job state (no event), persist status.json atomically, wake
-    readers. Used for non-terminal transitions like 'running'."""
-    with _JOBS_COND:
-        job = _JOBS.get(run_id)
-        if job is None:
-            return
-        job["state"] = state
-        if error is not None:
-            job["error"] = error
-        if state in TERMINAL_STATES and not job.get("finished_at"):
-            job["finished_at"] = _now()
-        n_events = job["n_events"]
-        run_folder = Path(job["run_folder"])
-        started_at = job.get("started_at")
-        finished_at = job.get("finished_at")
-        _JOBS_COND.notify_all()
-    _write_status_file(run_folder, state, n_events, error=error,
-                       started_at=started_at, finished_at=finished_at)
+    readers. Used for non-terminal transitions like 'running'. A run that has
+    ended keeps its state: one stopped before its worker began is not running."""
+    publishing = _publishing_lock(run_id)
+    if publishing is None:
+        return
+    with publishing:
+        with _JOBS_COND:
+            job = _JOBS.get(run_id)
+            if job is None or job["state"] in TERMINAL_STATES:
+                return
+            job["state"] = state
+            if error is not None:
+                job["error"] = error
+            if state in TERMINAL_STATES and not job.get("finished_at"):
+                job["finished_at"] = _now()
+            n_events = job["n_events"]
+            run_folder = Path(job["run_folder"])
+            started_at = job.get("started_at")
+            finished_at = job.get("finished_at")
+            _JOBS_COND.notify_all()
+        _write_status_file(run_folder, state, n_events, error=error,
+                           started_at=started_at, finished_at=finished_at)
 
 
 # ── worker ───────────────────────────────────────────────────────────────────
@@ -261,9 +313,10 @@ def _set_state(run_id: str, state: str, error: Optional[str] = None) -> None:
 def _worker(run_id: str, nodes: list, connections: list,
             device_id: Optional[str], app: Any, safety_level: str,
             lang: Optional[str] = None) -> None:
-    """Drive the (unchanged) executor, publishing every event. Runs in a daemon
-    thread. Emits a synthetic 'complete' or 'error' terminal event so readers —
-    live or reconnecting — always see an explicit end."""
+    """Drive the executor, publishing every event. Runs in a daemon thread.
+    Emits a synthetic 'complete' or 'error' terminal event so readers — live or
+    reconnecting — always see an explicit end. A run that was stopped ends with
+    'cancelled' instead, which cancel_run publishes the moment it is asked."""
     ctx = app.app_context() if app is not None else None
     if ctx is not None:
         ctx.push()
@@ -288,11 +341,27 @@ def _worker(run_id: str, nodes: list, connections: list,
             lang=lang,
         )
 
+        with _JOBS_COND:
+            job["executor"] = executor
+
         _set_state(run_id, "running")
-        for event_type, event_data in executor.execute_with_events():
-            _publish(run_id, event_type, event_data)
+        # The work runs under the run's own id, so that a stop finds it: the
+        # watcher takes the mark cancel_run sets and ends what the run holds at
+        # ComfyUI and at the GPU service. Nobody's leaving is watched here.
+        with generation_abort.ended_when_its_reader_leaves(
+                None, kind="canvas", label="CANVAS-RUN", run_id=run_id,
+                gpu_service=True):
+            for event_type, event_data in executor.execute_with_events():
+                _publish(run_id, event_type, event_data)
 
         result = executor.get_result()
+        if result.get("stopped") or _has_ended(run_id):
+            # Not a failure and not complete. Published already by cancel_run,
+            # unless the stop's own request has not come to it yet.
+            _publish_cancelled(run_id)
+            cleanup_canvas_recorder(run_id)
+            logger.info("[CANVAS-RUN] %s was stopped; its work ended with it", run_id)
+            return
         if not result.get("success"):
             err = result.get("error", "Unknown error")
             # A failed run leaves a record too, and it is the SAME record the
@@ -340,8 +409,53 @@ def _worker(run_id: str, nodes: list, connections: list,
         except Exception:
             pass
     finally:
+        # Only the stop of a run that has not ended asks for the executor.
+        with _JOBS_COND:
+            _JOBS.get(run_id, {}).pop("executor", None)
         if ctx is not None:
             ctx.pop()
+
+
+# ── the stop ─────────────────────────────────────────────────────────────────
+
+def _publish_cancelled(run_id: str) -> None:
+    """End the run as stopped, with what had finished until now."""
+    with _JOBS_COND:
+        job = _JOBS.get(run_id)
+        if job is None:
+            return
+        executor = job.get("executor")
+        run_folder = job["run_folder"]
+    # No executor yet: the stop came before the worker had made one.
+    so_far = executor.result_so_far() if executor is not None else {}
+    _publish(run_id, "cancelled", {
+        # A node still waiting for a text or a picture has not finished.
+        "results": {node_id: res for node_id, res in so_far.get("results", {}).items()
+                    if not (isinstance(res, dict) and res.get("status") == "waiting")},
+        "collectorOutput": so_far.get("collector_items", []),
+        "cardMeta": so_far.get("card_meta", {}),
+        "executionOrder": so_far.get("execution_trace", []),
+        "exportPath": run_folder,
+        "run_id": run_id,
+    }, state="cancelled")
+
+
+def cancel_run(run_id: str) -> Dict[str, Any]:
+    """Stop a run, and answer its status (get_status).
+
+    The run is marked first, which is what the work on the card and the
+    executor read, and ends as `cancelled` at once: its reader is told now,
+    not when the interrupted node has let go of the card. What the run was
+    computing comes back to nobody. A run that has ended, or has left memory,
+    is answered as it is and marked for nothing.
+
+    Whose run it is, the caller has asked (routes/canvas_routes.py).
+    """
+    if not _has_ended(run_id):
+        generation_abort.mark(run_id)
+        _publish_cancelled(run_id)
+        logger.info("[CANVAS-RUN] %s: stop requested", run_id)
+    return get_status(run_id)
 
 
 # ── public API ───────────────────────────────────────────────────────────────
@@ -447,7 +561,7 @@ def iter_events(run_id: str, after: int = -1, timeout: float = 300.0,
                 yield rec
                 last = rec["_i"]
 
-    # We end on the first terminal-TYPE event we actually yield (complete/error),
+    # We end on the first terminal-TYPE event we actually yield (TERMINAL_EVENTS),
     # not merely on job["state"] flipping terminal. This decouples the stream end
     # from the status-file write ordering: the worker writes status.json to its
     # terminal value BEFORE publishing the terminal event, so a reader that has
@@ -479,7 +593,7 @@ def iter_events(run_id: str, after: int = -1, timeout: float = 300.0,
             if rec["_i"] > last:
                 last = rec["_i"]
                 yield rec
-                if rec["type"] in ("complete", "error"):
+                if rec["type"] in TERMINAL_EVENTS:
                     saw_terminal = True
                     break
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { CanvasNode, CollectorOutputItem, LLMModelSummary, RandomPromptPreset, PhotoFilmType, ModelAdaptionPreset, InterceptionPreset } from '@/types/canvas'
@@ -1431,12 +1432,14 @@ const nodeHeight = computed(() => {
           </template>
           <!-- Media preview (image/video) -->
           <template v-else-if="typeof executionResult.output === 'object' && (executionResult.output as any)?.url">
-            <img
-              v-if="(executionResult.output as any).media_type === 'image' || !(executionResult.output as any).media_type"
-              :src="(executionResult.output as any).url"
-              class="preview-image"
-              :alt="$t('canvas.stage.display.imageAlt')"
-            />
+            <template v-if="(executionResult.output as any).media_type === 'image' || !(executionResult.output as any).media_type">
+              <img
+                :src="(executionResult.output as any).url"
+                class="preview-image"
+                :alt="$t('canvas.stage.display.imageAlt')"
+              />
+              <AiSign :src="(executionResult.output as any).url" />
+            </template>
             <div v-else class="preview-media-info">
               {{ (executionResult.output as any).media_type }}: {{ (executionResult.output as any).url }}
             </div>
@@ -2100,6 +2103,7 @@ const nodeHeight = computed(() => {
 /* Display node info */
 /* Preview node inline display */
 .preview-content {
+  position: relative;
   padding: 0.5rem;
   background: rgba(16, 185, 129, 0.1);
   border-radius: 4px;

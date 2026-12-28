@@ -170,8 +170,9 @@ ailit_mapping:
   beyond_framework_en: 'the framework''s expectations assume that how an AI system works can be described,
     and its Engage 2 examples have learners describe it. Here the description is attempted and fails at the
     level of the dimension, on purpose, with the whole table on screen; what remains is the experience of
-    a way of working that functions and has no names in it, and the protocol of having tried. The Latent Lab''s
-    own purpose in the Help names it: "to explore the in-between spaces of an AI that are never shown", "to
-    open the black box a little". The framework has no competence for the experience of opacity and none for
+    a way of working that functions and has no names in it, and the protocol of having tried. On the surface''s SSoT entry
+    (header-anchored Quick Guide and directory entry), ranked vector differences between two prompts are
+    transferred by range while dimension identifiers such as `d1478` carry no semantic labels and denote only
+    internal coordinates of the respective encoder. The framework has no competence for the experience of opacity and none for
     failure as a form of knowledge; this instrument is built on both.'
   non_fits_en: Engage 1, 3, 4, 5, 6, 7, Manage 1–4, Shape 1, 3, 4, Create 1–4.

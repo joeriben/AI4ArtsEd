@@ -58,7 +58,12 @@ const newPlace = () => fetch(`${baseUrl}/api/__test__/new-place`, { method: 'POS
 
 async function newPage(locale, [width, height]) {
   const context = await browser.newContext({ viewport: { width, height } })
-  await context.addInitScript((lang) => localStorage.setItem('ai4artsed_language', lang), locale)
+  // On a page not seen before, help opens its window over it by itself.
+  const seen = ['/together', ...(spec.instruments ?? []).map((slug) => `/latent-lab/${slug}`)]
+  await context.addInitScript(([lang, pages]) => {
+    localStorage.setItem('ai4artsed_language', lang)
+    localStorage.setItem('ai4artsed_page_address_seen', JSON.stringify(pages))
+  }, [locale, seen])
   return { context, page: await context.newPage() }
 }
 

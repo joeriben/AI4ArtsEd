@@ -41,6 +41,22 @@ CURRENT_OUTPUT_CONFIG: contextvars.ContextVar[Optional[str]] = contextvars.Conte
     "ai4artsed_current_output_config", default=None
 )
 
+# The size and length chosen for this run (services/run_choices.variant_of), ''
+# for the model's own. A 2k picture takes several times as long as a 1k one of
+# the same config, and the gate times the two apart by it.
+CURRENT_RUN_VARIANT: contextvars.ContextVar[str] = contextvars.ContextVar(
+    "ai4artsed_current_run_variant", default=""
+)
+VARIANT_MARK = " @ "
+
+
+def current_workload() -> str:
+    """The key the gate times this run under: its output config, and what was
+    chosen for it."""
+    config, variant = CURRENT_OUTPUT_CONFIG.get() or "", CURRENT_RUN_VARIANT.get()
+    return f"{config}{VARIANT_MARK}{variant}" if config and variant else config
+
+
 # Optional caller device identifier for per-seat `/generation-progress` scoping.
 CURRENT_DEVICE_ID: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
     "ai4artsed_current_device_id", default=None
@@ -93,6 +109,26 @@ def is_aborted(run_id: Optional[str]) -> bool:
 def current_run_aborted() -> bool:
     """True if the run this context belongs to was cancelled."""
     return is_aborted(CURRENT_RUN_ID.get())
+
+
+class RunStopped(Exception):
+    """The run this work belongs to was stopped. Nothing broke."""
+
+    def __init__(self):
+        super().__init__("the run was stopped")
+
+
+def end_if_stopped() -> None:
+    """Raise `RunStopped` where the run of this context was cancelled.
+
+    For work the watcher below cannot reach, because it is no prompt at
+    ComfyUI and no run at the GPU service: a synthesiser on the CPU, a program
+    of its own, a worker in another environment (UCD-965, 2026-12-28). Such
+    work asks here between its steps and ends itself. Outside a run, and in a
+    run nobody can stop, this is a lookup and nothing else.
+    """
+    if current_run_aborted():
+        raise RunStopped()
 
 
 # The prompts ComfyUI holds for a run right now, by run id. The streaming

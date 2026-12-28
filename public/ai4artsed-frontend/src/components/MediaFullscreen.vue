@@ -101,6 +101,12 @@
               class="mfs-model"
               @wheel.capture="onWheel"
             ></model-viewer>
+            <AiSign
+              v-if="kind !== 'code' && src"
+              :key="kind"
+              :src="src"
+              :at="kind === 'audio' ? 'above' : 'medium'"
+            />
           </div>
 
           <aside v-if="back" ref="panel" class="mfs-panel">
@@ -170,6 +176,7 @@ function pop(fn: () => void) {
 </script>
 
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
 import {
   Comment,
   Fragment,

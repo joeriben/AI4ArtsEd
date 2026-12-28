@@ -3,7 +3,7 @@
  * (devserver/my_app/lab/password_policy.py, `Refusal`), the blocklist that is
  * missing on the server, the budget of the address, or two entries that
  * differ. Used where a password is set: views/PasswordLinkView.vue and
- * views/AccountView.vue.
+ * components/LeaderSettings.vue.
  */
 import type { PasswordRefusal } from '@/services/labApi'
 

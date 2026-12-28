@@ -235,9 +235,10 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      // "My area" until 2026-12-23: its content is the tab "Settings" of the
+      // course leader area (components/LeaderSettings.vue).
       path: '/account',
-      name: 'account',
-      component: () => import('../views/AccountView.vue'),
+      redirect: '/educator',
     },
     {
       path: '/educator',
@@ -285,11 +286,11 @@ router.beforeEach(async (to, from, next) => {
   }
   const requiredRole = to.meta.requiresRole as 'educator' | 'admin' | undefined
   if (requiredRole === 'educator' && !auth.isEducator) {
-    next({ name: 'account' })
+    next('/')
     return
   }
   if (requiredRole === 'admin' && !auth.isAdmin) {
-    next({ name: 'account' })
+    next('/')
     return
   }
   next()

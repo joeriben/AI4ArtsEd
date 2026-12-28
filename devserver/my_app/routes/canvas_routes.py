@@ -110,6 +110,18 @@ def _canvas_run_withheld(run_id: str) -> bool:
     return metadata is None or not can_read_run(run_id, metadata)
 
 
+def _canvas_run_not_theirs(run_id: str) -> bool:
+    """Whether whoever asks may not stop the canvas run: the same question as
+    above for a change (run_scope.can_mutate_run). A kept result that others
+    may open does not let them stop the run it came from."""
+    from my_app.services import canvas_run_service
+    from my_app.services.run_scope import can_mutate_run
+    found, metadata = canvas_run_service.owner_record(run_id)
+    if not found:
+        return False
+    return metadata is None or not can_mutate_run(metadata)
+
+
 def _get_schemas_path() -> Path:
     """Get the schemas directory path"""
     # Navigate from routes to devserver/schemas
@@ -627,7 +639,7 @@ def execute_workflow_stream():
 
     Architecture (canvas-partial-recovery): the run no longer lives inside this
     request generator. It is started as a background job (canvas_run_service),
-    which drives the UNCHANGED CanvasWorkflowExecutor on a daemon thread and
+    which drives the CanvasWorkflowExecutor on a daemon thread and
     persists every event to events.jsonl + a status.json in the recorder run
     folder. This request is a TAIL over that job's event stream. If the client
     reconnects (GET variant below with ?after=<n>), it replays what it missed —
@@ -642,6 +654,8 @@ def execute_workflow_stream():
     - progress: {node_id, node_type, status, message} - Node starts executing.
     - node_complete: {node_id, node_type, output_preview} - Node finished.
     - complete: {results, collectorOutput, executionOrder, exportPath, run_id}.
+    - cancelled: the same keys, with what had finished before the run was
+                 stopped (cancel_canvas_run below). Not an error.
     - error: {message} - Error occurred.
 
     The board passes the intake first (canvas_executor.board_intake), on the
@@ -822,7 +836,7 @@ def reconnect_workflow_stream(run_id: str):
 @canvas_bp.route('/api/canvas/runs/<run_id>/status', methods=['GET'])
 def get_canvas_run_status(run_id: str):
     """Cheap status snapshot for polling: state (running|complete|error|
-    interrupted|unknown) + last event index. Reads the live registry, then
+    cancelled|interrupted|unknown) + last event index. Reads the live registry, then
     status.json on disk, then 'unknown'."""
     from my_app.services import canvas_run_service
     if not _RUN_ID_RE.match(run_id or ''):
@@ -830,6 +844,24 @@ def get_canvas_run_status(run_id: str):
     if _canvas_run_withheld(run_id):
         return jsonify({'error': 'Forbidden'}), 403
     return jsonify(canvas_run_service.get_status(run_id))
+
+
+@canvas_bp.route('/api/canvas/runs/<run_id>/cancel', methods=['POST'])
+def cancel_canvas_run(run_id: str):
+    """Stop a canvas run (UCD-965, 2026-12-28): what it has on the card ends, no
+    further node starts, and its stream ends with `cancelled` and what had
+    finished until then.
+
+    Answers the run's status, as the route above does. A run that has ended
+    before is answered as it ended: a stop that comes too late is no failure.
+    Only whoever may change the run stops it (services/run_scope.py)."""
+    from my_app.services import canvas_run_service
+    if not _RUN_ID_RE.match(run_id or ''):
+        return jsonify({'error': 'invalid run_id'}), 400
+    if _canvas_run_not_theirs(run_id):
+        return jsonify({'error': 'Forbidden'}), 403
+    status = canvas_run_service.cancel_run(run_id)
+    return jsonify(status), 404 if status['state'] == 'unknown' else 200
 
 
 @canvas_bp.route('/api/canvas/partial/<run_id>', methods=['GET'])

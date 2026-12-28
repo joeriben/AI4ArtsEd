@@ -47,12 +47,6 @@ const turn = chatTurn as unknown as Mock
 
 let wrapper: VueWrapper | undefined
 
-// jsdom lays nothing out: the overlay measures the header band it must keep
-// clear of, and here there is none.
-if (!document.elementsFromPoint) {
-  Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: () => [] })
-}
-
 async function open(path: string) {
   route.path = path
   wrapper = mount(ChatOverlay, {
@@ -118,12 +112,8 @@ describe('ChatOverlay: the message goes out once', () => {
 
 describe('ChatOverlay: who opened it decides the cursor', () => {
   it('leaves the cursor where it is when the page opens help by itself', async () => {
-    const { useSafetyEventStore } = await import('@/stores/safetyEvent')
+    // /x2x-flow has an address, and this machine has not seen it yet.
     await open('/x2x-flow')
-    expect(textarea().exists()).toBe(false)
-    useSafetyEventStore().pendingBlock = { block: { checkpoint: 'intake', field: 'prompt', reason_key: 'pii', reason: 'PII' } }
-    await flushPromises()
-    await nextTick()
     expect(textarea().exists()).toBe(true)
     expect(document.activeElement).not.toBe(textarea().element)
   })
@@ -166,5 +156,41 @@ describe('ChatOverlay: a page that keeps nothing', () => {
     useCurrentSession().updateSession('run_finished_beside_it')
     await flushPromises()
     expect(historyLoads()).toEqual([])
+  })
+})
+
+describe('ChatOverlay: the mask is at home in the header', () => {
+  let place: HTMLElement
+  const overlay = () => (wrapper!.find('.chat-overlay').element as HTMLElement).style
+
+  beforeEach(() => {
+    place = document.createElement('span')
+    place.setAttribute('data-figure-home', '')
+    place.getBoundingClientRect = () => new DOMRect(470, 12, 44, 44)
+    document.body.appendChild(place)
+  })
+  afterEach(() => place.remove())
+
+  it('stands on the place the header keeps for it', async () => {
+    await open('/no-address')
+    expect(overlay().right).toBe(`${window.innerWidth - 514}px`)
+    expect(overlay().bottom).toBe(`${window.innerHeight - 56}px`)
+  })
+
+  it('drops a place that was kept while it rested on the page', async () => {
+    localStorage.setItem('trashy-position', JSON.stringify({ right: 20, bottom: 20 }))
+    await open('/no-address')
+    expect(overlay().right).toBe(`${window.innerWidth - 514}px`)
+    expect(localStorage.getItem('trashy-position')).toBeNull()
+  })
+
+  it('stays where somebody has put it, and goes home on a double click', async () => {
+    localStorage.setItem('help-mask-position', JSON.stringify({ right: 60, bottom: 70 }))
+    await open('/no-address')
+    expect(overlay().right).toBe('60px')
+    expect(overlay().bottom).toBe('70px')
+    await wrapper!.find('.chat-toggle-icon').trigger('dblclick')
+    expect(overlay().right).toBe(`${window.innerWidth - 514}px`)
+    expect(localStorage.getItem('help-mask-position')).toBeNull()
   })
 })

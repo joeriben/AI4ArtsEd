@@ -1,18 +1,18 @@
 <!--
   LabReferences — the research the instrument rests on, as one collapsed list.
 
-  The references are MANDATORY on the instrument itself. The
-  help entry keeps its own copy; it never replaces this one. Four instruments
+  Every instrument that rests on research carries them: they are part of its
+  explanation, and the line at its foot says that they are there. Four instruments
   had lost theirs to the opposite recommendation (Attention Cartography,
   Denoising Archaeology, Representation Engineering, and the two bias surfaces
   carried theirs only as prose), and three carried this same markup as a
   verbatim copy - a parallel structure either way. Registered in
   docs/ELEMENT_STRUCTURE_REGISTRY.md.
 
-  WHERE IT STANDS: at the foot of the preparing column, directly under the
-  `.lab-note`, closed. The note refers in prose ("the sentences come from
-  WinoBias"); the title with its DOI stands HERE: the running text in the
-  explanation box only refers, and the title with its DOI stands underneath.
+  WHERE IT STANDS: at the end of the explanation of the instrument
+  (components/InstrumentNote.vue), which is read in the quick guide. The
+  explanation refers in prose ("the sentences come from WinoBias"); the title
+  with its DOI stands HERE, underneath.
 
   ONLY VALIDATED TITLES. A source whose method the instrument does not actually
   run is removed rather than listed. feature_probing.vue now carries five
@@ -87,7 +87,7 @@ const props = defineProps<{
   storageKey?: string
   /**
    * No disclosure: heading and list, open, for a place that already IS the
-   * container — the `.lab-note` at the foot of the column.
+   * container — the explanation of an instrument (InstrumentNote.vue).
    */
   flat?: boolean
 }>()

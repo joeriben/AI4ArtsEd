@@ -91,15 +91,15 @@
               <p v-if="current" class="tkc-role">{{ roleText(current) }}</p>
             </div>
 
-            <div class="lab-note tkc-note">
-              <p v-for="(ln, i) in NOTE" :key="i" class="tkc-note-line">{{ ln }}</p>
+            <InstrumentNote :label="t('latentLab.textLab.tokens.referencesTitle')">
+              <p v-for="(ln, i) in NOTE" :key="i">{{ ln }}</p>
 
               <LabReferences
                 flat
                 :title="t('latentLab.textLab.tokens.referencesTitle')"
                 :items="REFERENCES"
               />
-            </div>
+            </InstrumentNote>
           </section>
 
           <!-- Rechts: was dabei herauskommt. -->
@@ -188,6 +188,7 @@ import ColumnFold from '@/components/ColumnFold.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import MediaInputBox from '@/components/MediaInputBox.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import { usePromptPresets } from '@/lib/promptPresets'
@@ -738,19 +739,6 @@ const folded = ref(false)
   margin: 2px 0 0;
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.5);
-}
-
-.tkc-note {
-  font-size: 0.82rem;
-  color: rgba(255, 255, 255, 0.6);
-}
-
-.tkc-note-line {
-  margin: 0 0 6px;
-}
-
-.tkc-note-line:last-child {
-  margin-bottom: 0;
 }
 
 .tkc-out {

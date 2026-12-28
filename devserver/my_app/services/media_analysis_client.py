@@ -238,6 +238,32 @@ class MediaAnalysisClient:
         out = self._read("image", path, prompt=prompt or local_media_weights.prompt("image"))
         return None if out is None else str(out.get("analysis") or "")
 
+    def describe_image_stream(self, data: bytes, prompt: Optional[str] = None):
+        """`describe_image`, handed on while it is written (UCD-965): yields
+        what LLMClient.chat_stream yields, ("token", str) ..., then ("done",
+        reason) or ("error", the cause in words).
+
+        Takes the picture's bytes (JPEG) and not a file: they go up to
+        ComfyUI with the prompt and come down with the run, and nothing is
+        written on this side. The reading is ended through its run
+        (generation_abort.ended_when_its_reader_leaves).
+        """
+        from my_app.services import local_media_weights
+        from my_app.services.comfyui_ws_client import upload_name
+        from my_app.services.llm_client import LLMClient
+        try:
+            _alias, model_dir = local_media_weights.reader_dir("image")
+        except KeyError as e:
+            logger.error(f"[ANALYSIS-CLIENT] image: {e}")
+            yield ("error", "No reader is configured for image.")
+            return
+        stored = upload_name("read.jpg")
+        yield from LLMClient.node_text_stream(
+            NODE_CLASS,
+            {"task": "image", "model_name": model_dir, "file": stored,
+             "prompt": prompt or local_media_weights.prompt("image"), "stream": True},
+            "analysis", upload=(data, stored))
+
     def describe_video(self, path: str, prompt: Optional[str] = None) -> Optional[str]:
         """Reading of a video by the table's video reader, frames sampled
         the way the station samples them."""

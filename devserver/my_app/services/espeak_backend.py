@@ -46,6 +46,8 @@ import tempfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+from my_app.services.stoppable_process import run_unless_stopped
+
 logger = logging.getLogger(__name__)
 
 
@@ -215,9 +217,8 @@ class EspeakBackend:
             def _run():
                 # No timeout: this is a synthesis call, and a cap here would
                 # cut an utterance off mid-sentence rather than let it finish.
-                return subprocess.run(
-                    command, input=text.encode("utf-8"),
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                # A run that was stopped takes its program with it.
+                return run_unless_stopped(command, text.encode("utf-8"))
 
             logger.info(f"[ESPEAK] {len(text)} chars | {voice} | {code}")
             process = await asyncio.to_thread(_run)

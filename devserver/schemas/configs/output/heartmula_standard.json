@@ -54,6 +54,9 @@
     ]
   },
   "meta": {
+    "choices": {
+      "seconds": {"steps": [30, 60, 120, 240], "default": 60, "param": "max_audio_length_ms", "per_second": 1000, "longest": true}
+    },
     "stage": "output",
     "backend": "heartmula",
     "backend_type": "heartmula",

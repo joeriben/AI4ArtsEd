@@ -16,7 +16,7 @@ Whose a run is, between the seats and courses of the lab (UCD-591, F1.2).
      may not write into it, a course leader may.
   6. Stopping and controlling what another seat started is refused with 403:
      the generation stop, the controls of a played text, a canvas batch's
-     abort and a canvas run's status, a Parrot recording, a Resona journal,
+     abort and a canvas run's status and stop, a Parrot recording, a Resona journal,
      a scene ingest job and a scene document.
   7. /exports/json/ serves no file at the root of a run folder
      (metadata.json, chat_history.json), to its creator neither; a file in
@@ -513,6 +513,66 @@ def test_a_seat_does_not_read_the_canvas_run_of_its_neighbour(app):
         "started_at": _dt.datetime.now().isoformat(), "finished_at": None}
     _forbidden(seat2.get(f"/api/canvas/runs/{run_id}/status"))
     _ok(seat1.get(f"/api/canvas/runs/{run_id}/status"))
+
+
+def _canvas_job(run_id, scope):
+    canvas_run_service._JOBS[run_id] = {
+        "state": "running", "events": [], "n_events": 0, "recorder": None,
+        "run_folder": "", "owner_scope": scope, "error": None,
+        "started_at": _dt.datetime.now().isoformat(), "finished_at": None}
+
+
+def test_a_canvas_run_is_stopped_by_its_seat_its_leader_and_an_admin_only(app, monkeypatch):
+    """The stop at the canvas's start button (UCD-965): the question every
+    change of a run asks. Refused, it marks nothing and ends nothing."""
+    from my_app.services import generation_abort
+    monkeypatch.setattr(canvas_run_service, "_append_event_file", lambda *a: None)
+    monkeypatch.setattr(canvas_run_service, "_write_status_file", lambda *a, **k: None)
+    course, other = _course("A"), _course("B")
+    seat1, seat2, stranger = _seat(app, course, 1), _seat(app, course, 2), _seat(app, other, 1)
+    leader = _account(app, M.Role.educator, "lead-a", leads=course)
+    other_leader = _account(app, M.Role.educator, "lead-b", leads=other)
+    admin = _account(app, M.Role.admin, "admin")
+    path = "/api/canvas/runs/{}/cancel".format
+
+    run_id = "run_109_aaaaaa"
+    _canvas_job(run_id, _scope_of(seat1))
+    for client in (seat2, stranger, other_leader):
+        _forbidden(client.post(path(run_id)))
+    assert app.test_client().post(path(run_id)).status_code == 401
+    assert canvas_run_service.get_status(run_id)["state"] == "running"
+    assert generation_abort.is_aborted(run_id) is False
+
+    r = seat1.post(path(run_id))
+    _ok(r)
+    assert r.get_json()["state"] == "cancelled"
+    assert generation_abort.is_aborted(run_id) is True
+
+    for number, client in ((110, leader), (111, admin)):
+        _canvas_job(f"run_{number}_aaaaaa", _scope_of(seat1))
+        r = client.post(path(f"run_{number}_aaaaaa"))
+        _ok(r)
+        assert r.get_json()["state"] == "cancelled"
+
+    # A run without an owner on record: a place may not, as with every change.
+    _canvas_job("run_112_aaaaaa", None)
+    _forbidden(seat1.post(path("run_112_aaaaaa")))
+    _ok(leader.post(path("run_112_aaaaaa")))
+
+    _ok(seat1.post(path("run_nowhere_aaaaaa")), 404)
+    assert seat1.post(path("run_a.b")).status_code == 400
+
+
+def test_who_may_open_a_kept_canvas_run_may_not_stop_it(app, monkeypatch):
+    course = _course("A")
+    seat1, seat2 = _seat(app, course, 1), _seat(app, course, 2)
+    run_id = "run_113_aaaaaa"
+    _run(seat1, run_id)
+    _ok(_share(seat1, run_id), 201)
+    _canvas_job(run_id, _scope_of(seat1))
+    _ok(seat2.get(f"/api/canvas/runs/{run_id}/status"))
+    _forbidden(seat2.post(f"/api/canvas/runs/{run_id}/cancel"))
+    assert canvas_run_service.get_status(run_id)["state"] == "running"
 
 
 def test_a_seat_does_not_reach_the_parrot_recording_of_its_neighbour(app, monkeypatch):

@@ -1978,9 +1978,13 @@ class BackendRouter:
                 error=f"Parameter error in {chunk_path.name}: {str(e)}"
             )
         except Exception as e:
-            logger.error(f"[PYTHON-CHUNK] Execution failed: {e}")
-            import traceback
-            traceback.print_exc()
+            from my_app.services.generation_abort import current_run_aborted
+            if current_run_aborted():
+                logger.info(f"[PYTHON-CHUNK] Ended with its run: {e}")
+            else:
+                logger.error(f"[PYTHON-CHUNK] Execution failed: {e}")
+                import traceback
+                traceback.print_exc()
             return BackendResponse(
                 success=False,
                 content="",

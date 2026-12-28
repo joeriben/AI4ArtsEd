@@ -1020,9 +1020,9 @@ def _with_gpu_lease(fn):
             report_node_failure,
         )
         from my_app.services.generation_abort import (
-            CURRENT_OUTPUT_CONFIG,
             CURRENT_RUN_ID,
             current_run_aborted,
+            current_workload,
         )
 
         if current_run_aborted():
@@ -1040,7 +1040,7 @@ def _with_gpu_lease(fn):
             return await fn(target, *args, **kwargs)
 
         run_id = CURRENT_RUN_ID.get() or ""
-        workload = CURRENT_OUTPUT_CONFIG.get() or ""
+        workload = current_workload()
         excluded_nodes: List[str] = []
 
         lease_kwargs: Dict[str, Any] = {

@@ -16,11 +16,13 @@
       playsinline
       preload="metadata"
     />
+    <AiSign :src="url" />
     <span class="bildton-badge">{{ badgeText }}</span>
   </div>
 </template>
 
 <script setup lang="ts">
+import AiSign from '@/components/AiSign.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 

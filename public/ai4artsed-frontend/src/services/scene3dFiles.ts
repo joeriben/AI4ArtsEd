@@ -14,6 +14,8 @@ export interface KeptFile {
   mesh: Blob
   still: Blob
   names: string[]
+  /** Whether a picture or a film somebody brought in stands among them. */
+  own?: boolean
 }
 
 /** An even layer of clouds (lib/scene3dSky.ts). Light is counted as Blender
@@ -65,16 +67,18 @@ export interface SceneFilm {
   video: Blob
   ending: 'mp4' | 'webm'
   names: string[]
+  own?: boolean
 }
 export interface SeenScene extends KeptFile {
   view: SceneView
 }
 
-const formOf = ({ mesh, still, names, view }: KeptFile & { view?: SceneView }, deviceId = '') => {
+const formOf = ({ mesh, still, names, own, view }: KeptFile & { view?: SceneView }, deviceId = '') => {
   const form = new FormData()
   form.append('mesh', mesh, 'scene.glb')
   form.append('still', still, 'scene.jpg')
   form.append('names', names.join(', '))
+  if (own) form.append('own_picture', 'true')
   if (view) form.append('view', JSON.stringify(view))
   if (deviceId) form.append('device_id', deviceId)
   return form
@@ -91,18 +95,21 @@ async function sent(path: string, body: FormData): Promise<Response> {
 export const keepScene = async (kept: KeptFile, deviceId: string): Promise<{ run_id: string; mesh: string; still: string }> =>
   (await sent('keep', formOf(kept, deviceId))).json()
 
-/** The scene as Blender renders it. It waits for the card, hence the stream. */
-export const renderScene = async (seen: SeenScene, deviceId: string) =>
-  (await postStreamedRun<{ run_id: string; image: string }>('/api/flow/scene3d/render', formOf(seen, deviceId), { baseUrl: apiBase() })).data
+/** The scene as Blender renders it. It waits for the card, hence the stream.
+ *  Aborting `signal` ends Blender. */
+export const renderScene = async (seen: SeenScene, deviceId: string, signal?: AbortSignal) =>
+  (await postStreamedRun<{ run_id: string; image: string }>('/api/flow/scene3d/render', formOf(seen, deviceId), { baseUrl: apiBase(), signal })).data
 
 /** The camera travelling through the scene, as a video run. It waits for the
- *  check, which takes the card, hence the stream. */
-export async function keepFilm({ video, ending, names }: SceneFilm, deviceId: string) {
+ *  check, which takes the card, hence the stream. Aborting `signal` ends it: the
+ *  server keeps nothing of a video whose check it ended. */
+export async function keepFilm({ video, ending, names, own }: SceneFilm, deviceId: string, signal?: AbortSignal) {
   const form = new FormData()
   form.append('film', video, `scene.${ending}`)
   form.append('names', names.join(', '))
+  if (own) form.append('own_picture', 'true')
   form.append('device_id', deviceId)
-  return (await postStreamedRun<{ run_id: string; video: string }>('/api/flow/scene3d/film', form, { baseUrl: apiBase() })).data
+  return (await postStreamedRun<{ run_id: string; video: string }>('/api/flow/scene3d/film', form, { baseUrl: apiBase(), signal })).data
 }
 
 /** The scene as a Blender file. */

@@ -9,6 +9,8 @@ OUTPUT_CHUNK wiring in stableaudio_open.json; the engine is stable-audio-tools, 
 Input (from pipeline parameters):
     - TEXT_1: Text prompt (from Stage 2/3 output)
     - SECONDS: Duration in seconds (from output config)
+    - chosen_seconds: Duration chosen at the model chip of the Flow; it holds
+      over the length the adaption wrote and over SECONDS
     - STEPS: Inference steps (from output config, default 8 — SA3 is few-step rectified flow)
     - CFG: Guidance scale (from output config, default 1.0 — guidance is distilled into the model)
     - NEGATIVE_PROMPT: What to avoid (largely inert at CFG≈1.0)
@@ -156,6 +158,7 @@ async def execute(
     TEXT_2: str = None,       # Unused, but pipeline may send it
     NEGATIVE_PROMPT: str = None,
     SECONDS: float = None,    # Duration
+    chosen_seconds: float = None,
     STEPS: int = None,
     CFG: float = None,
     seed: str = None,
@@ -215,7 +218,11 @@ async def execute(
 
     negative_prompt = NEGATIVE_PROMPT if NEGATIVE_PROMPT is not None else DEFAULTS["negative_prompt"]
     duration_seconds = float(SECONDS) if SECONDS is not None else DEFAULTS["duration_seconds"]
-    if asked_seconds is not None:
+    if chosen_seconds is not None:
+        logger.info(f"[CHUNK:stable_audio] {chosen_seconds}s chosen "
+                    f"(the prompt asked for {asked_seconds})")
+        duration_seconds = float(chosen_seconds)
+    elif asked_seconds is not None:
         logger.info(f"[CHUNK:stable_audio] prompt asked for {asked_seconds}s "
                     f"(config said {duration_seconds}s)")
         duration_seconds = asked_seconds

@@ -19,7 +19,7 @@
   it brings nothing of its own where the platform has it: the page skeleton and
   the stage proportion from assets/flow-stage.css (`.lab-page` / `.lab-main` /
   `.lab-stage` / `.lab-work` / `.lab-prep` / `.lab-col` / `.lab-plot` /
-  `.lab-pick-label` / `.lab-prep-err` / `.lab-note`), the square surface around
+  `.lab-pick-label` / `.lab-prep-err`), the square surface around
   the picture (assets/instrument-surface.css), the trigger in the frame's bar
   (components/ShellRun.vue) and the axis with its marks
   (components/MarkedSlider.vue). See docs/ELEMENT_STRUCTURE_REGISTRY.md.
@@ -186,7 +186,7 @@
               </p>
             </template>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.composable.referencesTitle')">
               <h3>{{ t('latentLab.imageLab.tabs.composable.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.composable.noteBody').split('\n\n')"
@@ -197,7 +197,7 @@
                 :title="t('latentLab.composable.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- What came out. One picture, as large as the surface allows, in
@@ -216,7 +216,7 @@
                   :note="resultNote"
                   :is-favorited="isFavorited"
                   @toggle-favorite="toggleFavorite"
-                  @print="printMedia(resultImage ? `data:image/png;base64,${resultImage}` : '')"
+                  @print="printMedia(resultImage ? `data:image/png;base64,${resultImage}` : '', { runId })"
                   @download="downloadResult"
                 />
               </div>
@@ -247,6 +247,7 @@ import { useRunCancel } from '@/composables/useRunCancel'
 import { useLatentLabRecorder, type InstrumentRun } from '@/composables/useLatentLabRecorder'
 import { useInstrumentRuns } from '@/composables/useInstrumentRuns'
 import type { DrawerItem } from '@/components/canvas/OutputDrawer.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useDetailsState } from '@/composables/useDetailsState'
 import { useAppClipboard } from '@/composables/useAppClipboard'

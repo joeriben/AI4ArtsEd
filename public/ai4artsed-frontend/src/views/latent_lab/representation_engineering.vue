@@ -287,13 +287,11 @@
                  and the help keeps its own copy beside that. What stands at
                  the foot of the page as well is an account of the
                  mechanism. -->
-            <!-- What happens here. The platform's `.lab-note` in its own
-                 place: the foot of the preparing column, two sentences, open.
-                 It REFERS to its source in prose, and the title with its DOI
-                 stands IN the box under it, open and not folded away.
-                 What runs past ten lines goes to help rather than growing this
-                 box. -->
-            <aside class="lab-note">
+            <!-- What happens here, in two sentences, read in the quick guide
+                 (InstrumentNote, docs/ELEMENT_STRUCTURE_REGISTRY.md). It
+                 REFERS to its source in prose, and the title with its DOI
+                 stands under it. -->
+            <InstrumentNote :label="t('latentLab.textLab.repeng.referencesTitle')">
               <h3>{{ t('latentLab.textLab.tabs.repeng.label') }}</h3>
               <p>{{ t('latentLab.textLab.repeng.noteBody') }}</p>
               <LabReferences
@@ -301,7 +299,7 @@
                 :title="t('latentLab.textLab.repeng.referencesTitle')"
                 :items="REFERENCES"
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <!-- RIGHT: only what came out. One row per press, NEWEST AT THE TOP
@@ -383,6 +381,7 @@ import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { useRunCancel } from '@/composables/useRunCancel'
 import { useSeedAutomatic, STANDARD_SEED } from '@/composables/useSeedAutomatic'
 import { refusalKeyOf, reportRefusal } from '@/composables/useLabRun'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 
 import MediaInputBox from '@/components/MediaInputBox.vue'

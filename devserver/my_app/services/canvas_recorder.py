@@ -79,7 +79,8 @@ class CanvasRecorder:
         self.user_id = user_id
         self.batch_id = batch_id
         self.batch_index = batch_index
-        self.device_id = device_id or f"canvas_{uuid_module.uuid4().hex[:12]}"
+        from my_app.services.pipeline_recorder import one_folder
+        self.device_id = one_folder(device_id or f"canvas_{uuid_module.uuid4().hex[:12]}")
 
         # Setup folder structure
         if base_path is None:

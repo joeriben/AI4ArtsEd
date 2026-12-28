@@ -145,6 +145,8 @@ def picture(model: bytes, view: dict, client_gone: Optional[threading.Event] = N
     """The scene rendered, as a JPEG."""
     from my_app.services.gpu_lease_client import gpu_lease_sync
     with gpu_lease_sync(kind="blender", model_id="blender", required_mb=REQUIRED_MB, label="3D scene"):
+        if client_gone is not None and client_gone.is_set():
+            raise Stopped  # while it stood in the queue: the turn goes back unused
         return _run(model, view, "picture", "scene.jpg", client_gone)
 
 

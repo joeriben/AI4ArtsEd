@@ -98,7 +98,7 @@
 
         <div v-else>
           <div class="dh">{{ t('surrealizer.flow.dImage') }}</div>
-          <div v-if="primaryOutput" class="imgwrap"><img :src="primaryOutput" alt="" /></div>
+          <div v-if="primaryOutput" class="imgwrap"><img :src="primaryOutput" alt="" /><AiSign :src="primaryOutput" /></div>
           <div v-else class="ph">
             <span v-if="isExecuting">{{ t('surrealizer.flow.running') }} · {{ Math.round(generationProgress) }}%</span>
             <span v-else-if="generationErrorMessage" class="err">{{ generationErrorMessage }}</span>
@@ -120,6 +120,7 @@
 // Rendered both as its own page and inside the Image Lab. Embedded it sits in
 // the lab's page frame, so it must not claim a full viewport of its own.
 defineProps<{ embedded?: boolean }>()
+import AiSign from '@/components/AiSign.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { postDirectRun } from '@/services/directRun'
@@ -494,7 +495,7 @@ onBeforeUnmount(() => {
 .prog { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; margin-top: 12px; }
 .prog .bar { height: 100%; background: #4a9eff; transition: width 0.2s; }
 
-.imgwrap { text-align: center; }
+.imgwrap { position: relative; text-align: center; }
 .imgwrap img { max-width: 100%; max-height: 385px; border-radius: 10px; }
 .ph { height: 200px; border: 1px dashed var(--surface-4); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #7a7a7a; }
 .err { color: #e0568a; }

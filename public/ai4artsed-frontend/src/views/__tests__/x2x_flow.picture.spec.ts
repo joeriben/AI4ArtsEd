@@ -200,3 +200,20 @@ describe('the seed of a run that makes a picture from pictures', () => {
     expect(go('a house by the sea', 'sd35_large', {})).toBe(STANDARD)
   })
 })
+
+describe('the bar of a card', () => {
+  it('names the medium of every card, and leaves a looked-up source to its mark', async () => {
+    const kinds = ['image', 'audio', 'video', '3d', 'code', 'source']
+    vm.$.setupState.items = kinds.map((kind, i) => ({
+      id: `k${i}`, kind, x: 0, y: 0, w: 200, h: 100, src: '/x', text: '',
+      ...(kind === 'source' ? { source: { term: 'Mira' } } : {}),
+    }))
+    await flushPromises()
+    const said = kinds.map(kind => {
+      const name = w.find(`.asm-item[class~="${kind}"] .asm-type`)
+      return name.exists() ? name.text() : ''
+    })
+    const word = (key: string) => i18n.global.t(`x2xFlow.${key}`)
+    expect(said).toEqual([word('mImage'), word('mSound'), word('mVideo'), word('m3d'), word('mCode'), ''])
+  })
+})

@@ -1,7 +1,6 @@
 /**
- * What the Flow hands to the 3D studio: the pictures, videos and 3D models that
- * lie in the zone, by the button of the first box and by the pick behind the 3D
- * icon.
+ * What the Flow hands to the 3D studio, picked behind the 3D icon: the
+ * pictures, videos and 3D models that lie in the zone, and the words.
  *
  * Nothing here reaches a model or the server. The studio itself draws on WebGL,
  * which jsdom has not got: what it is opened with is read here, not shown.
@@ -13,9 +12,11 @@ import i18n from '@/i18n'
 
 const post = vi.hoisted(() => vi.fn())
 vi.mock('@google/model-viewer', () => ({}))
-vi.mock('@/components/Scene3dEditor.vue', () => ({ default: { template: '<i />' } }))
+vi.mock('@/components/Scene3dEditor.vue', () => ({ __esModule: true, default: { template: '<i />' } }))
+vi.mock('@/services/scene3dFiles', async (original) => ({ ...(await original<object>()), keepScene: vi.fn() }))
 vi.mock('@/composables/useLabRun', async (original) => ({ ...(await original<object>()), apiPost: post }))
 
+import { keepScene } from '@/services/scene3dFiles'
 import X2X from '../x2x_flow.vue'
 
 class NoWatcher {
@@ -37,7 +38,8 @@ const COW = { name: 'cow', what: 'a brown cow', size: [2, 1.5, 0.7], count: 1, l
 let w: VueWrapper<any>
 let vm: any
 beforeEach(async () => {
-  setActivePinia(createPinia())
+  const pinia = createPinia()
+  setActivePinia(pinia)
   asked.length = 0
   post.mockReset()
   post.mockResolvedValue({ objects: [COW] })
@@ -53,7 +55,7 @@ beforeEach(async () => {
     asked.push(String(url))
     return { ok: true, status: 200, headers: { get: () => 'application/json' }, json: async () => ({}), text: async () => '{}' }
   }))
-  w = mount(X2X, { global: { plugins: [i18n] } })
+  w = mount(X2X, { global: { plugins: [i18n, pinia] } })
   vm = w.vm
   await flushPromises()
   asked.length = 0
@@ -86,16 +88,24 @@ async function pick() {
   await flushPromises()
 }
 const things = () => vm.scene3dOpen?.things.map((one: any) => [one.src, one.flat])
-const button = () => w.find('.cr-scene')
+/** What the window leaves on closing, as the server answers it. */
+const kept = (replaces: object = {}) => ({ mesh: new Blob(), still: new Blob(), names: ['cow'], replaces })
+const ENTRY = { ...COW, id: 1, found: null, source: '*built', text: 'a cow beside a tree', made: [] }
 
-describe('the button of the first box', () => {
-  it('opens the pictures, videos and 3D models of the zone together', async () => {
-    expect(button().exists()).toBe(false)
+describe('3D studio, picked behind the 3D icon', () => {
+  it('is the one way in: the first box has no button for what lies in the zone', async () => {
     await picture()
-    expect(button().exists()).toBe(true)
     await video()
     await mesh()
-    await button().trigger('click')
+    expect(w.find('.nd.mix button').exists()).toBe(false)
+  })
+
+  it('opens the pictures, videos and 3D models of the zone together', async () => {
+    await picture()
+    await video()
+    await mesh()
+    await pick()
+    await vm.runGenerate()
     expect(things()).toEqual([
       ['/api/media/image/run_0/0', 'image'], ['/api/media/video/run_v', 'video'], ['/api/media/3d/run_m', undefined],
     ])
@@ -103,19 +113,64 @@ describe('the button of the first box', () => {
     expect(vm.scene3dOpen.wanted).toBeUndefined()
   })
 
-  it('is not there for a picture on its way up, one that was refused, or one outside the zone', async () => {
-    const it = await picture({ uploading: true })
-    expect(button().exists()).toBe(false)
-    Object.assign(it, { uploading: false, failed: true })
-    await flushPromises()
-    expect(button().exists()).toBe(false)
+  it('has nothing to open with a picture that was refused, or one outside the zone', async () => {
+    const it = await picture({ failed: true })
+    await pick()
+    expect(vm.canRun).toBe(false)
     Object.assign(it, { failed: false, x: vm.zone.x + 2 * vm.zone.r })
     await flushPromises()
-    expect(button().exists()).toBe(false)
+    expect(vm.canRun).toBe(false)
   })
-})
 
-describe('3D studio, picked behind the 3D icon', () => {
+  it('opens the list the table keeps, in an empty zone too', async () => {
+    await pick()
+    expect(vm.canRun).toBe(false)
+    vm.scene3dList = [ENTRY]
+    await flushPromises()
+    expect(vm.canRun).toBe(true)
+    await vm.runGenerate()
+    expect(things()).toEqual([])
+    expect(vm.scene3dOpen.wanted).toBeUndefined()
+  })
+
+  it('does not split the words again whose list the table keeps', async () => {
+    vm.scene3dList = [ENTRY]
+    await words(ENTRY.text)
+    await pick()
+    await vm.runGenerate()
+    expect(post).not.toHaveBeenCalled()
+    expect(things()).toEqual([])
+    expect(vm.scene3dOpen.wanted).toBeUndefined()
+  })
+
+  it('opens the scene again that was made from the words, and splits other words', async () => {
+    vi.mocked(keepScene).mockResolvedValue({ run_id: 'run_s', mesh: '/api/media/3d/run_s', still: '/s.png' })
+    await words('a cow beside a tree')
+    await pick()
+    await vm.runGenerate()
+    expect(post).toHaveBeenCalledTimes(1)
+    await vm.keepScene3dModel(kept())
+    vm.scene3dOpen = null
+    await flushPromises()
+    await vm.runGenerate()
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(things()).toEqual([['/api/media/3d/run_s', undefined]])
+    // Left once more, its card still knows the words.
+    vi.mocked(keepScene).mockResolvedValue({ run_id: 'run_t', mesh: '/api/media/3d/run_t', still: '/t.png' })
+    await vm.keepScene3dModel(kept({ src: '/api/media/3d/run_s' }))
+    vm.scene3dOpen = null
+    await flushPromises()
+    await vm.runGenerate()
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(things()).toEqual([['/api/media/3d/run_t', undefined]])
+    vm.scene3dOpen = null
+    vm.items.find((one: any) => one.text === 'a cow beside a tree').text = 'a goat'
+    await flushPromises()
+    await vm.runGenerate()
+    expect(post).toHaveBeenCalledTimes(2)
+    expect(vm.scene3dOpen.wanted.text).toBe('a goat')
+  })
+
   it('opens with a picture and a video as they are: nothing is read and nothing is split', async () => {
     await picture()
     await video()

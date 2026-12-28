@@ -26,6 +26,7 @@
       <header v-if="$slots.head" class="ps-head">
         <slot name="head" :player="p" />
       </header>
+      <AiSign :src="p.url" at="row" />
       <audio
         :src="p.url"
         controls
@@ -40,6 +41,7 @@
 </template>
 
 <script setup lang="ts" generic="T extends { id: string | number; url: string }">
+import AiSign from '@/components/AiSign.vue'
 withDefaults(defineProps<{ players: T[]; controlsList?: string }>(), {
   controlsList: 'nodownload',
 })

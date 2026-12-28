@@ -31,6 +31,7 @@ test_local_llm_finite, and the calls that would reach it are recorded.
 
 Run: pytest devserver/tests/test_local_llm_cudamalloc_oom_fix.py -q
 """
+import contextlib
 import gc
 import logging
 import math
@@ -452,3 +453,234 @@ def test_a_card_too_small_after_every_model_left_is_refused_with_what_it_has(poo
         pool.card.room_for(8 * GB, 0, "Some--Model", keep=[kept])
     assert pool.loaded == [kept]
     assert "4.0 GB free after every other model was taken off" in str(e.value)
+
+
+# ---------------------------------------------------------------------------
+# The hardening of the build window (UCD-751 A4 / UCD-752).
+
+def test_a_build_whose_tokenizer_cannot_be_read_fails_before_the_card_is_touched(card, monkeypatch):
+    """M1: the tokenizer is read before the weights and before the room is
+    made, so a build that fails there has taken nothing off the card and
+    read nothing onto it, and its error passes unchanged."""
+    mod, torch = card.mod, card.torch
+    from transformers import AutoTokenizer
+
+    def refuse(path):
+        raise ValueError("no tokenizer in the snapshot")
+
+    monkeypatch.setattr(AutoTokenizer, "from_pretrained", staticmethod(refuse))
+    with torch.inference_mode(), pytest.raises(ValueError) as e:
+        mod._build("Some--Model", as_published=True)
+    assert "no tokenizer in the snapshot" in str(e.value)
+    assert card.order == []
+
+
+def test_a_vision_build_whose_processor_cannot_be_read_fails_before_the_card(card, monkeypatch):
+    """M1: a model with a vision tower reads its processor before its
+    weights; a build that fails there touches nothing on the card."""
+    mod, torch = card.mod, card.torch
+    from transformers import AutoProcessor
+
+    card.config = types.SimpleNamespace(model_type="q", attn_logit_softcapping=None,
+                                        vision_config=object())
+
+    def refuse(path):
+        raise ValueError("no processor in the snapshot")
+
+    monkeypatch.setattr(AutoProcessor, "from_pretrained", staticmethod(refuse))
+    with torch.inference_mode(), pytest.raises(ValueError) as e:
+        mod._build("Some--Model", as_published=True)
+    assert "no processor in the snapshot" in str(e.value)
+    assert card.order == []
+
+
+def test_a_failure_between_the_read_and_the_announcement_lets_the_weights_go(card):
+    """M1: between the read and the announcement the weights sit on the
+    card unregistered; a build that fails there lets them go -- the
+    wrapped tensors released, the pool trimmed -- and nothing of the read
+    survives the traceback while the caller holds the error."""
+    mod, torch = card.mod, card.torch
+    card.plan = _quantised_plan(mod)
+    held = []
+
+    class _Failing(_Model):
+        def eval(self):
+            raise RuntimeError("eval failed")
+
+    def answer():
+        model = _Failing(card.order, torch)
+        held.append(weakref.ref(model))
+        return model, {}
+
+    card.answer = answer
+    with torch.inference_mode(), pytest.raises(RuntimeError) as e:
+        mod._build("Some--Model", as_published=False)
+    assert "eval failed" in str(e.value)
+    assert held[0]() is None                                  # the traceback holds nothing of it
+    steps = _steps(card.order)
+    assert "announce" not in steps
+    assert steps[-4:] == ["release", "gc", "synchronize", "soft_empty_cache"]
+
+
+def test_a_failure_of_the_eos_decode_lets_the_weights_go_before_the_announcement(card, monkeypatch):
+    """M1: the stop tokens are decoded before the model is announced, so a
+    tokenizer that fails there refuses the build with its weights let go
+    and nothing announced to ComfyUI."""
+    mod, torch = card.mod, card.torch
+    from transformers import AutoTokenizer
+
+    def decode(ids):
+        raise RuntimeError("decode failed")
+
+    monkeypatch.setattr(AutoTokenizer, "from_pretrained",
+                        staticmethod(lambda path: types.SimpleNamespace(eos_token_id=0, decode=decode)))
+    card.plan = _quantised_plan(mod)
+    with torch.inference_mode(), pytest.raises(RuntimeError) as e:
+        mod._build("Some--Model", as_published=False)
+    assert "decode failed" in str(e.value)
+    steps = _steps(card.order)
+    assert "announce" not in steps
+    assert steps[-4:] == ["release", "gc", "synchronize", "soft_empty_cache"]
+
+
+def test_the_read_runs_under_the_cards_own_device_context(card, monkeypatch):
+    """H1a: on a CUDA card the read runs under ComfyUI's own device context
+    (cuda_device_context), which sets torch's current device to the card
+    for torchao's quantisation and restores it after the read."""
+    mod, torch = card.mod, card.torch
+    mm = sys.modules["comfy.model_management"]
+
+    @contextlib.contextmanager
+    def cuda_device_context(device):
+        card.order.append(("ctx", str(device)))
+        yield
+        card.order.append(("ctx_exit",))
+
+    monkeypatch.setattr(mm, "cuda_device_context", cuda_device_context, raising=False)
+    card.plan = _quantised_plan(mod)
+    with torch.inference_mode():
+        mod._build("Some--Model", as_published=False)
+    assert _steps(card.order) == ["room_for", "ram_for", "ctx", "from_pretrained", "ctx_exit",
+                                  "gc", "synchronize", "soft_empty_cache", "to", "announce"]
+    assert card.order[2] == ("ctx", "cuda")
+
+
+def test_a_read_on_the_cpu_takes_no_device_context(card, monkeypatch):
+    """H1a: only a CUDA card needs the device context; on the CPU the read
+    runs without one. Where ComfyUI, or a test stub, has no
+    cuda_device_context, the read runs as before (every other test here
+    reads without it)."""
+    mod, torch = card.mod, card.torch
+    mm = sys.modules["comfy.model_management"]
+    monkeypatch.setattr(mm, "get_torch_device", lambda: torch.device("cpu"))
+    monkeypatch.setattr(mm, "cuda_device_context", raising=False,
+                        value=lambda device: pytest.fail("no device context on the CPU"))
+    with torch.inference_mode():
+        built = mod._build("Some--Model", as_published=True)
+    assert built.weights == "as published"
+    assert _steps(card.order) == ["room_for", "from_pretrained", "announce"]
+
+
+def test_a_checkpoint_published_quantised_is_read_as_it_is(card):
+    """H1b: a checkpoint its maker quantised holds torchao's wrapper
+    subclasses where the plan planned none; read as published it passes,
+    for the layer count is the build's own to check only where the build
+    quantises on the fly."""
+    mod, torch = card.mod, card.torch
+    card.plan = mod.WeightPlan("as published", None, 7 * GB)
+    card.quantised = 4
+    with torch.inference_mode():
+        built = mod._build("Some--Model", as_published=True)
+    assert built.weights == "as published"
+    assert _steps(card.order) == ["room_for", "from_pretrained", "announce"]
+
+
+def test_an_on_the_fly_quantised_build_with_more_layers_than_planned_is_refused(card):
+    """H1b: a build that quantises on the fly is refused whenever its count
+    does not match the plan -- more layers than planned hold more on the
+    card than room was made for, fewer hold less."""
+    mod, torch = card.mod, card.torch
+    card.plan = _quantised_plan(mod, quantised=5)
+    card.quantised = 7
+    with torch.inference_mode(), pytest.raises(RuntimeError) as e:
+        mod._build("Some--Model", as_published=False)
+    assert "Some--Model was not read as planned" in str(e.value)
+    assert "7 of the 5 linear layers planned for int4 are quantised" in str(e.value)
+    assert "announce" not in _steps(card.order)
+
+
+def test_the_load_report_takes_warnings_a_library_above_warning_would_keep(llm):
+    """H2: TRANSFORMERS_VERBOSITY=error sets the library's logger above
+    WARNING; the report holds its level down to WARNING for the read and
+    restores it exactly after."""
+    mod, torch = llm
+    library = logging.getLogger("transformers")
+    before = library.level
+    library.setLevel(logging.ERROR)
+    try:
+        with mod._load_report() as messages:
+            logging.getLogger("transformers.modeling_utils").warning("the card ran out")
+        assert messages == ["the card ran out"]
+        assert library.level == logging.ERROR
+    finally:
+        library.setLevel(before)
+
+
+def test_the_load_report_restores_the_level_when_the_read_raises(llm):
+    mod, torch = llm
+    library = logging.getLogger("transformers")
+    before = library.level
+    library.setLevel(logging.ERROR)
+    try:
+        with pytest.raises(RuntimeError):
+            with mod._load_report():
+                raise RuntimeError("the read failed")
+        assert library.level == logging.ERROR
+    finally:
+        library.setLevel(before)
+
+
+def test_the_load_report_leaves_a_library_at_or_below_warning_alone(llm):
+    mod, torch = llm
+    library = logging.getLogger("transformers")
+    before = library.level
+    library.setLevel(logging.WARNING)
+    try:
+        with mod._load_report() as messages:
+            logging.getLogger("transformers.modeling_utils").warning("the card ran out")
+        assert messages == ["the card ran out"]
+        assert library.level == logging.WARNING
+    finally:
+        library.setLevel(before)
+
+
+def test_a_quiet_transformers_logger_still_names_the_cause_of_the_refused_read(card):
+    """H2: with the library's logger at ERROR the report still names the
+    tensor that could not be converted, and the refusal opens with the
+    words the DevServer's router reads a card fault by."""
+    mod, torch = card.mod, card.torch
+    library = logging.getLogger("transformers")
+    before = library.level
+    library.setLevel(logging.ERROR)
+    try:
+        card.plan = _quantised_plan(mod)
+        key = "model.layers.0.mlp.down_proj.weight"
+        held = []
+
+        def answer():
+            weights = _Model(card.order, torch)
+            held.append(weakref.ref(weights))
+            logging.getLogger("transformers.modeling_utils").warning(
+                "LOAD REPORT\n" + _report(key, "CUDA out of memory. Tried to allocate 2.00 GiB"))
+            raise RuntimeError(TRANSFORMERS_CONVERSION_ERROR)
+
+        card.answer = answer
+        with torch.inference_mode(), pytest.raises(RuntimeError) as e:
+            mod._build("Some--Model", as_published=False)
+        message = str(e.value)
+        assert message.startswith("out of memory on the card while Some--Model was read")
+        assert f"{key}: CUDA out of memory. Tried to allocate 2.00 GiB" in message
+        assert held[0]() is None
+        assert library.level == logging.ERROR
+    finally:
+        library.setLevel(before)

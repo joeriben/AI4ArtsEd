@@ -664,7 +664,7 @@ async function downloadShown() {
 }
 
 function printShown() {
-  printMedia(shownSrc.value)
+  printMedia(shownSrc.value, { runId: shown.value?.run_id, kind: shown.value?.media_type })
 }
 
 /** The star on a kept run means letting go of it. */

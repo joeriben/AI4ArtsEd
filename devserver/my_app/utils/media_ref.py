@@ -348,6 +348,37 @@ def may_leave_server(ref: Union[str, Path, None], *, level) -> bool:
     return recorder.metadata.get(INPUT_IMAGE_KEY) is False
 
 
+def is_own_picture(ref: Union[str, Path, None], *, level) -> bool:
+    """Whether the picture `ref` names is one a person brought in, or was made
+    out of one: what a model makes from it is an edited picture and not a
+    generated one (watermark_service.DIGITAL_SOURCE_TYPE_MODIFIED).
+
+    The file says it. The platform marks what its models make, and an upload
+    carries that marking on (media_routes.upload_image), so an upload without
+    one is a photograph or a drawing of somebody's. What a run stored counts
+    as the run's own unless it is marked as edited. A reference that does not
+    resolve says nothing, and counts as no picture of anybody's.
+    """
+    import base64
+    from my_app.services.watermark_service import (
+        DIGITAL_SOURCE_TYPE_MODIFIED, disclosed_source_type,
+    )
+    brought = True
+    try:
+        if isinstance(ref, str) and ref.strip().startswith('data:'):
+            content = base64.b64decode(ref.partition(',')[2])
+        else:
+            path = resolve_media_ref(ref, level=level).resolve()
+            content = path.read_bytes()
+            brought = _run_holding(path) is None
+    except Exception as e:
+        logger.warning("[MEDIA-REF] whose picture %r is could not be read (%s)",
+                       str(ref)[:160], e)
+        return False
+    value = disclosed_source_type(content)
+    return value == DIGITAL_SOURCE_TYPE_MODIFIED or (value is None and brought)
+
+
 def normalize_image(path: Union[str, Path], *, max_size: int = IMAGE_MAX_SIZE,
                     min_size: int = IMAGE_MIN_SIZE):
     """Open an image and bring it into the VLM runner's envelope.

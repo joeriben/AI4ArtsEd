@@ -12,7 +12,7 @@ holds the model on the card is in _local_llm.py.
 """
 import json
 
-from ._local_llm import DEFAULT_CONTEXT_TOKENS, TOKEN_EVENT, generate, installed_dirs
+from ._local_llm import DEFAULT_CONTEXT_TOKENS, generate, installed_dirs, token_publisher
 
 
 class ai4artsed_local_llm:
@@ -76,22 +76,7 @@ class ai4artsed_local_llm:
                 raise ValueError("images_b64 has to be a JSON list of base64 strings")
             images.extend(attached)
 
-        on_token = None
-        if stream:
-            # The prompt and the client the way ComfyUI's own progress hook
-            # learns them (main.py, hijack_progress): the executing context
-            # first, the server's record of the last prompt behind it.
-            from comfy_execution.utils import get_executing_context
-            from server import PromptServer
-            server = PromptServer.instance
-            context = get_executing_context()
-            prompt_id = context.prompt_id if context is not None else server.last_prompt_id
-            client_id = server.client_id
-
-            def on_token(piece):
-                server.send_sync(TOKEN_EVENT,
-                                 {"prompt_id": prompt_id, "node": unique_id, "text": piece},
-                                 client_id)
+        on_token = token_publisher(unique_id) if stream else None
 
         answer = generate(
             llm_name, messages=conversation, prompt=messages if raw else None,

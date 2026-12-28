@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 import logging
 from pathlib import Path
+import threading
 import time
 import json
 
@@ -129,6 +130,11 @@ class PipelineResult:
         """Pipeline succeeded if status is COMPLETED"""
         return self.status == PipelineStatus.COMPLETED
 
+# One loading at a time, for every executor: the ConfigLoader they fill is one
+# object of the process.
+_loading = threading.Lock()
+
+
 class PipelineExecutor:
     """Central pipeline orchestration"""
     
@@ -149,6 +155,32 @@ class PipelineExecutor:
         )
         self._initialized = True
         logger.info("Pipeline-Executor initialized")
+
+    def ensure_ready(self) -> None:
+        """Load pipelines and configs, once; a second request waits for them.
+
+        The first requests after a start arrive together. Until 2026-12-23 one
+        of them loaded while the others already read the loader it was filling:
+        the Flow asked for its model cards in that moment, got an empty answer
+        and stood without them until the page was loaded again.
+
+        _initialized is per instance, but the ConfigLoader is a process-wide
+        singleton -- so a second executor (the routes held their own instance
+        beside the module singleton at the foot of this file until 2026-10-10; a
+        test may still build one) would otherwise re-read every pipeline and
+        config from disk. The loader is asked as well as the flag; nothing in
+        the platform reloads configs at runtime.
+        """
+        if self._initialized:
+            return
+        with _loading:
+            if self._initialized:
+                return
+            if not self.config_loader.resolved_configs:
+                self.config_loader.initialize(self.schemas_path)
+            self.backend_router.initialize()
+            self._initialized = True
+            logger.info("Schema engine initialized")
     
     async def execute_pipeline(
         self,
@@ -172,19 +204,7 @@ class PipelineExecutor:
             config_override: Optional pre-modified Config object (Phase 2 user edits)
                            If provided, uses this instead of loading from config_name
         """
-        # Auto-initialization if needed. _initialized is per instance, but the
-        # ConfigLoader it guards is a process-wide singleton — so a second
-        # executor (the routes held their own instance beside the module
-        # singleton at the foot of this file until 2026-10-10; a test may still
-        # build one) would otherwise re-read every pipeline and config from
-        # disk, inside whichever request happened to come first. Ask the loader
-        # instead of the flag; nothing in the platform reloads configs at runtime.
-        if not self._initialized:
-            if not self.config_loader.resolved_configs:
-                logger.info("Auto-initialization: Config-Loader and Backend-Router")
-                self.config_loader.initialize(self.schemas_path)
-            self.backend_router.initialize()
-            self._initialized = True
+        self.ensure_ready()
 
         # Clean up stale Wikipedia status entries
         _cleanup_wikipedia_status()

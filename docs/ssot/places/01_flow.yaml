@@ -1208,53 +1208,106 @@ aesthetic_framing:
   has_hr_after_aes: false
   body_md_de: 'Auf Flow verbinden sich offene Werkpraxis und kritische Arbeit am medialen Apparat: Beim räumlichen
     Ausbreiten, Vergleichen, Verwerfen und Kuratieren ganzer Serien fällen Beteiligte fortlaufend eigene ästhetische
-    Urteile, und über *Prompt Interception* bleibt die sprachliche Übersetzungsschicht zwischen Ausgangsidee
-    und Generator als les- und umschreibbarer Zwischentext zugänglich. Kunst- und medienpädagogisch schließt
-    diese Anlage an Bestimmungen des Interfaces als produktiven Spiel- und Differenzraums (Fritzsche, 2016)
-    sowie an Perspektiven einer *Post Internet Art Education* (Meyer & Jörissen, 2018) an.
+    Urteile, und über *Prompt Interception* bleibt die sprachliche Übersetzungsschicht zwischen Ausgangsidee und
+    Generator als les- und umschreibbarer Zwischentext zugänglich. Kunst- und medienpädagogisch schließt diese Anlage
+    an Bestimmungen des Interfaces als produktiven Spiel- und Differenzraums (Fritzsche, 2016) sowie an Perspektiven
+    einer *Post Internet Art Education* (Meyer & Jörissen, 2018) an.
+
+
+    Die räumliche Arbeit im **{{i18n:x2xFlow.scene3d.mode}}** steht in einer künstlerischen und bildungstheoretischen
+    Diskussion über Kopie, Besitz, Gebrauch und die Ordnung des Blicks (Jörissen & Marotzki, 2009; Jörissen, 2013,
+    2020, 2026; Jörissen & Baumann, 2025). Im *3D Additivist Cookbook* gelten Rezepte als Form des Machens, Teilens
+    und Überarbeitens möglicher und unmöglicher Welten (Allahyari & Rourke, 2017, PDF S. 5): *Material Speculation:
+    ISIS* rekonstruiert zwölf 2015 in Hatra und Ninive zerstörte Werke als frei zirkulierende *Distributed Monuments*
+    (Allahyari & Soulellis, 2017, PDF S. 129–131), *NefertitiHack* wendet sich gegen koloniale Besitzvorstellungen
+    (Al-Badri & Nelles, 2017, PDF S. 264–265; vgl. Mörsch, 2021; Wagner, 2022), und *Shiv Integer* verschmilzt frei
+    lizenzierte Modelle zu zweckfreien Assemblagen (Deswaef & Plummer-Fernandez, 2017, PDF S. 79–80; zum *ironischen
+    Ernst* des *Cultural Hacking* Meyer, 2014). Für szenische Konstellationen und Kamerafahrten lassen sich die
+    Geschichte digitaler Performance (Dixon, 2007; Fischer-Lichte et al., 2005) sowie die *dialogische Autorschaft*
+    der *Machinima* (Frølunde, 2012) heranziehen, während Pinkert (2017) am Theater zeigt, wie eine pädagogische
+    Rahmung künstlerisches Forschen aus dem Nicht-Wissen heraus trägt. Bildungstheoretisch eröffnet die bleibende,
+    rücknehmbare Einzelsetzung im Raum (im Unterschied zur statistischen Gesamtberechnung des *probabile*, Jörissen
+    et al., 2025, sowie zu typischen Leerstellen sprachmodellgestützter Raumentwürfe, Yang et al., 2024; Xu et al.,
+    2026; Luo et al., 2026; Ning et al., 2026) Gelegenheiten gemeinsamer Hervorbringung und kuratorischer Sorge
+    am Bestand (Jörissen, 2022; Jörissen & Klepacki, 2026).
 
 
     Durchgängig bleiben Fragen von Urheberschaft, Einwilligung und bewusster Nicht-Nutzung generativer Verfahren
-    präsent. Anhand schulischer Wettbewerbsdebatten und manueller Nachschöpfungen arbeitet Lin (2025) heraus,
-    dass künstlerische Tragfähigkeit innerhalb materiell-medialer Verschränkungen auf verantwortlicher Auseinandersetzung
-    mit jeder einzelnen Werkphase beruht. Im Bildungssystem gelten die subjektzentrisch verfassten rechtlichen
-    Vorgaben für Urheberschaft und pädagogische Verantwortung auf einer eigenen verbindlichen Ebene. Innere
-    Modellberechnungen und systematische Verzerrungen lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen.
-    Übergreifende gesellschaftliche, ökonomische und ökologische Bedingungen generativer Infrastruktur lassen
-    sich nicht allein am Einzelinstrument untersuchen und werden daher begleitend (etwa ausgehend von der
-    Leistungs- und CO₂-Anzeige in der Kopfzeile) thematisiert.'
+    präsent. Anhand schulischer Wettbewerbsdebatten und manueller Nachschöpfungen arbeitet Lin (2025) heraus, dass
+    künstlerische Tragfähigkeit innerhalb materiell-medialer Verschränkungen auf verantwortlicher Auseinandersetzung
+    mit jeder einzelnen Werkphase beruht. Im Bildungssystem gelten die subjektzentrisch verfassten rechtlichen Vorgaben
+    für Urheberschaft und pädagogische Verantwortung auf einer eigenen verbindlichen Ebene. Innere Modellberechnungen
+    und systematische Verzerrungen lassen sich bei Bedarf im Latent Lab isoliert weiterverfolgen. Übergreifende
+    gesellschaftliche, ökonomische und ökologische Bedingungen generativer Infrastruktur lassen sich nicht allein
+    am Einzelinstrument untersuchen und werden daher begleitend (etwa ausgehend von der Leistungs- und CO₂-Anzeige
+    in der Kopfzeile) thematisiert.'
   body_md_en: 'On Flow, open studio practice combines with critical work on the media apparatus: in the spatial
-    spreading out, comparing, discarding and curating of entire series, participants continuously make their
-    own aesthetic judgments, and via *Prompt Interception* the linguistic translation layer between initial
-    idea and generator remains accessible as a readable and rewritable intermediate text. In terms of art
-    and media education, this approach connects to conceptions of the interface as a productive space of play
-    and difference (Fritzsche, 2016) as well as to perspectives of *Post Internet Art Education* (Meyer &
-    Jörissen, 2018).
+    spreading out, comparing, discarding and curating of entire series, participants continuously make their own
+    aesthetic judgments, and via *Prompt Interception* the linguistic translation layer between initial idea and
+    generator remains accessible as a readable and rewritable intermediate text. In terms of art and media education,
+    this approach connects to conceptions of the interface as a productive space of play and difference (Fritzsche,
+    2016) as well as to perspectives of *Post Internet Art Education* (Meyer & Jörissen, 2018).
 
 
-    Throughout, questions of authorship, consent and conscious non-use of generative methods remain present.
-    Drawing on school competition debates and manual re-creations, Lin (2025) shows that artistic soundness
-    within material-medial entanglements rests on accountable engagement with every phase of creation. In
-    the education system, subject-centric legal rules on authorship and pedagogical accountability apply on
-    a separate, binding normative level. Internal model calculations and systematic biases can, where necessary,
-    be pursued in isolation in the Latent Lab. Overarching societal, economic and ecological conditions of
-    generative infrastructure cannot be examined at the individual instrument alone and are therefore addressed
-    alongside (for instance starting from the power and CO₂ display in the header).'
-  ailit_codes_de: '*Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.'
-  ailit_codes_en: '*Create* 1–4, *Engage* 3, *Manage* 3–4, *Shape* 2–3.'
+    Spatial work in **{{i18n:x2xFlow.scene3d.mode}}** stands within an artistic and educational-theoretical discussion
+    on copy, possession, use, and the ordering of the gaze (Jörissen & Marotzki, 2009; Jörissen, 2013, 2020, 2026;
+    Jörissen & Baumann, 2025). In the *3D Additivist Cookbook*, recipes serve as a mode of making, sharing, and
+    revising *(im)possible worlds* (Allahyari & Rourke, 2017, PDF p. 5): *Material Speculation: ISIS* reconstructs
+    twelve works destroyed in Hatra and Nineveh in 2015 as freely circulating *Distributed Monuments* (Allahyari
+    & Soulellis, 2017, PDF pp. 129–131), *NefertitiHack* challenges colonial notions of possession (Al-Badri & Nelles,
+    2017, PDF pp. 264–265; cf. Mörsch, 2021; Wagner, 2022), and *Shiv Integer* fuses openly licensed models into
+    non-utilitarian assemblages (Deswaef & Plummer-Fernandez, 2017, PDF pp. 79–80; on the *ironic seriousness* of
+    *Cultural Hacking*, see Meyer, 2014). Scenic constellations and camera paths connect to the history of digital
+    performance (Dixon, 2007; Fischer-Lichte et al., 2005) and the *dialogic authorship* of *machinima* (Frølunde,
+    2012), while Pinkert (2017) shows in theatre education how pedagogical framing sustains artistic inquiry out
+    of not-knowing. In terms of educational theory, persistent, reversible single placements in space (unlike end-to-end
+    statistical calculation of the *probabile*, Jörissen et al., 2025, and typical blind spots of language-model
+    room drafts, Yang et al., 2024; Xu et al., 2026; Luo et al., 2026; Ning et al., 2026) open occasions for collective
+    sympoiesis and curatorial care toward shared collections (Jörissen, 2022; Jörissen & Klepacki, 2026).
+
+
+    Throughout, questions of authorship, consent and conscious non-use of generative methods remain present. Drawing
+    on school competition debates and manual re-creations, Lin (2025) shows that artistic soundness within material-medial
+    entanglements rests on accountable engagement with every phase of creation. In the education system, subject-centric
+    legal rules on authorship and pedagogical accountability apply on a separate, binding normative level. Internal
+    model calculations and systematic biases can, where necessary, be pursued in isolation in the Latent Lab. Overarching
+    societal, economic and ecological conditions of generative infrastructure cannot be examined at the individual
+    instrument alone and are therefore addressed alongside (for instance starting from the power and CO₂ display
+    in the header).'
+  ailit_codes_de: '*Create* 1–4, *Engage* 3, *Manage* 1–4, *Shape* 1–3.'
+  ailit_codes_en: '*Create* 1–4, *Engage* 3, *Manage* 1–4, *Shape* 1–3.'
   literature_heading_de: 3.9 Weiterführende Literatur
   literature_heading_en: 3.9 Further reading
   has_hr_after_lit: true
   cite_keys:
+  - al_badri_2017
+  - allahyari_2017
+  - allahyari_soulellis_2017
   - bian_2025
+  - deswaef_2017
+  - dixon_2007
+  - fischer_lichte_2005
   - fritzsche_2016
+  - frolunde_2012
+  - joerissen_2013
+  - joerissen_2020
+  - joerissen_2022
+  - joerissen_2026
+  - joerissen_baumann_2025
+  - joerissen_et_al_2025
+  - joerissen_klepacki_2026
+  - joerissen_marotzki_2009
   - lin_2025
   - luo_2026
+  - meyer_2014
   - meyer_2018
+  - moersch_2021
   - ning_2026
   - park_2024
   - pea_2016
+  - pinkert_2017
   - vartiainen_2025
+  - wagner_2022
   - xu_2026
   - yang_2024
 module_overview:

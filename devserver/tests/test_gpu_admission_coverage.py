@@ -225,7 +225,7 @@ SUBPROCESS_STARTERS = {
     "knowledge_routes.py": "rebuilds the knowledge hybrid index (SQLite FTS5 + CPU-only ONNX embeddings, no CUDA)",
     "training_routes.py": "drives training_service, which holds the lease",
     "espeak_backend.py": "speech on the CPU",
-    "piper_backend.py": "speech on the CPU: the `piper` binary of its own venv, no CUDA provider",
+    "stoppable_process.py": "speech on the CPU: runs the `piper` binary of its own venv (no CUDA provider) and espeak-ng for piper_backend.py and espeak_backend.py, the only two that call it",
     "post_production_service.py": "ffmpeg, on the CPU",
     "knowledge_extract.py": "pdftotext (poppler) reads the PDF text layer, on the CPU",
     "thumbnails.py": "image scaling, on the CPU",

@@ -380,20 +380,40 @@ def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
 
+TERMIN_PREFIX_RE = re.compile(r"^Termin\s+\d+(?:\s*\(\d+\s+Minuten\))?:\s*")
+SPAN_MIN_RE = re.compile(r"^(?P<a>\d+)[–-](?P<b>\d+)\s+Minuten\b")
+MULT_MIN_RE = re.compile(r"^(?P<n>\d+)\s*[×x]\s*(?P<m>\d+)\s+Minuten\b")
+RANGE_MIN_RE = re.compile(r"^(?P<a>\d+)\s+bis\s+(?P<b>\d+)\s+Minuten\b")
 MIN_RE = re.compile(r"^(?P<pre>.*?)(?P<min>\d+)\s+Minuten\s*(?P<rest>.*)$")
+OPT_HINT_RE = re.compile(r"\b(bei\b|zusätzlich|optional|wahlweise|ergänzend)", re.IGNORECASE)
 
 
 def parse_schedule(text: str):
     """'15 Minuten X · 85 Minuten Y' -> list of (minutes, label_html, optional). None if not parseable."""
     t = text.strip().rstrip(".")
-    parts = [p.strip() for p in re.split(r"\s·\s|;\s", t) if p.strip()]
+    parts = [p.strip() for p in re.split(r"\s·\s|;\s|\.\s+(?=Termin\s+\d+\b)", t) if p.strip()]
     segs = []
     for p in parts:
-        m = MIN_RE.match(p)
+        core = TERMIN_PREFIX_RE.sub("", p).strip()
+        ms = SPAN_MIN_RE.match(core)
+        if ms:
+            dur = max(1, int(ms.group("b")) - int(ms.group("a")))
+            segs.append((dur, inline(p), False))
+            continue
+        mm = MULT_MIN_RE.match(core)
+        if mm:
+            dur = int(mm.group("n")) * int(mm.group("m"))
+            segs.append((dur, inline(p), False))
+            continue
+        mr = RANGE_MIN_RE.match(core)
+        if mr:
+            segs.append((int(mr.group("b")), inline(p), False))
+            continue
+        m = MIN_RE.match(core)
         if not m:
             return None
         pre = m.group("pre").strip()
-        segs.append((int(m.group("min")), inline(p), bool(pre)))
+        segs.append((int(m.group("min")), inline(p), bool(pre and OPT_HINT_RE.search(pre))))
     return segs if len(segs) >= 2 else None
 
 
@@ -519,14 +539,24 @@ class Renderer:
             lab = esc(schedule_label or "Ablauf")
             if segs:
                 total = sum(s[0] for s in segs)
-                cells, leg = "", ""
-                for k, (mn, txt, opt) in enumerate(segs):
+                cells = ""
+                for k, (mn, stxt, opt) in enumerate(segs):
                     cls = "opt" if opt else f"s{k % 3}"
-                    cells += f'<td class="{cls}" style="width:{mn / total * 100:.2f}%"><span>{k + 1} · {mn} Min</span></td>'
-                    leg += f'<div class="lg"><span class="mk s">{k + 1}</span><span>{txt}</span></div>'
+                    bar_lbl = f"{k + 1} · {mn} Min" if (mn / total >= 0.085 and len(segs) <= 8) else f"{k + 1}"
+                    cells += f'<td class="{cls}" style="width:{mn / total * 100:.2f}%"><span>{bar_lbl}</span></td>'
                 cols = min(len(segs), 4)
+                rows_html = ""
+                for r0 in range(0, len(segs), cols):
+                    chunk = segs[r0:r0 + cols]
+                    row_cells = "".join(
+                        f'<div class="lg"><span class="mk s">{r0 + j + 1}</span><span>{stxt}</span></div>'
+                        for j, (_mn, stxt, _opt) in enumerate(chunk)
+                    )
+                    if len(chunk) < cols:
+                        row_cells += '<div class="lg empty"></div>' * (cols - len(chunk))
+                    rows_html += f'<div class="lrow">{row_cells}</div>'
                 sched = (f'<div class="sched"><div class="ml">{lab}</div><table class="bar"><tr>{cells}</tr></table>'
-                         f'<div class="legend c{cols}">{leg}</div></div>')
+                         f'<div class="legend c{cols}">{rows_html}</div></div>')
             else:
                 sched = f'<div class="sched"><div class="ml">{lab}</div><p class="stext">{inline(schedule_text)}</p></div>'
         body = "".join(body_items)
@@ -1006,7 +1036,7 @@ class Renderer:
         src = self.base / f"anhang_matrix_{num}.pdf"
         stem = self.work / f"anhang_matrix_{num}"
         png = Path(str(stem) + ".png")
-        if not png.exists():
+        if not png.exists() or src.stat().st_mtime >= png.stat().st_mtime:
             subprocess.run(["pdftoppm", "-r", "300", "-png", "-singlefile", str(src), str(stem)], check=True)
         w, h = img_size(png)
         width = min(CONTENT_W + HANG, (CONTENT_H - 34) * w / h)
@@ -1181,7 +1211,8 @@ figure.fig.below>.cap{{display:block;padding:2mm 0 0 0}}
 .bar td.s0{{color:#fff}}
 .bar td.opt{{background:#fff;border:0.35mm dashed;border-right-style:dashed}}
 .legend{{display:table;width:{CONTENT_W}mm;table-layout:fixed}}
-.legend .lg{{display:table-cell;font:400 8.8pt/12pt HbSans;padding-right:4mm;vertical-align:top}}
+.legend .lrow{{display:table-row}}
+.legend .lg{{display:table-cell;font:400 8.8pt/12pt HbSans;padding:0 4mm 1.8mm 0;vertical-align:top}}
 .legend .lg .mk{{float:left;margin:0.6mm 1.6mm 0 0}}
 .stext{{font:400 9pt/12.5pt HbSans;margin:0}}
 /* instruments */

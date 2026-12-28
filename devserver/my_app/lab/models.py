@@ -38,6 +38,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
+from .output_limits import DEFAULT_STORED as OUTPUT_LIMITS_DEFAULT
+from .print_band import ALL as PRINT_BAND_ALL
 
 
 def _utcnow() -> _dt.datetime:
@@ -133,7 +135,7 @@ class User(Base):
     created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[_dt.datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     # The password (lab/password_policy.py, NIST SP 800-63B-4): the moment it
-    # last changed in any way. Set with a link, changed in "My area", set by
+    # last changed in any way. Set with a link, changed in the course leader area, set by
     # scripts/set_admin_account.py, taken by a new link of the admin or by too
     # many failed attempts. A session keeps this moment
     # (auth_service.credential_stamp) and ends when it moves.
@@ -157,6 +159,23 @@ class User(Base):
     # fresh one (tests/test_lab_places_migration.py).
     password_must_change: Mapped[bool] = mapped_column(
         Boolean, nullable=False, default=False, server_default=text("0"))
+    # The form in which what the account and its courses make carries the
+    # visible sign and the spoken announcement of the AI-origin disclosure:
+    # 'chip' in the picture or 'band' below it (services/ai_sign), empty for
+    # none (2026-12-23, ARCHITECTURE PART 36, section 12). The
+    # machine-readable marking does not depend on it.
+    ai_sign: Mapped[str] = mapped_column(
+        String(8), nullable=False, default="", server_default=text("''"))
+    # What the band under a printed picture says (lab/print_band.py): the
+    # names of its parts, or '-' for no band (2026-12-23).
+    print_band: Mapped[str] = mapped_column(
+        String(64), nullable=False, default=PRINT_BAND_ALL,
+        server_default=text(f"'{PRINT_BAND_ALL}'"))
+    # How far the Flow's model chip goes (lab/output_limits.py): the largest
+    # picture and video, and whether a length may be chosen (2026-12-24).
+    output_limits: Mapped[str] = mapped_column(
+        String(32), nullable=False, default=OUTPUT_LIMITS_DEFAULT,
+        server_default=text(f"'{OUTPUT_LIMITS_DEFAULT}'"))
 
     led_courses = relationship("CourseEducator", back_populates="user", cascade="all, delete-orphan")
     memberships = relationship("CourseMembership", back_populates="user", cascade="all, delete-orphan")
@@ -262,7 +281,7 @@ class PasswordEvent(Base):
     moment and, where somebody else caused it, who (NIST SP 800-63B-4, 4.1:
     the date and time of the significant events in the life of an
     authenticator). `kind` is one of: link_issued, password_set (with a link),
-    password_changed (in "My area"), password_set_by_command
+    password_changed (in the course leader area), password_set_by_command
     (scripts/set_admin_account.py), password_taken (a new link of the admin),
     password_disabled (too many failed attempts), links_closed (the account
     was deactivated or changed its role while a link was open). The

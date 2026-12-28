@@ -273,6 +273,65 @@ describe('startCanvasRun', () => {
 // fetchCanvasRunStatus / fetchCanvasPartial
 // ---------------------------------------------------------------------------
 
+describe('startCanvasRun — stop()', () => {
+  const urls = () => fetchMock.mock.calls.map(c => String(c[0]))
+
+  it('ends the run on the server and reads on to its cancelled event', async () => {
+    let push!: (chunk: string) => void
+    const encoder = new TextEncoder()
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) { push = (chunk) => controller.enqueue(encoder.encode(chunk)) },
+    })
+    fetchMock.mockImplementation((url) => Promise.resolve(
+      String(url).endsWith('/cancel')
+        ? jsonResponse({ state: 'cancelled' })
+        : ({ ok: true, status: 200, statusText: 'OK', body } as unknown as Response)))
+    const events: CanvasSSEEvent[] = []
+    const handle = startCanvasRun(PAYLOAD, { baseUrl: 'http://x', onEvent: (e) => events.push(e) })
+    const stopped = handle.stop()
+    await Promise.resolve()
+    expect(urls()).toEqual(['http://x/api/canvas/execute-stream'])
+    push(frame('run_started', { run_id: 'run_1_canvas' }))
+    expect(await stopped).toBe(true)
+    expect(urls()[1]).toBe('http://x/api/canvas/runs/run_1_canvas/cancel')
+    expect(fetchMock.mock.calls[1]![1]).toEqual({ method: 'POST', credentials: 'include' })
+    push(frame('cancelled', { results: { a: 1 } }, 3))
+    expect(await handle.done).toEqual({ kind: 'cancelled' })
+    expect(events[events.length - 1]).toEqual({ type: 'cancelled', data: { results: { a: 1 } }, id: 3 })
+  })
+
+  it('is false where the stream ended without a run', async () => {
+    fetchMock.mockResolvedValue(sseResponse([frame('error', { message: 'refused' })]))
+    const handle = startCanvasRun(PAYLOAD, { onEvent: () => {} })
+    expect(await handle.stop()).toBe(false)
+    expect(await handle.done).toEqual({ kind: 'server_error' })
+    expect(urls()).toHaveLength(1)
+  })
+
+  it('is false where the server refuses it or is out of reach', async () => {
+    fetchMock.mockResolvedValueOnce(sseResponse([
+      frame('run_started', { run_id: 'run_1_canvas' }), frame('complete', {}, 0)]))
+    const handle = startCanvasRun(PAYLOAD, { onEvent: () => {} })
+    await handle.done
+    fetchMock.mockResolvedValueOnce(jsonResponse({ error: 'Forbidden' }, false, 403))
+    expect(await handle.stop()).toBe(false)
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    expect(await handle.stop()).toBe(false)
+  })
+
+  it('collects the cancelled event of a run that was stopped while the stream was torn', async () => {
+    fetchMock.mockImplementation((url) => {
+      const u = String(url)
+      if (u.endsWith('/status')) return Promise.resolve(jsonResponse({ state: 'cancelled' }))
+      if (u.includes('after=')) return Promise.resolve(sseResponse([frame('cancelled', { results: {} }, 2)]))
+      return Promise.resolve(sseResponse([frame('run_started', { run_id: 'run_1_canvas' }), frame('progress', {}, 1)]))
+    })
+    const handle = startCanvasRun(PAYLOAD, { reconnect: true, reconnectBackoffsMs: [0, 0], onEvent: () => {} })
+    expect(await handle.done).toEqual({ kind: 'cancelled' })
+    expect(urls()[2]).toBe('/api/canvas/execute-stream/run_1_canvas?after=1')
+  })
+})
+
 describe('fetchCanvasRunStatus', () => {
   it('returns body.state from the prefixed endpoint', async () => {
     fetchMock.mockResolvedValueOnce(jsonResponse({ state: 'complete' }))

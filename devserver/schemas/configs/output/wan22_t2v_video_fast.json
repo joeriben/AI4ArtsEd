@@ -50,6 +50,12 @@
     ]
   },
   "meta": {
+    "choices": {
+      "ratio": {"steps": ["16:9", "9:16"], "default": "16:9"},
+      "size": {"steps": ["480p", "720p"], "default": "480p"},
+      "seconds": {"steps": [5, 10, 20], "default": 10, "up_to": {"720p": 10}, "param": "frames", "per_second": 16, "plus": 1},
+      "pixels": {"480p": {"16:9": [832, 480], "9:16": [480, 832]}, "720p": {"16:9": [1280, 720], "9:16": [720, 1280]}}
+    },
     "stage": "output",
     "model": "wan2.2-t2v-14b-fp8-lightx2v",
     "model_files": {
@@ -66,11 +72,6 @@
     "gpu_vram_mb": 39000,
     "estimated_duration_seconds": "30-60",
     "recommended_resolution": "832x480",
-    "supported_resolutions": [
-      "832x480",
-      "640x480",
-      "480x480"
-    ],
     "recommended_frames": 81,
     "supported_fps": [
       16,

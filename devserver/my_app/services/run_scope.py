@@ -320,6 +320,43 @@ def owner_scope_of(metadata) -> Optional[dict]:
     return _scope_or_none(metadata.get("owner_scope"))
 
 
+def ai_sign_of_run(metadata) -> Optional[str]:
+    """The form of the visible AI sign for a run (`Snapshot.ai_sign`): that of
+    the leader of the course it was made in, outside a course that of the
+    account; None where the course or the account is gone."""
+    whose = _setting_holder(metadata)
+    if whose is None:
+        return None
+    from my_app.lab import runtime_state
+    return runtime_state.current().ai_sign(*whose)
+
+
+def print_band_of_run(metadata) -> Optional[list]:
+    """What the band under a picture of this run says in the export
+    (`Snapshot.print_band`), or None for no band; every part where the course
+    or the account is gone."""
+    from my_app.lab import runtime_state
+    return runtime_state.current().print_band(*(_setting_holder(metadata) or (None, None)))
+
+
+def _setting_holder(metadata) -> Optional[tuple]:
+    """Whose settings hold for a run, as `(account id, course id)` of the
+    snapshot's questions: the course it was made in, outside a course the
+    account; None where that one is gone."""
+    scope = owner_scope_of(metadata)
+    if not scope:
+        return None
+    if scope.get("course_id"):
+        return (None, int(scope["course_id"])) if _course_still_stands(scope) else None
+    from my_app.lab import runtime_state
+    # SQLite gives a deleted account's id to a later one.
+    from my_app.lab.auth_service import account_stamp
+    account, stamp = runtime_state.current().account(scope.get("user_id")), scope.get("user_stamp")
+    if account is None or (stamp and stamp != account_stamp(account)):
+        return None
+    return account.id, None
+
+
 def can_read_run(run_id: Optional[str], metadata) -> bool:
     """Whether the request may read the run `run_id`: a run without a scope;
     one it may change (`can_mutate_scope`); one it sees among the course

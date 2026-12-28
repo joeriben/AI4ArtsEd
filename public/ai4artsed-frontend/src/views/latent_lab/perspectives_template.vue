@@ -116,7 +116,7 @@
 
             <p v-if="notice" class="lab-prep-err">{{ notice }}</p>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.interception.template.referencesTitle')">
               <h3>{{ t('latentLab.interception.tabs.interception-template.label') }}</h3>
               <p
                 v-for="(para, i) in t('latentLab.interception.template.noteBody').split('\n\n')"
@@ -127,7 +127,7 @@
                 :items="REFERENCES"
                 flat
               />
-            </aside>
+            </InstrumentNote>
             </template>
           </section>
 
@@ -186,6 +186,7 @@ import PerspectiveBubble from '@/components/PerspectiveBubble.vue'
 import PerspectivePicks, { type PerspectivePick } from '@/components/PerspectivePicks.vue'
 import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vue'
 import InterceptionSeriesWall from '@/components/InterceptionSeriesWall.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { usePictureTemplate } from '@/composables/usePictureTemplate'

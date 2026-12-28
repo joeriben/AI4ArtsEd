@@ -194,10 +194,14 @@ class VoxCPMBackend:
         startup clock ran on through the queue, and a busy card read as a
         missing install (second review of the same day).
         """
+        from my_app.services.generation_abort import end_if_stopped
         from my_app.services.gpu_lease_client import GpuBusyError
         waited_for_gate = 0.0
         last = time.time()
         while True:
+            # A run that was stopped waits no longer. The worker goes on
+            # loading: the next utterance finds it ready.
+            end_if_stopped()
             now = time.time()
             state = self._health()
             if state and state.get("gate") == "waiting" and not state.get("loaded"):
@@ -234,6 +238,40 @@ class VoxCPMBackend:
 
     # -------------------------------------------------------------- synthesis
 
+    def _stop_speaking(self, run_label: str) -> None:
+        """Ask the worker to end the utterance of this run (UCD-965).
+
+        The worker leaves the model at its next step and answers the open
+        `/speak` at once. A worker started before it learned this answers 404
+        and speaks to its end; said once per stop, and the caller keeps
+        waiting for it, because the card is in use until it has finished. The
+        read timeout bounds a flag write, no model call.
+        """
+        try:
+            response = requests.post(f"{self.base_url}/cancel",
+                                     json={"run_label": run_label}, timeout=(5, 10))
+            if response.status_code != 200:
+                logger.warning(f"[VOXCPM] The worker takes no stop (HTTP {response.status_code}); "
+                               f"it speaks this utterance to its end")
+        except Exception as e:  # noqa: BLE001 - reported; the utterance ends by itself
+            logger.warning(f"[VOXCPM] The stop did not reach the worker: {e}")
+
+    async def _until_spoken(self, post, run_label: Optional[str]):
+        """The worker's answer to `post`, and the stop of its run passed on.
+
+        The answer is waited for either way, so the lease around this call
+        covers the card for exactly as long as the worker uses it.
+        """
+        from my_app.services.generation_abort import current_run_aborted
+        speaking = asyncio.ensure_future(asyncio.to_thread(post))
+        told = False
+        while not speaking.done():
+            await asyncio.wait({speaking}, timeout=0.25)
+            if not told and not speaking.done() and current_run_aborted():
+                told = True
+                await asyncio.to_thread(self._stop_speaking, run_label)
+        return speaking.result()
+
     async def synthesize(
         self,
         text: str,
@@ -254,6 +292,7 @@ class VoxCPMBackend:
         synthesisers are measured with — a measurement, never the feeling that
         was asked for.
         """
+        from my_app.services.generation_abort import CURRENT_RUN_ID, end_if_stopped
         from my_app.services.speech_audio import read_wav, to_wav
         from my_app.services.voice_register import median_f0
 
@@ -269,6 +308,10 @@ class VoxCPMBackend:
                 inference_timesteps if inference_timesteps is not None
                 else self.inference_timesteps),
         }
+        # The name a stop calls this utterance by, where its run has one.
+        run_label = CURRENT_RUN_ID.get()
+        if run_label:
+            payload["run_label"] = run_label
 
         logger.info(f"[VOXCPM] {len(text)} chars | language={language} | "
                     f"described={bool(described)}")
@@ -292,7 +335,12 @@ class VoxCPMBackend:
         # required_mb stays 0. The weights are resident already; asking for
         # room would have somebody else evicted for memory nobody needs.
         async with gpu_lease("voxcpm", "voxcpm", 0, workload="voxcpm:speak"):
-            response = await asyncio.to_thread(_post)
+            # Stopped while it stood in the queue: the turn goes back unused.
+            end_if_stopped()
+            response = await self._until_spoken(_post, run_label)
+            # Inside the hold, so an utterance that was broken off is not
+            # timed as one that was spoken.
+            end_if_stopped()
 
         if response.status_code != 200:
             try:

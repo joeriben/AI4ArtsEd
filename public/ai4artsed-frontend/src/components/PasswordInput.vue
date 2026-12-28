@@ -7,8 +7,8 @@
 
   Used by the sign-in (views/LoginView.vue), the page behind a link that sets
   a password (views/PasswordLinkView.vue), the change of the own password in
-  "My area" (views/AccountView.vue) and the settings password
-  (components/SettingsAuthModal.vue). Attributes the parent gives (id,
+  the settings of the course leader area (components/LeaderSettings.vue) and
+  the settings password (components/SettingsAuthModal.vue). Attributes the parent gives (id,
   autofocus, required, placeholder) land on the input. The field draws its
   own look, the one of the sign-in page's inputs.
 

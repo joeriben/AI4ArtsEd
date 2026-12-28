@@ -350,17 +350,115 @@ import { vLazyMedia } from '@/composables/useLazyMedia'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { jsPDF } from 'jspdf'
-import { downloadBlob } from '@/lib/downloadMedia'
+import { downloadBlob, takenHome, unmarkedName } from '@/lib/downloadMedia'
+import { signedAddress } from '@/lib/aiSign'
+import { BAND_WIDTH, bandLines, drawBand, signOnPaper } from '@/lib/printBand'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+/**
+ * What an export takes its media signed with, or null for the files as they
+ * are stored. The setting that holds for the run decides
+ * (settings_routes.get_session_detail, `ai_sign`) and not the one of whoever
+ * exports.
+ */
+const exportWish = (session) =>
+  (session.ai_sign ? { language: locale.value, form: session.ai_sign } : null)
+
+/** The address the report takes a medium from. With a band under it the
+ *  picture is the stored one: the marking stands on the band. */
+function exportAddress(url, session) {
+  const wish = session.print_band ? null : exportWish(session)
+  return wish ? signedAddress(url, wish) : url
+}
+
+/** A picture, or the first frame of a video, as a JPEG of its own. */
+function pictureOf(url, isVideo) {
+  return new Promise((resolve, reject) => {
+    const draw = (source, width, height) => {
+      try {
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = height
+        canvas.getContext('2d').drawImage(source, 0, 0)
+        resolve({ data: canvas.toDataURL('image/jpeg', 0.8), ratio: width / height })
+      } catch (e) {
+        reject(e)
+      }
+    }
+    if (isVideo) {
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      // 0.1 seconds in, to avoid a blank frame.
+      video.addEventListener('loadeddata', () => { video.currentTime = 0.1 })
+      video.addEventListener('seeked', () => draw(video, video.videoWidth, video.videoHeight))
+      video.addEventListener('error', () => reject(new Error('Video load failed')))
+      video.src = url
+    } else {
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      img.onload = () => draw(img, img.naturalWidth, img.naturalHeight)
+      img.onerror = () => reject(new Error('Image load failed'))
+      img.src = url
+    }
+  })
+}
+
+/** The band under a medium of the run, as on the print sheet, or null where
+ *  the setting of the run has it off. The words of the run stand in the report
+ *  as entities of their own. */
+async function bandOf(entity, session) {
+  if (!session.print_band) return null
+  const url = entity.image_url || entity.video_url
+  const sign = session.ai_sign ? await signOnPaper(url) : null
+  return drawBand(await bandLines(entity.sheet || {}, session.print_band), sign, 300)
+}
+
+/** The place of a picture in the report, in mm. The band takes the whole width
+ *  under a narrow picture too, so that its small print stays readable. */
+const REPORT = { left: 25, top: 20, width: 165, tallest: 100 }
+
+/** Puts the picture of an entity into the report, with its band below it, and
+ *  returns where the report goes on; anything else leaves it where it was. */
+async function placeMedia(doc, entity, session, yPos) {
+  const url = entity.image_url || entity.video_url
+  if (!url) return yPos
+  const isVideo = !entity.image_url
+  try {
+    const picture = await pictureOf(exportAddress(url, session), isVideo)
+    const height = Math.min(REPORT.tallest, REPORT.width / picture.ratio)
+    const width = height * picture.ratio
+    const band = await bandOf(entity, session)
+    const bandHeight = band ? band.height * REPORT.width / BAND_WIDTH : 0
+    const needed = (isVideo ? 5 : 0) + height + bandHeight
+    if (yPos + needed > doc.internal.pageSize.getHeight() - 20) {
+      doc.addPage()
+      yPos = REPORT.top
+    }
+    if (isVideo) {
+      doc.setFont('helvetica', 'italic')
+      doc.text('[Video frame]', REPORT.left, yPos)
+      yPos += 5
+      doc.setFont('helvetica', 'normal')
+    }
+    doc.addImage(picture.data, 'JPEG', REPORT.left, yPos, width, height)
+    yPos += height
+    if (band) doc.addImage(band.url, 'PNG', REPORT.left, yPos, REPORT.width, bandHeight, undefined, 'FAST')
+    return yPos + bandHeight + 5
+  } catch (e) {
+    doc.text(`[${isVideo ? 'Video' : 'Image'} error: ${e.message}]`, REPORT.left, yPos)
+    return yPos + 5
+  }
+}
 
 /**
  * AI-Origin Disclosure (EU AI Act Art. 50) on the report itself.
  *
  * The pictures in this report are re-encoded through a canvas on the way into
  * the document, and that strips what the platform wrote into each file. The
- * document can still say what it holds — and the untouched, marked originals
- * are in the ZIP export next to it.
+ * document can still say what it holds — and the marked files are in the ZIP
+ * export next to it.
  */
 const DIGITAL_SOURCE_TYPE_AI =
   'http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia'
@@ -636,62 +734,6 @@ async function downloadSessionAsPDF(runId) {
 
     const data = await response.json()
 
-    // Helper function to load media as data URL
-    const loadMediaAsDataURL = async (url, isVideo = false) => {
-      try {
-        if (isVideo) {
-          // Create video element and extract first frame
-          return new Promise((resolve, reject) => {
-            const video = document.createElement('video')
-            video.crossOrigin = 'anonymous'
-            video.src = url
-            video.muted = true
-
-            video.addEventListener('loadeddata', () => {
-              // Seek to 0.1 seconds to avoid blank frame
-              video.currentTime = 0.1
-            })
-
-            video.addEventListener('seeked', () => {
-              try {
-                const canvas = document.createElement('canvas')
-                canvas.width = video.videoWidth
-                canvas.height = video.videoHeight
-                const ctx = canvas.getContext('2d')
-                ctx.drawImage(video, 0, 0)
-                const dataURL = canvas.toDataURL('image/jpeg', 0.8)
-                resolve(dataURL)
-              } catch (e) {
-                reject(e)
-              }
-            })
-
-            video.addEventListener('error', () => reject(new Error('Video load failed')))
-          })
-        } else {
-          // Load image
-          return new Promise((resolve, reject) => {
-            const img = new Image()
-            img.crossOrigin = 'anonymous'
-            img.onload = () => {
-              const canvas = document.createElement('canvas')
-              canvas.width = img.width
-              canvas.height = img.height
-              const ctx = canvas.getContext('2d')
-              ctx.drawImage(img, 0, 0)
-              const dataURL = canvas.toDataURL('image/jpeg', 0.8)
-              resolve(dataURL)
-            }
-            img.onerror = () => reject(new Error('Image load failed'))
-            img.src = url
-          })
-        }
-      } catch (e) {
-        console.error('Failed to load media:', e)
-        return null
-      }
-    }
-
     // Create PDF
     const doc = new jsPDF()
     markPdf(doc)
@@ -699,8 +741,6 @@ async function downloadSessionAsPDF(runId) {
     const pageHeight = doc.internal.pageSize.getHeight()
     const margin = 20
     const contentWidth = pageWidth - 2 * margin
-    const maxImageWidth = contentWidth
-    const maxImageHeight = 100 // Max height for images in PDF
     let yPos = 20
 
     // Title
@@ -785,96 +825,7 @@ async function downloadSessionAsPDF(runId) {
         }
 
         // Handle media (images and videos)
-        if (entity.image_url) {
-          try {
-            const dataURL = await loadMediaAsDataURL(entity.image_url, false)
-            if (dataURL) {
-              // Check if image will fit on current page
-              if (yPos + maxImageHeight > pageHeight - 30) {
-                doc.addPage()
-                yPos = 20
-              }
-
-              // Calculate scaled dimensions (wait for image to load)
-              await new Promise((resolve) => {
-                const img = new Image()
-                img.onload = () => {
-                  const aspectRatio = img.width / img.height
-                  let imgWidth = maxImageWidth
-                  let imgHeight = imgWidth / aspectRatio
-
-                  if (imgHeight > maxImageHeight) {
-                    imgHeight = maxImageHeight
-                    imgWidth = imgHeight * aspectRatio
-                  }
-
-                  doc.addImage(dataURL, 'JPEG', margin + 5, yPos, imgWidth, imgHeight)
-                  yPos += imgHeight + 5
-                  resolve()
-                }
-                img.onerror = () => {
-                  doc.text('[Image dimensions unavailable]', margin + 5, yPos)
-                  yPos += 5
-                  resolve()
-                }
-                img.src = dataURL
-              })
-            } else {
-              doc.text('[Image could not be loaded]', margin + 5, yPos)
-              yPos += 5
-            }
-          } catch (e) {
-            doc.text(`[Image error: ${e.message}]`, margin + 5, yPos)
-            yPos += 5
-          }
-        } else if (entity.video_url) {
-          try {
-            const dataURL = await loadMediaAsDataURL(entity.video_url, true)
-            if (dataURL) {
-              // Check if video frame will fit on current page
-              if (yPos + maxImageHeight > pageHeight - 30) {
-                doc.addPage()
-                yPos = 20
-              }
-
-              // Calculate scaled dimensions (wait for image to load)
-              await new Promise((resolve) => {
-                const img = new Image()
-                img.onload = () => {
-                  const aspectRatio = img.width / img.height
-                  let imgWidth = maxImageWidth
-                  let imgHeight = imgWidth / aspectRatio
-
-                  if (imgHeight > maxImageHeight) {
-                    imgHeight = maxImageHeight
-                    imgWidth = imgHeight * aspectRatio
-                  }
-
-                  doc.setFont('helvetica', 'italic')
-                  doc.text('[Video frame]', margin + 5, yPos)
-                  yPos += 5
-                  doc.setFont('helvetica', 'normal')
-
-                  doc.addImage(dataURL, 'JPEG', margin + 5, yPos, imgWidth, imgHeight)
-                  yPos += imgHeight + 5
-                  resolve()
-                }
-                img.onerror = () => {
-                  doc.text('[Video frame dimensions unavailable]', margin + 5, yPos)
-                  yPos += 5
-                  resolve()
-                }
-                img.src = dataURL
-              })
-            } else {
-              doc.text('[Video frame could not be extracted]', margin + 5, yPos)
-              yPos += 5
-            }
-          } catch (e) {
-            doc.text(`[Video error: ${e.message}]`, margin + 5, yPos)
-            yPos += 5
-          }
-        }
+        yPos = await placeMedia(doc, entity, data, yPos)
 
         // Content preview (if text content exists)
         if (entity.content && typeof entity.content === 'string') {
@@ -963,11 +914,8 @@ async function exportFilteredAsZipJSON() {
               // Download and add images
               if (entity.image_url) {
                 try {
-                  const imgResponse = await fetch(entity.image_url)
-                  if (imgResponse.ok) {
-                    const imgBlob = await imgResponse.blob()
-                    sessionFolder.file(entity.filename, imgBlob)
-                  }
+                  const { blob, unmarked } = await takenHome(entity.image_url, exportWish(sessionData))
+                  sessionFolder.file(unmarked ? unmarkedName(entity.filename) : entity.filename, blob)
                 } catch (e) {
                   console.error(`Failed to fetch image ${entity.filename}:`, e)
                 }
@@ -976,11 +924,8 @@ async function exportFilteredAsZipJSON() {
               // Download and add videos
               if (entity.video_url) {
                 try {
-                  const vidResponse = await fetch(entity.video_url)
-                  if (vidResponse.ok) {
-                    const vidBlob = await vidResponse.blob()
-                    sessionFolder.file(entity.filename, vidBlob)
-                  }
+                  const { blob, unmarked } = await takenHome(entity.video_url, exportWish(sessionData))
+                  sessionFolder.file(unmarked ? unmarkedName(entity.filename) : entity.filename, blob)
                 } catch (e) {
                   console.error(`Failed to fetch video ${entity.filename}:`, e)
                 }
@@ -1018,50 +963,6 @@ async function exportFilteredAsZipPDF() {
     const zip = new JSZip()
     const dateStr = filters.value.date_from || new Date().toISOString().split('T')[0]
 
-    // Helper to load media (same as in downloadSessionAsPDF)
-    const loadMediaAsDataURL = async (url, isVideo = false) => {
-      try {
-        if (isVideo) {
-          return new Promise((resolve, reject) => {
-            const video = document.createElement('video')
-            video.crossOrigin = 'anonymous'
-            video.src = url
-            video.muted = true
-            video.addEventListener('loadeddata', () => { video.currentTime = 0.1 })
-            video.addEventListener('seeked', () => {
-              try {
-                const canvas = document.createElement('canvas')
-                canvas.width = video.videoWidth
-                canvas.height = video.videoHeight
-                const ctx = canvas.getContext('2d')
-                ctx.drawImage(video, 0, 0)
-                resolve(canvas.toDataURL('image/jpeg', 0.8))
-              } catch (e) { reject(e) }
-            })
-            video.addEventListener('error', () => reject(new Error('Video load failed')))
-          })
-        } else {
-          return new Promise((resolve, reject) => {
-            const img = new Image()
-            img.crossOrigin = 'anonymous'
-            img.onload = () => {
-              const canvas = document.createElement('canvas')
-              canvas.width = img.width
-              canvas.height = img.height
-              const ctx = canvas.getContext('2d')
-              ctx.drawImage(img, 0, 0)
-              resolve(canvas.toDataURL('image/jpeg', 0.8))
-            }
-            img.onerror = () => reject(new Error('Image load failed'))
-            img.src = url
-          })
-        }
-      } catch (e) {
-        console.error('Failed to load media:', e)
-        return null
-      }
-    }
-
     // Generate PDF for each session
     for (const session of sessions.value) {
       try {
@@ -1082,7 +983,6 @@ async function exportFilteredAsZipPDF() {
         const pageHeight = doc.internal.pageSize.getHeight()
         const margin = 20
         const contentWidth = pageWidth - 2 * margin
-        const maxImageHeight = 100
         let yPos = 20
 
         // Title
@@ -1164,85 +1064,7 @@ async function exportFilteredAsZipPDF() {
             }
 
             // Handle media (images and videos)
-            if (entity.image_url) {
-              try {
-                const dataURL = await loadMediaAsDataURL(entity.image_url, false)
-                if (dataURL) {
-                  if (yPos + maxImageHeight > pageHeight - 30) {
-                    doc.addPage()
-                    yPos = 20
-                  }
-                  await new Promise((resolve) => {
-                    const img = new Image()
-                    img.onload = () => {
-                      const aspectRatio = img.width / img.height
-                      let imgWidth = contentWidth
-                      let imgHeight = imgWidth / aspectRatio
-                      if (imgHeight > maxImageHeight) {
-                        imgHeight = maxImageHeight
-                        imgWidth = imgHeight * aspectRatio
-                      }
-                      doc.addImage(dataURL, 'JPEG', margin + 5, yPos, imgWidth, imgHeight)
-                      yPos += imgHeight + 5
-                      resolve()
-                    }
-                    img.onerror = () => {
-                      doc.text('[Image dimensions unavailable]', margin + 5, yPos)
-                      yPos += 5
-                      resolve()
-                    }
-                    img.src = dataURL
-                  })
-                } else {
-                  doc.text('[Image could not be loaded]', margin + 5, yPos)
-                  yPos += 5
-                }
-              } catch (e) {
-                doc.text(`[Image error: ${e.message}]`, margin + 5, yPos)
-                yPos += 5
-              }
-            } else if (entity.video_url) {
-              try {
-                const dataURL = await loadMediaAsDataURL(entity.video_url, true)
-                if (dataURL) {
-                  if (yPos + maxImageHeight > pageHeight - 30) {
-                    doc.addPage()
-                    yPos = 20
-                  }
-                  await new Promise((resolve) => {
-                    const img = new Image()
-                    img.onload = () => {
-                      const aspectRatio = img.width / img.height
-                      let imgWidth = contentWidth
-                      let imgHeight = imgWidth / aspectRatio
-                      if (imgHeight > maxImageHeight) {
-                        imgHeight = maxImageHeight
-                        imgWidth = imgHeight * aspectRatio
-                      }
-                      doc.setFont('helvetica', 'italic')
-                      doc.text('[Video frame]', margin + 5, yPos)
-                      yPos += 5
-                      doc.setFont('helvetica', 'normal')
-                      doc.addImage(dataURL, 'JPEG', margin + 5, yPos, imgWidth, imgHeight)
-                      yPos += imgHeight + 5
-                      resolve()
-                    }
-                    img.onerror = () => {
-                      doc.text('[Video frame dimensions unavailable]', margin + 5, yPos)
-                      yPos += 5
-                      resolve()
-                    }
-                    img.src = dataURL
-                  })
-                } else {
-                  doc.text('[Video frame could not be extracted]', margin + 5, yPos)
-                  yPos += 5
-                }
-              } catch (e) {
-                doc.text(`[Video error: ${e.message}]`, margin + 5, yPos)
-                yPos += 5
-              }
-            }
+            yPos = await placeMedia(doc, entity, data, yPos)
 
             // Content preview
             if (entity.content && typeof entity.content === 'string') {

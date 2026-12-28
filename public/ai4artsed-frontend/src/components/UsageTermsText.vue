@@ -3,18 +3,18 @@
   responsibilities of the course leader and their list, unchanged from the
   page "Usage Agreement" that stood before every page until that day. An
   account with a password agrees to them with its sign-in
-  (views/LoginView.vue), and "My area" shows them with the agreement
-  (views/AccountView.vue), where the conditions stay readable
+  (views/LoginView.vue), and the settings shows them with the agreement
+  (components/LeaderSettings.vue), where the conditions stay readable
   (docs/DEVELOPMENT_DECISIONS.md, 2026-11-15).
 
   The version of the text is TERMS_VERSION in devserver/my_app/lab/terms.py,
   the date its wording was last changed. A change of the wording gets a new
-  date there, and every account agrees again at its next sign-in; "My area"
+  date there, and every account agrees again at its next sign-in; the settings
   then has to show the wording an older agreement was given to, which this
   component does not keep yet.
 
   The heading and the sentence at the checkbox are the parent's: the sign-in
-  asks with the sentence, "My area" quotes it.
+  asks with the sentence, the settings quotes it.
 -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'

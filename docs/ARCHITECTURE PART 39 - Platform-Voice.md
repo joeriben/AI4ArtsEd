@@ -27,6 +27,7 @@ mixture is a person.
 | Chunk | `devserver/schemas/chunks/output_speech_supertonic.py` |
 | Availability | `devserver/my_app/services/speech_availability.py` |
 | Routes | `devserver/my_app/routes/speech_routes.py` — `POST /api/speech`, `GET /api/speech/status` |
+| Stopping | `devserver/my_app/services/stoppable_process.py`, `services/generation_abort.py` |
 | Settings | `config.py`: `SUPERTONIC_ENABLED`, `SUPERTONIC_VOICES`, `SUPERTONIC_SPEED`, `SUPERTONIC_MIN_F0_HZ`, `SUPERTONIC_F0_REDRAWS`, `SUPERTONIC_THREADS` |
 
 **Where it runs: on the CPU.** `onnxruntime` in this venv offers
@@ -40,6 +41,15 @@ synthesis* by `_synth_lock`.
 alternates a fast and a slow pass for reasons inside it (same text,
 byte-identical output). Synthesis is faster than playback, so the pieces of an
 utterance are ready before they are needed.
+
+**Two answers, one utterance (since 2026-12-28):** `POST /api/speech` answers a
+WAV in one piece, and a response in one piece gives the server no sign that its
+reader has gone. With `enable_streaming` the same utterance travels as the
+platform's SSE stream, the sound as base64 in the last frame, and closing the
+stream ends the synthesis: Supertonic between its steps, Piper and eSpeak NG as
+processes, VoxCPM2 at its worker. Checks, marking and refusals come from one
+function (`_utterance`) for both. The Voices surface asks for the stream; every
+other caller (`useSpeech.ts`, `ai_persona.vue`) keeps the WAV.
 
 **Safety gate:** `ALLOWED_SAFETY_LEVELS = ("adult", "research")` in the chunk,
 which is also what enforces it. Below that, the platform is silent.
@@ -222,4 +232,4 @@ Both still hold in code. Design reasons in a prompt get recited.
   resolution comes when a shared figure preamble is built: GIVEN VOICE belongs
   in it, and the append at the exit falls away.
 - **The manual.** The switch is user-facing and not yet described in
-  `DokumentationModal.vue`.
+  the documentation (`components/docs/DocumentationTabs.vue`).

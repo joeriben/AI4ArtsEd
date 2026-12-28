@@ -411,19 +411,25 @@ def get_run_part(run_id: str, index: int):
         '.txt': 'text/plain',
         '.wav': 'audio/wav',
     }
-    response = send_file(
-        path,
-        mimetype=mimetypes.get(path.suffix.lower(), 'application/octet-stream'),
-        as_attachment=False,
-    )
+    mimetype = mimetypes.get(path.suffix.lower(), 'application/octet-stream')
+    from my_app.services.ai_sign import signed_answer
+    from my_app.services.watermark_service import UNMARKED_SUFFIX
+
+    # The copy with the visible sign, for a page that asked for it
+    # (`?sign=<language>`). Made for this request and kept by nobody, so it has
+    # none of the lasting headers below; its name, too, is the surface's to give.
+    response = signed_answer(path, mimetype, path.name, entity_type='latent_lab_step')
+    if response is not None:
+        if UNMARKED_SUFFIX not in response.headers.get('Content-Disposition', ''):
+            response.headers.pop('Content-Disposition', None)
+        return response
+    response = send_file(path, mimetype=mimetype, as_attachment=False)
     # No download name from here: the surface that offers a part for download
     # names the file (the Denoising Archaeology's step frames carry their step
     # and seed in the name), and a Content-Disposition, which send_file sets
     # from the file's own name, would win over that name in the browser. Except
     # where that name says `_ai_generated`: the download helper reads it there
     # and puts it into the surface's name (lib/downloadMedia.ts).
-    from my_app.services.watermark_service import UNMARKED_SUFFIX
-
     if not path.stem.endswith(UNMARKED_SUFFIX):
         response.headers.pop('Content-Disposition', None)
     # A part is written once and set again never (only an OUTPUT can be

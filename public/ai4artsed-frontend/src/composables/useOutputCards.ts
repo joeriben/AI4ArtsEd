@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { getOutputCards, type OutputCard } from '@/services/api'
 import { localized } from '@/i18n'
 import type { ChipInfo } from '@/components/ChipSelect.vue'
+import type { RunChoices } from '@/lib/runChoices'
 import { useModelRegister, type Translate } from '@/composables/useModelRegister'
 
 /**
@@ -79,23 +80,31 @@ function secondsText(c: OutputCard): string | undefined {
   return load > 2 ? `${base}-${base + load}` : String(base)
 }
 
-/** The card of a config, or nothing while it has not come or where there is
-    none (a reading frame is no output config).
+/** The card of a config, or nothing where there is none (a reading frame is no
+    output config).
 
     Since 2026-12-01 it carries what the model register says of the model the
     config runs (`useModelRegister.infoFor`): maker and year, the step of
     openness, and the button to the model's profile, with `roleId` the role the
     model takes at the place the card stands. `t` turns the step into the
-    reader's word; without it the card is the chunk's alone. */
+    reader's word; without it the card is the chunk's alone.
+
+    Where the chunk's values have not come, the register's card stands under the
+    register's name (since 2026-12-23). Until then nothing stood there, and the
+    platform's layer read the short name in the list instead: 'Stable Diffusion'
+    opened the card of the whole series, its neighbour that of its model. */
 function infoFor(id: string, locale: string, t?: Translate, roleId?: string | null): ChipInfo | undefined {
   const c = cards.value[id]
-  const name = c ? localized(c.name, locale) : ''
-  const facts = t ? register.infoFor(id, name || id, t, roleId) : undefined
-  if (!c) return facts && name ? facts : undefined
+  const name = c ? localized(c.name, locale) : register.nameOf(id)
+  const facts = t && name ? register.infoFor(id, name, t, roleId) : undefined
+  if (!c) return facts
   const s = lowerSeconds(c.estimated_duration_seconds)
+  // The two code configs are named after what they write; which model writes it
+  // is this installation's setting, and its name stands before its maker.
+  const written = register.profiles.value.aliases[id]?.startsWith('@') ? register.nameOf(id) : ''
   return {
     name,
-    line: facts?.line,
+    line: [written, facts?.line].filter(Boolean).join(' · ') || undefined,
     mark: facts?.mark,
     stars: {
       quality: c.quality_rating ?? undefined,
@@ -107,6 +116,11 @@ function infoFor(id: string, locale: string, t?: Translate, roleId?: string | nu
   }
 }
 
+/** The values a run of this config may be set to, null for none. */
+function choicesOf(id: string): RunChoices | null {
+  return cards.value[id]?.choices ?? null
+}
+
 export function useOutputCards() {
-  return { ensure, infoFor }
+  return { ensure, infoFor, choicesOf }
 }

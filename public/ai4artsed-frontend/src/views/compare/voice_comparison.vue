@@ -80,16 +80,19 @@
            The long form of the same descriptions did not fall away with
            the boxes; it stands in the documentation now (Compare guide,
            section Voices), which held nothing on this surface at all. -->
-      <aside class="lab-note vc-about">
+      <InstrumentNote :label="t('compare.voice.referencesTitle')">
         <h3>{{ t('compare.tabs.voice') }}</h3>
-        <p>{{ t('compare.voice.about.body') }}</p>
+        <p
+          v-for="(para, i) in t('compare.voice.about.body').split('\n\n')"
+          :key="i"
+        >{{ para }}</p>
 
         <LabReferences
           flat
           :title="t('compare.voice.referencesTitle')"
           :items="REFERENCES"
         />
-      </aside>
+      </InstrumentNote>
     </section>
 
     <!-- One column per synthesiser: what can be asked of it, and what came
@@ -370,6 +373,7 @@ import PlayerStack from '@/components/PlayerStack.vue'
 import type { PageContext } from '@/composables/usePageContext'
 import { useI18n } from 'vue-i18n'
 import MediaInputBox from '@/components/MediaInputBox.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import PromptExamples from '@/components/PromptExamples.vue'
 import { sentencesFor, type TestAxis, type TestSentence } from '@/data/voiceTestSentences'
@@ -397,7 +401,7 @@ import {
   reportRefusal,
 } from '@/composables/useLabRun'
 import { apiBase } from '@/services/labApi'
-import { isAbortError } from '@/services/directRun'
+import { isAbortError, postStreamedRun } from '@/services/directRun'
 import { useRunCancel, type RunCancel } from '@/composables/useRunCancel'
 
 const { t, te, locale } = useI18n()
@@ -718,10 +722,10 @@ function setRunning(s: SystemId, state: boolean) {
 /**
  * The stop of each column's run, one per synthesiser (UCD-771): a column's
  * trigger stops its own run and no other, and leaving the page stops all of
- * them (composables/useRunCancel.ts). It ends the column's request and drops
- * what would have come back. The synthesis on the server is not ended by it:
- * /api/speech is one plain request, and the route reads no sign of its
- * reader leaving (devserver/my_app/routes/speech_routes.py, `speak`).
+ * them (composables/useRunCancel.ts). The utterance is asked for as a stream
+ * (UCD-965): a stream that closes is what the server reads as its reader
+ * leaving, and the synthesiser ends with it
+ * (devserver/my_app/routes/speech_routes.py, `speak`).
  */
 const cancels: Record<SystemId, RunCancel> = {
   espeak: useRunCancel(),
@@ -1250,37 +1254,45 @@ async function speakOne(s: SystemId) {
   }
 }
 
+/**
+ * What the last frame of /api/speech carries (speech_routes.py,
+ * `_utterance_in_a_frame`): the sound, and what the plain answer says in its
+ * headers. A refusal carries `error` and, where a check refused, the block.
+ */
+interface Utterance {
+  audio_base64?: string
+  mime?: string
+  voice?: string | null
+  f0_hz?: number | null
+  language?: string
+  error?: string
+}
+
 /** One card of the row. Fills itself in; a refusal is a result, not an error. */
 async function speakInto(card: TrioCard, shared: Record<string, unknown>, signal?: AbortSignal) {
   try {
-    const response = await fetch(`${apiBase()}/api/speech`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(bodyFor(card.system, shared)),
-      signal,
-    })
+    // Every status resolves: a refusal is a result of this row, not a throw.
+    const { data, status } = await postStreamedRun<Utterance>(
+      '/api/speech',
+      bodyFor(card.system, shared),
+      { baseUrl: apiBase(), signal, validateStatus: () => true },
+    )
+    // Stopped while the last frame was being read: nothing to say.
+    if (signal?.aborted) return
 
-    if (!response.ok) {
-      let reason = ''
-      try {
-        const data = await response.json()
-        // A refusal of the platform's checks goes to the safety window as
-        // well, and the card says it in the reader's language.
-        reason = reportRefusal(data) ? t(refusalKeyOf(data)) : data?.error || ''
-      } catch {
-        reason = ''
-      }
-      // Stopped while the refusal was being read: nothing to say.
-      if (signal?.aborted) return
-      card.refusal = reason || t('compare.voice.failed', { status: response.status })
+    if (status >= 400 || !data?.audio_base64) {
+      // A refusal of the platform's checks goes to the safety window as
+      // well, and the card says it in the reader's language.
+      const reason = reportRefusal(data) ? t(refusalKeyOf(data)) : data?.error || ''
+      card.refusal = reason || t('compare.voice.failed', { status })
       return
     }
 
-    card.label = response.headers.get('X-Speech-Voice') || card.label
-    card.spoken = (response.headers.get('X-Speech-Language') || '').toLowerCase()
-    const hz = Number.parseFloat(response.headers.get('X-Speech-F0') || '')
-    card.f0 = Number.isFinite(hz) ? hz : null
-    card.url = URL.createObjectURL(await response.blob())
+    card.label = data.voice || card.label
+    card.spoken = (data.language || '').toLowerCase()
+    card.f0 = Number.isFinite(data.f0_hz) ? (data.f0_hz as number) : null
+    const wav = Uint8Array.from(atob(data.audio_base64), (c) => c.charCodeAt(0))
+    card.url = URL.createObjectURL(new Blob([wav], { type: data.mime || 'audio/wav' }))
 
     // The same object URL in both places: the column shows the latest, the row
     // below keeps every one of them, and only leaving the page revokes them
@@ -1430,23 +1442,6 @@ onBeforeUnmount(() => {
   margin: 0 0 0.35rem;
 }
 
-/* What the four machines are, in the lab's note box (`.lab-note`, which
-   brings the border, the radius and the type step). `pre-line` because the
-   four entries are parted by blank lines and without it they would run
-   together into one paragraph. It scrolls in itself rather than growing the
-   column. */
-.vc-about {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.vc-about p {
-  white-space: pre-line;
-  margin: 0;
-  font-size: var(--flow-fs-hint);
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.45);
-}
 
 /* Set off from the fields above it: this is what was chosen, not another
    thing to choose. The gap is the column's own - the same 0.9rem that
@@ -1600,13 +1595,10 @@ onBeforeUnmount(() => {
   .vc-stage .vc-ask,
   .vc-stage .vc-ask-body,
   .vc-stage .vc-column-body,
-  .vc-stage .vc-list,
-  .vc-stage .vc-about {
+  .vc-stage .vc-list {
     overflow: visible;
     min-height: auto;
   }
-
-  .vc-stage .vc-ask > .lab-note { margin-top: 0.6rem; }
 }
 
 /* Rows the columns share, so that what differs between them - a longer note, a
@@ -1648,24 +1640,8 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 
-/* The room goes to the field, the box takes what its text needs: the field
-   may be large here because a fairy tale goes in, and the box stands at the
-   foot of the column as everywhere, taller here because of its long text.
-   The other way round it was the box that grew, so three
-   paragraphs of hint stood over a long empty stretch while the field holding
-   a 2986-character fairy tale kept its four rows.
-
-   `.lab-note` reaches the foot by itself - `margin-top: auto` in
-   flow-stage.css, the same anchor it has on every other surface - as soon as
-   it stops eating the free space. It is as tall as its own text, which is
-   taller here than anywhere else on the platform: 680 pixels in a column that
-   is 709 on a 900-pixel screen. So the field holds a floor and nothing more.
-   Above roughly 1010 pixels of column both fit - the box entire, the field
-   growing into everything left over. Below it the box gives way first and
-   scrolls in itself, because the box is read once and the field is worked in.
-   A share of the column would be the wrong measure here: it would go on
-   taking room from the box on a tall screen, where the box has a size it
-   actually wants. */
+/* The room goes to the field, because a fairy tale goes in. Under it stands
+   the line that opens the explanation (components/InstrumentNote.vue). */
 .vc-ask-body {
   flex: 1 1 auto;
   min-height: 20rem;
@@ -1687,10 +1663,6 @@ onBeforeUnmount(() => {
 .vc-ask-body :deep(.bubble-textarea) {
   flex: 1 1 auto;
   min-height: 0;
-}
-
-.vc-ask > .lab-note {
-  flex: 0 1 auto;
 }
 
 /* The colour of a machine, on the three places that belong to

@@ -20,7 +20,7 @@ FILES = [
     "components/ApiManagementTab.vue", "components/PlatformVoice.vue",
     "components/ChatOverlay.vue", "components/AudioRecordWidget.vue",
     "components/MediaInputBox.vue", "components/FooterGallery.vue",
-    "components/DokumentationModal.vue", "components/SessionExportView.vue",
+    "components/docs/DocumentationTabs.vue", "components/SessionExportView.vue",
     "components/canvas/StageModule.vue", "components/canvas/ConfigSelectorModal.vue",
     "components/canvas/ZoomControls.vue", "components/canvas/OutputDrawer.vue",
 ]

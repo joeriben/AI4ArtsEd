@@ -155,7 +155,7 @@
 
             <p v-if="errorMessage" class="lab-prep-err">{{ errorMessage }}</p>
 
-            <aside class="lab-note">
+            <InstrumentNote :label="t('latentLab.meanImages.referencesTitle')">
               <h3>{{ t('latentLab.imageLab.tabs.mean.label') }}</h3>
               <!-- Steyerl's own account of the mean image. It stands as soon as
                    there is a text for it. -->
@@ -167,7 +167,7 @@
                 :items="references"
                 flat
               />
-            </aside>
+            </InstrumentNote>
           </section>
 
           <section class="lab-plot">
@@ -265,6 +265,7 @@ import InterceptionPresetOverlay from '@/components/InterceptionPresetOverlay.vu
 import { downloadMedia, mediaFileName, runStem } from '@/lib/downloadMedia'
 import { printMedia } from '@/lib/printMedia'
 import MediaGridCell from '@/components/MediaGridCell.vue'
+import InstrumentNote from '@/components/InstrumentNote.vue'
 import LabReferences, { type LabReference } from '@/components/LabReferences.vue'
 import { useAppClipboard } from '@/composables/useAppClipboard'
 import { useDeviceId } from '@/composables/useDeviceId'

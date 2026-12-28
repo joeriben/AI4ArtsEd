@@ -2,7 +2,9 @@
 Speech routes — /api/speech/*
 
     GET  /api/speech/status     what can be spoken here, and in which languages
-    POST /api/speech            speak a text, returns wav
+    POST /api/speech            speak a text, returns wav; with
+                                "enable_streaming" the same utterance as base64
+                                in the last frame of a stream its reader can stop
 
 This endpoint exists because speaking is not generating. Everywhere else in
 the platform a text is a prompt: something a model reads in order to make
@@ -40,8 +42,11 @@ from pathlib import Path
 from typing import Optional, Tuple
 
 from flask import Blueprint, Response, jsonify, request
+from my_app.services.generation_abort import (RunStopped, end_if_stopped,
+                                              ends_with_its_reader)
 from my_app.services.safety_gate import check_before_model, check_intake_texts
 from my_app.services.safety_level_resolver import resolve_safety_level
+from my_app.services.streaming_response import answered_either_way, asks_for_the_stream
 
 logger = logging.getLogger(__name__)
 
@@ -233,10 +238,16 @@ async def _speak(text: str, language: str, voice: str, safety_level: str,
                                         Optional[float]]:
     from schemas.engine.pipeline_executor import PipelineContext, executor
 
+    # A run that was stopped goes no further, here and at each step below: a
+    # check of a stopped run was broken off with it, and what it says is no
+    # verdict.
+    end_if_stopped()
+
     # What is to be spoken, and the speaker described in words, are material:
     # they pass the intake before anything is translated or synthesised.
     verdict = check_intake_texts({"text": text, "voice_description": voice_description},
                                  level=safety_level)
+    end_if_stopped()
     if not verdict.passed:
         raise SpeechBlocked(verdict)
 
@@ -293,6 +304,7 @@ async def _speak(text: str, language: str, voice: str, safety_level: str,
     text_en = None
     if _spoken_language(system, language) != language:
         text_en = await _translate_to_english(text)
+        end_if_stopped()
         placeholders["text_en"] = text_en
 
     # What the synthesiser receives: the sentence it speaks, as written or in
@@ -302,6 +314,7 @@ async def _speak(text: str, language: str, voice: str, safety_level: str,
         {"text": text_en or text, "voice_description": voice_description},
         originals={"text": text} if text_en else (),
         level=safety_level)
+    end_if_stopped()
     if not verdict.passed:
         raise SpeechBlocked(verdict)
 
@@ -315,6 +328,7 @@ async def _speak(text: str, language: str, voice: str, safety_level: str,
         context_override=context,
         context_language=language,
     )
+    end_if_stopped()
 
     if not result or not result.success:
         reason = getattr(result, 'error', None) or 'no result'
@@ -482,12 +496,112 @@ def _systems_status() -> dict:
     return out
 
 
+def _utterance(asked: dict) -> Tuple[Optional[dict], Optional[Tuple[dict, int]]]:
+    """Check, speak and mark one utterance: what both answers of `speak` carry.
+
+    `asked` is what `_speak` takes, by name. Returns the utterance, or the
+    refusal with its status; one of the two is None. The sound is marked here,
+    so neither answer can hand it out unmarked. Nothing in here reads the
+    request: the streamed answer runs it on a thread of its own.
+
+    A run that was stopped raises RunStopped; `ends_with_its_reader` answers
+    it as stopped.
+    """
+    system = asked['system']
+    try:
+        audio, seed_used, voice_used, f0_used = asyncio.run(_speak(**asked))
+    except RunStopped:
+        raise
+    except SpeechRefused as e:
+        return None, ({'success': False, 'error': e.message}, e.status)
+    except SpeechBlocked as e:
+        verdict = e.verdict
+        logger.warning(f"[SPEECH] refused at {verdict.checkpoint} "
+                       f"({verdict.field or '-'}: {verdict.reason_key})")
+        return None, ({'success': False, 'error': 'safety_blocked',
+                       'safety_block': verdict.block()}, 403)
+    except ValueError as e:
+        # An unusable mix is the caller's mistake, not a synthesis failure —
+        # say which, so a field can show what it sent wrong.
+        logger.info(f"[SPEECH] Refused: {e}")
+        return None, ({'success': False, 'error': str(e)}, 400)
+    except Exception as e:
+        logger.error(f"[SPEECH] Unexpected failure: {e}", exc_info=True)
+        return None, ({'success': False, 'error': 'speech synthesis failed'}, 503)
+
+    # AI-Origin Disclosure (EU AI Act Art. 50). This sound is stored nowhere,
+    # so there is no recorder to mark it: it is marked on the way out or not
+    # at all — and a browser saves what it is handed.
+    try:
+        from my_app.services.watermark_service import watermark_media_bytes
+        from my_app.services.watermark_service import DIGITAL_SOURCE_TYPE_ALGORITHMIC
+        audio = watermark_media_bytes(audio, 'output_audio', {
+            'model': system,
+            'seed': seed_used,
+            # eSpeak NG synthesises from rules: nothing was trained, nobody was
+            # recorded (see output_speech_espeak.py). IPTC keeps a value for
+            # exactly that, and calling it "trained" would be untrue.
+            'digital_source_type': (
+                DIGITAL_SOURCE_TYPE_ALGORITHMIC if system == 'espeak' else None
+            ),
+        })
+    except Exception as e:
+        logger.warning(f"[SPEECH] watermark not applied ({e})")
+    from my_app.services.media_marking import disclosed_name
+    return {
+        'audio': audio,
+        'filename': disclosed_name(audio, 'output_audio', 'speech.wav', '[SPEECH]'),
+        # Hand the seed back: the variation between runs is wanted, and
+        # this is what makes a run repeatable rather than merely gone.
+        'seed': seed_used,
+        # Which of the five spoke this sentence. Drawn per sentence unless
+        # the caller named one. For an examined mix this is the weighting
+        # written out, never a name — an explored point has none.
+        'voice': voice_used,
+        # The register this run landed on, measured off the audio being
+        # returned. A study needs the measurement, not the intention.
+        'f0': f0_used,
+        # What was spoken, which is not always what was asked for: a
+        # synthesiser without a voice for this language got an English
+        # translation of the sentence instead. Reported, so an interface
+        # can say it happened rather than let it pass as the same
+        # sentence in another accent.
+        'language': _spoken_language(system, asked['language']),
+    }, None
+
+
+def _utterance_in_a_frame(asked: dict) -> Tuple[dict, int]:
+    """The utterance as the last frame of a stream carries it: the sound as
+    base64 beside what the plain answer says in its headers."""
+    spoken, refusal = _utterance(asked)
+    if refusal:
+        return refusal
+    import base64
+    return {
+        'success': True,
+        'audio_base64': base64.b64encode(spoken['audio']).decode('ascii'),
+        'mime': 'audio/wav',
+        'filename': spoken['filename'],
+        'seed': spoken['seed'],
+        'voice': spoken['voice'],
+        'f0_hz': spoken['f0'],
+        'language': spoken['language'],
+    }, 200
+
+
 @speech_bp.route('', methods=['POST'])
 @speech_bp.route('/', methods=['POST'])
 def speak():
     """Speak a text. Returns audio/wav, played inline and stored nowhere.
 
     Body: {"text": "...", "language": "de", "voice": "even"}
+
+    With "enable_streaming" (UCD-965, 2026-12-28) the same utterance travels
+    as the platform's SSE stream, the sound as base64 in its last frame, and
+    the run ends with its reader: a stream that closes ends the synthesis
+    (generation_abort.ends_with_its_reader). A WAV in one piece gives the
+    server no sign that its reader has gone. The checks, the marking and the
+    refusals are the same on both ways.
 
     A refusal of the checks answers 403 with the block message
     (`safety_block`).
@@ -571,74 +685,35 @@ def speak():
             'reason': 'safety_level',
         }), 403
 
-    try:
-        audio, seed_used, voice_used, f0_used = asyncio.run(
-            _speak(text, language, voice, level, seed, mix, steps, speed,
-                   system, voice_description,
-                   variant, pitch,
-                   cfg_value, inference_timesteps,
-                   emotion, length_scale, noise_w))
-    except SpeechRefused as e:
-        return jsonify({'success': False, 'error': e.message}), e.status
-    except SpeechBlocked as e:
-        verdict = e.verdict
-        logger.warning(f"[SPEECH] refused at {verdict.checkpoint} "
-                       f"({verdict.field or '-'}: {verdict.reason_key})")
-        return jsonify({'success': False, 'error': 'safety_blocked',
-                        'safety_block': verdict.block()}), 403
-    except ValueError as e:
-        # An unusable mix is the caller's mistake, not a synthesis failure —
-        # say which, so a field can show what it sent wrong.
-        logger.info(f"[SPEECH] Refused: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 400
-    except Exception as e:
-        logger.error(f"[SPEECH] Unexpected failure: {e}", exc_info=True)
-        return jsonify({'success': False, 'error': 'speech synthesis failed'}), 503
+    asked = dict(
+        text=text, language=language, voice=voice, safety_level=level,
+        seed=seed, mix=mix, steps=steps, speed=speed, system=system,
+        voice_description=voice_description, variant=variant, pitch=pitch,
+        cfg_value=cfg_value, inference_timesteps=inference_timesteps,
+        emotion=emotion, length_scale=length_scale, noise_w=noise_w)
 
-    # AI-Origin Disclosure (EU AI Act Art. 50). This sound is stored nowhere,
-    # so there is no recorder to mark it: it is marked on the way out or not
-    # at all — and a browser saves what it is handed.
-    try:
-        from my_app.services.watermark_service import watermark_media_bytes
-        from my_app.services.watermark_service import DIGITAL_SOURCE_TYPE_ALGORITHMIC
-        audio = watermark_media_bytes(audio, 'output_audio', {
-            'model': system,
-            'seed': seed_used,
-            # eSpeak NG synthesises from rules: nothing was trained, nobody was
-            # recorded (see output_speech_espeak.py). IPTC keeps a value for
-            # exactly that, and calling it "trained" would be untrue.
-            'digital_source_type': (
-                DIGITAL_SOURCE_TYPE_ALGORITHMIC if system == 'espeak' else None
-            ),
-        })
-    except Exception as e:
-        logger.warning(f"[SPEECH] watermark not applied ({e})")
-    from my_app.services.media_marking import disclosed_name
-    speech_name = disclosed_name(audio, 'output_audio', 'speech.wav', '[SPEECH]')
+    if asks_for_the_stream(data):
+        watched = ends_with_its_reader(kind='speech', label='SPEECH')(_utterance_in_a_frame)
+        return answered_either_way(data, watched, asked, label='SPEECH')
+
+    spoken, refusal = _utterance(asked)
+    if refusal:
+        payload, http_status = refusal
+        return jsonify(payload), http_status
 
     return Response(
-        audio,
+        spoken['audio'],
         mimetype='audio/wav',
         headers={
-            'Content-Disposition': f'inline; filename="{speech_name}"',
-            'Content-Length': str(len(audio)),
+            'Content-Disposition': f'inline; filename="{spoken["filename"]}"',
+            'Content-Length': str(len(spoken['audio'])),
             'Cache-Control': 'no-store',
-            # Hand the seed back: the variation between runs is wanted, and
-            # this is what makes a run repeatable rather than merely gone.
-            'X-Speech-Seed': str(seed_used) if seed_used is not None else '',
-            # Which of the five spoke this sentence. Drawn per sentence unless
-            # the caller named one. For an examined mix this is the weighting
-            # written out, never a name — an explored point has none.
-            'X-Speech-Voice': _header_safe(voice_used),
-            # The register this run landed on, measured off the audio being
-            # returned. A study needs the measurement, not the intention.
-            'X-Speech-F0': str(f0_used) if f0_used is not None else '',
-            # What was spoken, which is not always what was asked for: a
-            # synthesiser without a voice for this language got an English
-            # translation of the sentence instead. Reported, so an interface
-            # can say it happened rather than let it pass as the same
-            # sentence in another accent.
-            'X-Speech-Language': _spoken_language(system, language),
+            # What each of the four says is written where it is filled in
+            # (`_utterance`).
+            'X-Speech-Seed': str(spoken['seed']) if spoken['seed'] is not None else '',
+            'X-Speech-Voice': _header_safe(spoken['voice']),
+            'X-Speech-F0': str(spoken['f0']) if spoken['f0'] is not None else '',
+            'X-Speech-Language': spoken['language'],
             'Access-Control-Expose-Headers':
                 'X-Speech-Seed, X-Speech-Voice, X-Speech-F0, X-Speech-Language',
         },

@@ -1,7 +1,7 @@
 # ARCHITECTURE PART 36 — Marking AI-Generated Content
 
-**Status:** implemented (image + video + audio metadata layer; image invisible layer; optional visible layer)
-**Module:** `devserver/my_app/services/watermark_service.py`
+**Status:** implemented (image + video + audio metadata layer; image invisible layer; optional visible layer; the sign and the announcement a course can switch on, section 12)
+**Module:** `devserver/my_app/services/watermark_service.py`; section 12: `devserver/my_app/services/ai_sign/`
 **Framing:** pedagogical ethics; the wording of the norm in section 8
 
 ---
@@ -77,7 +77,7 @@ is now handed back untouched rather than re-saved: unmarked is a smaller loss
 than flattened. This costs GIF and animated WebP their marking, and that is the
 trade named openly here rather than discovered later in a file.
 
-**Two values, not one.** `trainedAlgorithmicMedia` says the medium came out of a
+**Three values.** `trainedAlgorithmicMedia` says the medium came out of a
 model trained on sampled content. IPTC keeps a second value, `algorithmicMedia`,
 for media a pure algorithm produced with no training data at all — and eSpeak NG
 is exactly that: formant synthesis out of rules, nothing trained, nobody
@@ -87,6 +87,22 @@ over-state. Where a later, better-informed caller wants to correct an earlier
 mark, it can: the "already marked" short-circuit compares against the value
 about to be written, not against "any known value", so the speech route can fix
 what the executor stamped before it knew which system had spoken.
+
+The third value, since 2026-12-23, is `compositeWithTrainedAlgorithmicMedia`,
+IPTC's "Edited using Generative AI": a picture or a film a model made out of a
+picture a person brought in. Article 50(2) names the two cases "artificially
+generated or manipulated". Only the run knows what went in, so the recorder says
+it: `record_input_pictures` asks `media_ref.is_own_picture` for every picture the
+generation takes in and keeps the answer as `from_own_picture`, and `save_entity`
+marks by it. An uploaded picture without a marking is a person's own; one with
+the third value was made out of a person's own, and what is made of it is
+edited as well. What the page draws from a generated 3D model (the view a run
+takes in, a view of the 3D window) it marks before the upload
+(`POST /api/media/mark`), and the 3D window says with `own_picture` whether a
+picture somebody brought in stands in the scene it keeps, renders or films. A 3D
+model or a sound made from a picture is no edited picture and stays generated.
+The Latent Lab's instruments and the Canvas hand on the value
+the bytes already carry. Outputs stored before 2026-12-23 keep the value they have.
 
 **Routed by content, not by name.** The dispatcher sniffs the magic bytes and
 only falls back to the entity's name when they say nothing. The names on disk
@@ -153,6 +169,7 @@ therefore be marked where they are:
 | `mosaic_routes`, `cross_aesthetic_routes`, `fusion_workbench_routes` | three proxied workshops whose result never passes the executor |
 | `rave_routes` | the model's own reconstructions, marked on the way out (the originals next door are a person playing and stay untouched) |
 | `POST /api/media/mark` | files the BROWSER assembled — see below |
+| `POST /api/media/sign` | the same files where the course shows the sign (section 12): signed and marked in one step |
 
 **What the browser assembles.** A few media never exist on this server at all.
 The cross-modal bench decodes a generated sound into an `AudioBuffer`, lets
@@ -202,7 +219,7 @@ watermark_glb_bytes(content: bytes, entity_metadata: dict | None = None) -> byte
 watermark_svg_bytes(content: bytes, entity_metadata: dict | None = None) -> bytes
 watermark_code_bytes(content: bytes, entity_type: str, entity_metadata: dict | None = None) -> bytes
 
-carries_disclosure(content) -> bool             # one of the two IPTC values in the bytes
+carries_disclosure(content) -> bool             # one of the three IPTC values in the bytes
 disclosed_source_type(content) -> str | None    # which one
 is_generated_medium(content, entity_type) -> bool
 UNMARKED_SUFFIX = "_ai_generated"
@@ -333,7 +350,7 @@ The marking stays fail-open. A file the disclosure did not get into now
 carries `_ai_generated` before the extension of its name, for every medium.
 
 - **The bytes decide.** Every carrier in §2 writes the IPTC value as plain
-  UTF-8, so `carries_disclosure` asks whether one of the two DigitalSourceType
+  UTF-8, so `carries_disclosure` asks whether one of the three DigitalSourceType
   URIs is in the file. After marking, PNG, JPEG, WebP, WAV, MP3, FLAC, Ogg,
   M4A, MP4, WebM, GLB, SVG and sketch code carry it
   (`tests/test_unmarked_suffix.py`). A PNG whose value sits only in a
@@ -522,6 +539,10 @@ These are open items, prioritized by pedagogical value rather than compliance pr
 | `devserver/scripts/mark_stored_media.py` | marks the stored files from before 2026-08-15 |
 | `public/ai4artsed-frontend/src/lib/downloadMedia.ts` | the suffix in the browser: `carriesDisclosure`, `unmarkedName` |
 | `devserver/tests/test_unmarked_suffix.py` | the name rule, per format and per writer |
+| `devserver/my_app/services/ai_sign/` | section 12: which sign a medium gets, the signed copy, the announcement, the EU letters |
+| `public/ai4artsed-frontend/src/components/AiSign.vue` | section 12: the sign at a medium on the platform |
+| `public/ai4artsed-frontend/src/lib/aiSign.ts` | section 12: which form the course leader chose, the address of the signed copy |
+| `devserver/tests/test_ai_sign.py`, `test_ai_sign_routes.py` | section 12: formats, values, routes |
 | `devserver/schemas/engine/pipeline_executor.py` | marks the base64 a run hands back |
 | `devserver/my_app/routes/media_routes.py` | `/api/media/disclosure/<run_id>` reads it back |
 | `devserver/config.py` | `_SETTINGS_DEFAULTS['WATERMARK']` |
@@ -548,8 +569,8 @@ These are open items, prioritized by pedagogical value rather than compliance pr
 - **Der PDF-Bericht trägt den Beleg nur am Dokument.** `SessionExportView`
   kodiert jedes Bild über eine Canvas neu, bevor es eingebettet wird, und das
   streift die Kennzeichnung ab. Das Dokument selbst sagt jetzt in seinen
-  Eigenschaften, dass es erzeugte Medien enthält; die unangetasteten,
-  markierten Originale liegen im ZIP-Export daneben. Ein aus dem PDF
+  Eigenschaften, dass es erzeugte Medien enthält; die markierten Dateien
+  liegen im ZIP-Export daneben. Ein aus dem PDF
   herausgelöstes Einzelbild trägt nichts.
 - **Das Standbild einer Skizze auf der Fluss-Fläche trägt nichts.**
   `x2x_flow.vue` rendert eine aufgenommene p5-Zeichenfläche über
@@ -569,3 +590,131 @@ These are open items, prioritized by pedagogical value rather than compliance pr
   Trägt das Bild die Kennzeichnung, reist sie mit; trägt es keine, sagt der
   Name es nicht. Die Knöpfe der Plattform gehen über `lib/downloadMedia.ts`.
 - For multimodal outputs (e.g. image-to-video chains), the marking is applied independently per artifact. We do not currently embed cross-references between artifacts of the same generation run; this is a possible future feature, not a current one.
+
+---
+
+## 12. The sign and the announcement (since 2026-12-23)
+
+The project lead, 2026-12-22: „ergänzbar wären vermutlich auch vom
+Kursleitenden schaltbare sichtbare Wasserzeichen und Äquivalente für
+Audioausgaben?“ On 2026-12-23, of where it is set: „So etwas sollte in ein
+Kursleitung-Settingsmenü, nicht in das Kursmenü.“ And of its form: „Auswählbar
+frü Kursleitung: Chip im Bild unten rechts oder als Bande unterhalb.“
+
+`User.ai_sign` is '' (off, for every new account), `chip` or `band`. The course
+leader sets it in „Bereich der Kursleitung“, tab „Einstellungen“
+(`components/LeaderSettings.vue`, `POST /api/auth/ai-sign`). It holds for the
+account's own use and for every course the account leads; a co-leader's setting
+changes nothing in it. Switched on it is the band until the other form is
+chosen. `Snapshot.ai_sign` (`lab/runtime_state.py`) answers which form a request
+gets. The machine-readable marking of sections 2 to 7 does not depend on it. A
+device that is signed in follows the setting with its next check of the sign-in
+(`usePlaceSessionCheck`, every 30 seconds). Until the afternoon of 2026-12-23
+this was a checkbox of the course (`Course.ai_sign`); `_ai_sign_to_accounts`
+(`lab/db.py`) gave a course's checkbox to its leader and dropped the column.
+
+**The letters** are those of the icon the EU publishes with the Code of Practice
+on Transparency of AI-generated Content (June 2026, Annex 1), free for everyone
+to use, without its box: <https://digital-strategy.ec.europa.eu/en/policies/eu-icons-labelling-ai-generated-content>.
+The icon is an offer of the Code; Art. 50(4) of Regulation (EU) 2024/1689 asks
+for a visible disclosure of deep fakes and prescribes no form, place or size.
+"AI GENERATED" or "AI MODIFIED". `sign_of` reads which one from the marking:
+
+| Value in the file | Sign |
+|---|---|
+| `trainedAlgorithmicMedia` | AI GENERATED |
+| `compositeWithTrainedAlgorithmicMedia` | AI MODIFIED |
+| `algorithmicMedia` (eSpeak NG) | none |
+| none, output of a run | AI GENERATED |
+| none, brought in by a person | none |
+
+**The two forms.** The letters are 1.8 % of the side a square of the picture's
+area has, on the platform at least 7 px high.
+
+- `chip`: bottom right in the picture, half-transparent, white letters on black
+  or black letters on white by the ground under it, about a fifth of the width
+  of a square picture. On a film with a control bar it stands under the
+  timeline.
+- `band`: a strip below the picture, the letters at its right end. The picture
+  stays whole. In the file the strip is white and adds about 6 % to the height;
+  on the platform it has the surface colour of the page.
+
+**On the platform** `components/AiSign.vue` puts the sign at the medium, in the
+form chosen, and in a line of its own above a player. The room for the band is a
+padding under the medium, which the component sets and takes back. The stored file stays as it is,
+because the platform goes on working with it: the next run in the Flow, a loop in
+the Canvas, a favourite. Which sign a medium gets is asked of the server
+(`sign` in `/api/media/disclosure/…` and `/api/media/uploads/<id>/disclosure`)
+or read from the bytes the page holds. Where the server does not answer, the
+output of a run stands with "AI GENERATED", and an upload without a sign.
+
+**In the file that leaves the platform** the sign is part of the medium. The page
+asks for the stored file with `?sign=<language of the interface>&form=<chip|band>`
+and hands in bytes it holds through `POST /api/media/sign`. The copy is stored nowhere; the
+last eight films and sounds stay in memory, because a player asks for one file in
+several pieces. Four films or sounds are written at once, and a call to ffmpeg
+ends after 110 seconds. Where the signed copy is not to be had, the page saves the
+stored file as `_ai_generated` (`takenHome`).
+
+| Medium | What the copy has |
+|---|---|
+| Picture (PNG, JPEG, WebP) | the chip or the band; metadata and marking of the original |
+| Film | the chip or the band over the whole length; the picture is encoded once more, the sound is copied |
+| Sound | the platform's voice in front of it, half a second of silence, then the piece, in the format of the piece |
+| 3D, MIDI, animated picture | no place for a sign: the file as it is, named `_ai_generated` |
+| Sketch code | the readable comment of section 2 |
+
+The voice says „Diese Tondatei wurde mit KI erzeugt.“ in the language of the
+interface (`ANNOUNCEMENTS`). Supertonic 3 speaks it on the CPU, once per language
+while the server runs. It speaks neither Hebrew nor Chinese; there the sentence is
+English, which the Code of Practice allows beside the language of the content
+(Measure 1.1).
+
+The export (`SessionExportView`, PDF and ZIP) goes by the course the run was made
+in, or by the account that made it (`run_scope.ai_sign_of_run`,
+`print_band_of_run`), everything else by the sign-in of the device.
+
+**On paper** (since the afternoon of 2026-12-23) a picture stands on an A4 sheet
+of its own (`lib/printMedia.ts`): the picture as it is stored, below it a band
+over the width of the sheet, below that the words of the run. The band
+(`lib/printBand.ts`) has the letters of the sign on the left, where the setting
+above is on, whichever form is chosen, then ATELIER and the name of the Chair; on
+the right steps, CFG and seed, the model by its own name, and the time. The
+same band stands under the pictures and film frames of the PDF export, which
+prints the words with the rest of the run.
+
+`User.print_band` (`lab/print_band.py`) says which parts stand there: `original`,
+`interception`, `model`, `numbers`, `date`, all of them for every account that has
+chosen nothing, or `-` for no band. The course leader sets it below the sign
+(`POST /api/auth/print-band`); whose setting holds is as for the sign
+(`Snapshot.print_band`). Without the band, paper and export have the signed copy
+as every other file that leaves the platform.
+
+The facts come from the record of the run
+(`GET /api/media/sheet/<run_id>[/<index>]?type=<kind>`, `services/run_sheet.py`).
+The words go out only where the reader's level opens the run
+(`safety_gate.run_opens_at`). A text is cut to the lines it has on the sheet and
+ends in "…": three for the original prompt and five for the interception result,
+eight for one alone. What a run does not record stays off the sheet: steps and
+CFG stand on the output of a run since this change
+(`LivePipelineRecorder.note_numbers`), earlier runs name none.
+
+**Limits**
+- A picture saved with the browser's own menu, and a sound or film saved with the
+  controls of its player, is the stored file: marked, without a sign.
+- Without a sign stand: miniatures under 104 px of width, the favourites strip,
+  the picture beside a sound (MMAudio, ImageBind Guidance), the picture node of
+  the old Surrealizer page, a picture while it is still forming, and the detail of
+  a session in the settings.
+- The full-screen button of a film's own controls shows the film alone, without
+  the sign at it; the platform's large view has it.
+- The cover picture of a sound is not carried into the signed copy, and a picture
+  with 16 bits a channel becomes one with 8.
+- A Blender file has no place for the marking and is named `_ai_generated`, with
+  the setting on or off.
+- A course whose leader is deleted has no sign: nobody holds the setting for it.
+- A sound that already is a finished film's track gets no announcement; the film
+  has the sign.
+- Without ffmpeg or with the platform's voice switched off, films and sounds go
+  out with the marking alone and as `_ai_generated`. A voice that failed is tried
+  again after a minute.

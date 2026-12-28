@@ -498,10 +498,6 @@ function handleStartBatch() {
  * The batch is the store's and outlives this page, so leaving the page does
  * not stop it.
  *
- * A single run is not stopped from here. `executeWorkflow` keeps the handle
- * of its stream to itself (stores/canvas.ts), and closing that stream would
- * end only the server's reading of the run: the run is a background job that
- * finishes either way (services/canvas_run_service.py).
  */
 const batchStopping = ref(false)
 async function stopBatch() {
@@ -515,6 +511,17 @@ async function stopBatch() {
 watch(() => canvasStore.isBatchExecuting, (now) => {
   if (!now) batchStopping.value = false
 })
+
+/**
+ * The press on the running trigger. A single run is a job of the server's own
+ * and is ended there (`cancelExecution`, UCD-965): the node at work is
+ * interrupted, nothing after it starts, and what had finished stays. It too is
+ * the store's and is not stopped by leaving the page.
+ */
+function stopRun() {
+  if (canvasStore.isExecuting) void canvasStore.cancelExecution()
+  else void stopBatch()
+}
 
 function handleImportWorkflow() {
   const input = document.createElement('input')
@@ -775,7 +782,7 @@ onUnmounted(() => {
 <template>
   <div dir="ltr" class="shell-page">
     <!-- Toolbar -->
-    <div class="shell-bar">
+    <div class="shell-bar" :class="{ 'single-run': canvasStore.isExecuting }">
       <div class="shell-bar-left">
         <!-- Toggle palette -->
         <button
@@ -832,18 +839,17 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <!-- While a batch runs, the trigger stops it (UCD-771), by the same
-             abort as the button in the batch's progress line. A single run
-             cannot be stopped from here: the store keeps no handle on it and
-             the server runs it as a job of its own (see `stopBatch`). -->
+        <!-- While a run is out, the trigger stops it: a batch (UCD-771) by the
+             same abort as the button in the batch's progress line, a single
+             run (UCD-965) by the stop of its job (see `stopRun`). -->
         <FlowRunButton
           :ready="canvasStore.isWorkflowValid && !canvasStore.isExecuting && !canvasStore.isBatchExecuting"
           :running="canvasStore.isExecuting || canvasStore.isBatchExecuting"
           :title="$t('canvas.execute')"
-          :cancellable="canvasStore.isBatchExecuting"
-          :stopping="batchStopping"
+          :cancellable="canvasStore.isExecuting || canvasStore.isBatchExecuting"
+          :stopping="canvasStore.isStopping || batchStopping"
           @click="canvasStore.executeWorkflow()"
-          @cancel="stopBatch"
+          @cancel="stopRun"
         />
 
         <!-- The same run, several times over: it belongs beside the trigger it
@@ -1308,6 +1314,15 @@ onUnmounted(() => {
   z-index: 200;
   backdrop-filter: blur(4px);
 }
+
+/* The overlay lies over the whole window, and the trigger under it could not be
+   pressed: during a single run the trigger alone stands above it, in its place.
+   The bar gives up being a size container for that time, because one can be a
+   stacking context of its own, which would keep the trigger below; the badge
+   that measures itself by the bar names what keeps a board from running and
+   does not stand while one runs. */
+.shell-bar.single-run { container-type: normal; }
+.shell-bar.single-run .fl-run { position: relative; z-index: 201; }
 
 .execution-progress {
   display: flex;

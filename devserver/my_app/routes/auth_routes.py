@@ -20,6 +20,8 @@ Scope:
   - GET  /api/auth/csrf — the session's token for X-CSRF-Token.
   - POST /api/auth/active-course {course_id} — a leader or an admin chooses
     the course they work in, or null for their own use (2026-11-14).
+  - POST /api/auth/ai-sign {form} — a leader or an admin chooses how what
+    they and their courses make carries the visible AI sign (2026-12-23).
   - GET  /api/auth/me                — identity, the session's active course_id
     and that course's name, and the number of a place session's place.
 
@@ -41,13 +43,14 @@ from my_app.lab.auth_service import (
     csrf_token, require_csrf, stamp_sign_in, needs_rehash, hash_password,
     spend_verification,
 )
-from my_app.lab import passwords, password_policy, runtime_state
+from my_app.lab import output_limits, passwords, password_policy, print_band, runtime_state
 from my_app.lab import terms
 from my_app.lab.sign_in_gate import sign_in_unreadable, signed_in_user
 from my_app.utils.url_ids import MAX_ROW_ID
 from my_app.lab.login_attempts import PASSWORD_LOGINS, attempts_of, client_address
 from my_app.lab.place_codes import iso_utc
 from my_app.lab.place_codes import access_open, find_place, has_code_form
+from my_app.services.ai_sign import FORMS
 
 logger = logging.getLogger(__name__)
 auth_bp = Blueprint("auth", __name__, url_prefix="/api/auth")
@@ -184,7 +187,12 @@ def login():
     if terms.needs_terms(user):
         session[terms.SESSION_KEY] = terms.TERMS_VERSION
     logger.info("[AUTH] login ok: %s (%s)", user.login_identifier, user.role.value)
-    return jsonify({"user": user.to_public()}), 200
+    return jsonify({
+        "user": user.to_public(),
+        "ai_sign": runtime_state.current().ai_sign(user.id, None),
+        "print_band": runtime_state.current().print_band(user.id, None),
+        "output_limits": runtime_state.current().output_limits(user.id, None),
+    }), 200
 
 
 @auth_bp.route("/participant-login", methods=["POST"])
@@ -248,6 +256,9 @@ def participant_login():
             "safety_level": course.safety_level,
             "together_profile": course.together_profile or "workshop",
         },
+        "ai_sign": runtime_state.current().ai_sign(None, course.id),
+        "print_band": runtime_state.current().print_band(None, course.id),
+        "output_limits": runtime_state.current().output_limits(None, course.id),
         "place": place.place_number,
     }), 200
 
@@ -511,9 +522,10 @@ def me():
 
 def _identity(user: User) -> dict:
     """What /me answers for a signed-in session. `course` is the active
-    course's id and name, which the sign-in field of the header shows; null
-    where no course is active, or where the course under the session's id is
-    not the one it entered (the safety level then holds the strictest)."""
+    course's id and name, which the sign-in field of the header shows, and its
+    profile of Together; null where no course is active, or where the course
+    under the session's id is not the one it entered (the safety level then
+    holds the strictest)."""
     cid = current_course_id()
     snap = runtime_state.current()
     course = None
@@ -530,15 +542,27 @@ def _identity(user: User) -> dict:
         "course_id": cid,
         "course": course,
         "place": current_place_number(),
+        # The form of the visible AI sign that holds for what is made now.
+        "ai_sign": snap.ai_sign(user.id, course["id"] if course else None),
+        # What the band under a printed picture says, null for no band.
+        "print_band": snap.print_band(user.id, course["id"] if course else None),
+        # How far the Flow's model chip goes.
+        "output_limits": snap.output_limits(user.id, course["id"] if course else None),
     }
-    # The profile shows when the account agreed to which version of the
-    # conditions (views/AccountView.vue); a place agrees to none.
+    # The settings of the course leader area show when the account agreed to
+    # which version of the conditions; a place agrees to none.
     if terms.needs_terms(user):
         agreed = snap.latest_terms.get(user.id)
         body["terms"] = agreed.to_public() if agreed is not None else None
-    # "My area" shows a course leader when the password was last set, null
-    # for one from before 2026-11-20, and the length a new one needs
-    # (views/AccountView.vue).
+    # The settings of the course leader area (components/LeaderSettings.vue):
+    # the account's own form of the sign, which an admin at work in somebody
+    # else's course does not see above; and when a course leader's password
+    # was last set, null for one from before 2026-11-20, with the length a
+    # new one needs.
+    if user.role in (Role.educator, Role.admin):
+        body["own_ai_sign"] = snap.ai_sign(user.id, None)
+        body["own_print_band"] = snap.print_band(user.id, None)
+        body["own_output_limits"] = snap.output_limits(user.id, None)
     if user.role == Role.educator:
         body["password"] = {"changed_at": iso_utc(user.credential_changed_at),
                             "minimum": password_policy.MIN_LENGTH}
@@ -586,3 +610,84 @@ def choose_course():
     return jsonify(_identity(user)), 200
 
 
+@auth_bp.route("/ai-sign", methods=["POST"])
+def choose_ai_sign():
+    """How what this account and its courses make carries the visible sign and
+    the spoken announcement of the AI-origin disclosure (services/ai_sign).
+
+    Body: {form: "chip" | "band" | null}; null switches it off. 401 without a
+    sign-in, 403 for a place, 400 for any other form. The answer is that of
+    /me.
+    """
+    user = current_user()
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+    if user.role == Role.participant:
+        return jsonify({"error": "Forbidden"}), 403
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or "form" not in data:
+        return jsonify({"error": "form required"}), 400
+    form = data["form"]
+    if form is not None and form not in FORMS:
+        return jsonify({"error": f"form must be null or one of {list(FORMS)}"}), 400
+    db = SessionLocal()
+    db.get(User, user.id).ai_sign = form or ""
+    db.commit()
+    logger.info("[AUTH] account %s: AI sign %s", user.id, form or "off")
+    return jsonify(_identity(user)), 200
+
+
+@auth_bp.route("/print-band", methods=["POST"])
+def choose_print_band():
+    """What the band under a printed picture says, for this account and its
+    courses (lab/print_band.py).
+
+    Body: {parts: [names of PARTS] | null}; null switches the band off, an
+    empty list leaves it without a part of the record. 401 without a sign-in,
+    403 for a place, 400 for anything else. The answer is that of /me.
+    """
+    user = current_user()
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+    if user.role == Role.participant:
+        return jsonify({"error": "Forbidden"}), 403
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or "parts" not in data:
+        return jsonify({"error": "parts required"}), 400
+    parts = data["parts"]
+    if parts is not None and not (
+            isinstance(parts, list) and all(part in print_band.PARTS for part in parts)):
+        return jsonify({"error": f"parts must be null or a list out of {list(print_band.PARTS)}"}), 400
+    db = SessionLocal()
+    db.get(User, user.id).print_band = print_band.stored_as(parts)
+    db.commit()
+    logger.info("[AUTH] account %s: print band %s", user.id, "off" if parts is None else parts)
+    return jsonify(_identity(user)), 200
+
+
+@auth_bp.route("/output-limits", methods=["POST"])
+def choose_output_limits():
+    """How far the Flow's model chip goes, for this account and its courses
+    (lab/output_limits.py).
+
+    Body: {limits: {image, video, seconds}}, all three: the largest size of a
+    picture (IMAGE_SIZES) and of a video (VIDEO_SIZES), and whether the length
+    of a video or sound may be chosen. 401 without a sign-in, 403 for a place,
+    400 for anything else. The answer is that of /me.
+    """
+    user = current_user()
+    if user is None:
+        return jsonify({"error": "Authentication required"}), 401
+    if user.role == Role.participant:
+        return jsonify({"error": "Forbidden"}), 403
+    data = request.get_json(silent=True)
+    limits = data.get("limits") if isinstance(data, dict) else None
+    if not output_limits.is_limits(limits):
+        return jsonify({"error": "limits must name image, one of "
+                                 f"{list(output_limits.IMAGE_SIZES)}, video, one of "
+                                 f"{list(output_limits.VIDEO_SIZES)}, and seconds, true or false"}), 400
+    db = SessionLocal()
+    db.get(User, user.id).output_limits = output_limits.stored_as(limits)
+    db.commit()
+    logger.info("[AUTH] account %s: output limits %s", user.id, limits)
+    return jsonify(_identity(user)), 200
