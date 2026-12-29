@@ -3,7 +3,7 @@
 **Part 16: Future Enhancements**
 
 > **Last Updated:** 2025-11-09
-> **Current Release:** v2.0.0-alpha.1
+> **Current Release:** v2.0.0
 
 ---
 

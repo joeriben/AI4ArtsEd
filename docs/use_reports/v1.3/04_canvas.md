@@ -47,7 +47,7 @@ Not measurable in the original 2026-11-02 run due to a shared ComfyUI replay que
 - Wiring `Input Prompt → Media Output` without `Generation` returns text, not media.
 - A node added by click can land over an existing line and silently block wiring until dragged clear.
 - In an image-evaluation loop (`Generation → Image Analysis → Evaluation`), `Evaluation` passes only the **text description** forward on `Pass`; to collect the generated images in the Outputs drawer, `Generation` must also be wired directly to `Media Output`.
-- Missing required selections lock `Execute` and `Batch` behind the red `N errors` badge.
+- Missing required selections lock `Execute` and `Batch`; the bar names the missing entry in red, or if there are several, their number (`N errors`).
 - The Outputs drawer slides up over the lower canvas after each run and can be collapsed via the top-left Outputs toggle; use `Preview` nodes to watch intermediate steps inline.
 - Mixed English/German labels on the German surface require a brief orientation to the palette.
 

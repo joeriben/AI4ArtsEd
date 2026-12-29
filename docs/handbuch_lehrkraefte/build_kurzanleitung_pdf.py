@@ -408,7 +408,7 @@ def build_cover_html(platform: dict, handbook_dir: Path) -> str:
 <img class="lab" src="{esc(str(lab))}" alt="{esc(cov["lab_banner_alt_de"])}"></div>
 <div class="cl" style="top:{hero_h + 12:.1f}mm">
   <h1 class="ctitle">{esc(qg["title"]["de"])}</h1>
-  <p class="cver">Stand {esc(date_de)} · ATELIER 2.0.0-alpha.2</p>
+  <p class="cver">Stand {esc(date_de)} · ATELIER 2.0.0</p>
   <p class="cver">Bezugswerk: Handbuch für Lehrkräfte (V. 1.0 · {esc(date_de)})</p>
 </div>
 <div class="clogos">{"".join(logos)}</div>
@@ -701,11 +701,11 @@ section.page{{break-before:page;width:{FULL_W}mm;min-height:{CONTENT_H - 0.5:.1f
 
 /* ---- Figures ---- */
 figure.fig-hero{{margin:0}}
-figure.fig-hero img{{display:block;border:0.25mm solid #C8CDD6;background:#080A0B}}
+figure.fig-hero img:not(.ii-ico){{display:block;border:0.25mm solid #C8CDD6;background:#080A0B}}
 figure.fig-hero .cap{{margin-top:1.3mm}}
 figure.fig-side{{display:flex;gap:3.8mm;align-items:flex-start;margin:0 0 2.4mm 0}}
 figure.fig-side .fig-im{{flex:0 0 auto}}
-figure.fig-side img{{display:block;border:0.25mm solid #C8CDD6;background:#080A0B}}
+figure.fig-side img:not(.ii-ico){{display:block;border:0.25mm solid #C8CDD6;background:#080A0B}}
 figure.fig-side .cap{{flex:1 1 auto;min-width:0}}
 .cap{{font:400 7.9pt/10.5pt HbSans;color:{INK2};hyphens:auto}}
 

@@ -129,8 +129,8 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: Nach dem Lauf blättern Nutzende über den Schieberegler Schritt für Schritt durch die aufgezeichnete
-      Sequenz. Frühere Läufe bleiben in der Leiste **Läufe** vergleichbar.
+    text: Nach dem Lauf lässt sich die aufgezeichnete Sequenz über den Schieberegler Schritt für Schritt durchblättern.
+      Frühere Läufe bleiben in der Leiste **Läufe** vergleichbar.
   en:
     label: Key operation
     text: After the run, users scroll step by step through the recorded sequence using the slider. Earlier
@@ -207,7 +207,7 @@ pitfalls:
   - 'Advanced settings are collapsed with no hint of what is inside; the seed field shows 123456789 on arrival,
     and the platform''s seed automatic decides which seed goes out: a run that follows a change keeps the seed,
     a run repeated with nothing changed draws a new one and writes it into the field; neither the field nor
-    the checkbox "Random variation" says so.'
+    the checkbox "Manual seed setting" says so.'
   - A single step can be enlarged by clicking the picture, and the enlarged frame carries "Step n / 25" and
     "Download Image"; nothing on the picture says so (from the page's code; not clicked).
 in_app_guide: null

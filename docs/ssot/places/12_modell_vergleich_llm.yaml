@@ -113,7 +113,7 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: In jeder der drei Spalten wählen Nutzende ausdrücklich ein konkretes Modell (ohne anonymen Standard-Eintrag).
+    text: In jeder der drei Spalten wird ausdrücklich ein konkretes Modell gewählt (ohne anonymen Standard-Eintrag).
       In den Auswahllisten stehen lokal betriebene offene Modelle oben. Externe Schnittstellen sind nach Modellfamilien
       geordnet und steigen innerhalb jeder Familie von der kleinsten zur leistungsstärksten Stufe auf (etwa
       *Hydrogen*, *Neon* und *Carbon* bei *Gemini 4* sowie *Haiku*, *Sonnet* und *Opus* bei *Claude*).

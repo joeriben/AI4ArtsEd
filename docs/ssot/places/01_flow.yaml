@@ -135,14 +135,16 @@ surface_and_elements:
       body_md: "Auf Flow steht über der unbegrenzt verschieb- und zoombaren **Arbeitsfläche** eine schmale\
         \ obere Funktionsleiste.\n\nIn der **oberen Leiste** liegen drei miteinander verbundene Stationen\
         \ nebeneinander:\n\n1. **Medien- und Modellwahl (links):** Sechs Symbole stehen für Bild, Video, Klang,\
-        \ 3D, Code und Text. Darunter steht der Name des für den nächsten Lauf aktiven Modells.\n2. **Start\
-        \ und Laufanzeige (Mitte):** Im Ruhezustand zeigt das Startfeld ein Dreieck zum Auslösen des Laufs.\
-        \ Während eines Laufs wechselt es an derselben Stelle in einen sich drehenden Ladekreis und klappt\
-        \ zum Laufband mit Warteschlangenposition, aktiven Stationen, Modellnamen und Fortschritt auf. Einen\
-        \ begonnenen Lauf führt der Server im Hintergrund fort, wenn die Seite gewechselt wird. Auf derselben\
-        \ Flow-Fläche startet der nächste Lauf nach Abschluss des laufenden.\n3. **Ausgabe (rechts):** Hier\
-        \ erscheinen während eines Bildlaufs fortlaufende Zwischenvorschauen und am Ende das fertige Ergebnis.\
-        \ Zugleich legt die Plattform jedes Ergebnis als eigenes nummeriertes Element auf der Arbeitsfläche\
+        \ 3D, Code und Text. Darunter steht der Name des für den nächsten Lauf aktiven Modells. Steht neben\
+        \ dem Namen ein kleiner Pfeil, lassen sich per Klick je nach Modell Seitenverhältnis, Auflösung oder\
+        \ Dauer wählen. Die Dauer bei Klang und Video steht nur zur Wahl, wenn die Kursleitung sie freigegeben\
+        \ hat.\n2. **Start und Laufanzeige (Mitte):** Im Ruhezustand zeigt das Startfeld ein Dreieck zum Auslösen\
+        \ des Laufs. Während eines Laufs wechselt es an derselben Stelle in einen sich drehenden Ladekreis\
+        \ und klappt zum Laufband mit Warteschlangenposition, aktiven Stationen, Modellnamen und Fortschritt\
+        \ auf. Einen begonnenen Lauf führt der Server im Hintergrund fort, wenn die Seite gewechselt wird.\
+        \ Auf derselben Flow-Fläche startet der nächste Lauf nach Abschluss des laufenden.\n3. **Ausgabe (rechts):**\
+        \ Hier erscheinen während eines Bildlaufs fortlaufende Zwischenvorschauen und am Ende das fertige\
+        \ Ergebnis. Zugleich legt die Plattform jedes Ergebnis als eigenes nummeriertes Element auf der Arbeitsfläche\
         \ ab.\n\nAuf der **Arbeitsfläche** selbst grenzt die runde **Aktivzone** mit Griffpunkten zum Verschieben\
         \ (oben) und Skalieren (rechts) den Einzugsbereich des nächsten Laufs ab. Ausnahmslos gilt:\n\n> **Nur\
         \ was innerhalb der Aktivzone liegt, geht in den nächsten Lauf ein.**  \n> **Ist die Aktivzone leer,\
@@ -179,8 +181,8 @@ surface_and_elements:
         für weitere Läufe bereitsteht. Klänge, Videos und 3D-Objekte lassen sich zusätzlich direkt aus dem
         Ausgabefeld oben rechts an eine gewünschte Stelle ziehen. Sämtliche Elemente werden an ihrer Kopfleiste
         verschoben, an der unteren Ecke skaliert oder über das Schließen-Kreuz entfernt. Durch Ziehen im freien
-        Hintergrund verschieben Nutzende die Fläche und steuern über die Tasten `+`, `−` und `1:1` sowie das
-        Mausrad den Zoom.
+        Hintergrund lässt sich die Fläche verschieben. Über die Tasten `+`, `−` und `1:1` sowie das Mausrad
+        lässt sich der Zoom einstellen.
 
 
         Für angemeldete Plätze und Konten speichert der Server die Arbeitsfläche laufend automatisch und stellt
@@ -192,9 +194,9 @@ surface_and_elements:
         Kurses oder Kontos sowie unter der 24-Stunden-Aufbewahrung entfernt der Server auch gespeicherte Arbeitsflächen.
         Auf den Stufen *Kinder* und *Jugendliche* gibt der Server keine auf einer offeneren Sicherheitsstufe
         gespeicherte Fläche aus. Einzelne Ergebnisse, die bereichsübergreifend weitergeführt oder unabhängig
-        von der 24-Stunden-Frist erhalten bleiben sollen, sichern Nutzende über den Stern (*Merken*) auf der
-        Elementrückseite unter **Meine** in der **Favoritenleiste** (und geben sie bei Bedarf über **Im Kurs
-        teilen** unter **Alle** für den Kurs frei). Beim Herausziehen kehren sie samt allen gespeicherten
+        von der 24-Stunden-Frist erhalten bleiben sollen, lassen sich über den Stern (*Merken*) auf der Elementrückseite
+        unter **Meine** in der **Favoritenleiste** sichern. Über **Im Kurs teilen** können sie bei Bedarf
+        unter **Alle** für den Kurs freigegeben werden. Beim Herausziehen kehren sie samt allen gespeicherten
         Textstufen (*Original-Prompt*, *Prompt-Interception*, *Adaption* und endgültigem *Prompt*) auf die
         Fläche zurück. Über das Zahnrad „Einstellungen der Fläche“ lässt sich die Arbeitsfläche nach einer
         Bestätigung leeren. Material, Prompt-Interceptions und Adapter verschwinden damit auch aus dem gespeicherten
@@ -224,7 +226,8 @@ surface_and_elements:
 
         - die Schaltflächen **Merken** *(Favoriten-Stern)* und **Im Kurs teilen** *(beide für Bild, Klang,
         Video, Code und 3D-Objekte, nicht für reine Textkarten)*, **Herunterladen** sowie bei Bildern **Drucken**
-        *(druckt ausschließlich das Bild, nicht die Rückseite)* und **Bildanalyse**.
+        *(druckt ein A4-Blatt mit dem Bild und Angaben zum Lauf oder, je nach Einstellung der Kursleitung,
+        nur das Bild)* und **Bildanalyse**.
 
 
         In der Kopfleiste einzelner Elemente in der Aktivzone stehen bei Bedarf drei Hinweissymbole zur Verarbeitung
@@ -241,20 +244,22 @@ surface_and_elements:
       body_md: "On Flow, a narrow top bar sits above the infinitely pannable and zoomable **workspace**.\n\
         \nIn the **top bar**, three interconnected stations sit side by side:\n\n1. **Medium and model selection\
         \ (left):** Six icons stand for image, video, sound, 3D, code and text. Below them appears the name\
-        \ of the model active for the next run.\n2. **Start and run display (center):** At rest, the start\
-        \ field shows a triangle to trigger the run. During a run, it changes in place to a spinning loading\
-        \ circle and unfolds into a stage band with queue position, active stations, model names and progress.\
-        \ The server continues a started run in the background when the page changes. On the same Flow workspace,\
-        \ the next run starts once the current one completes.\n3. **Output (right):** Here, during an image\
-        \ run, intermediate previews appear continuously and at the end the finished result. At the same time,\
-        \ the platform deposits each result as its own numbered element on the workspace.\n\nOn the **workspace**\
-        \ itself, the round **active zone** with handles for moving (top) and scaling (right) delimits the\
-        \ catchment area of the next run. Without exception:\n\n> **Only what lies within the active zone\
-        \ enters the next run.**  \n> **If the active zone is empty, no run starts.**\n\nEverything outside\
-        \ the active zone remains untouched on the surface and serves as an archive, comparison field or storage\
-        \ for discarded attempts. When opening a fresh workspace, an empty text element is already provided,\
-        \ initially outside the active zone. Only when a filled-in text element or an uploaded element is\
-        \ dragged by its header bar into the active zone does the platform enable the start field."
+        \ of the model active for the next run. If a small arrow appears next to the name, aspect ratio, resolution,\
+        \ or duration can be selected by clicking it, depending on the model. Duration for sound and video\
+        \ can only be selected if the course leader has enabled it.\n2. **Start and run display (center):**\
+        \ At rest, the start field shows a triangle to trigger the run. During a run, it changes in place\
+        \ to a spinning loading circle and unfolds into a stage band with queue position, active stations,\
+        \ model names and progress. The server continues a started run in the background when the page changes.\
+        \ On the same Flow workspace, the next run starts once the current one completes.\n3. **Output (right):**\
+        \ Here, during an image run, intermediate previews appear continuously and at the end the finished\
+        \ result. At the same time, the platform deposits each result as its own numbered element on the workspace.\n\
+        \nOn the **workspace** itself, the round **active zone** with handles for moving (top) and scaling\
+        \ (right) delimits the catchment area of the next run. Without exception:\n\n> **Only what lies within\
+        \ the active zone enters the next run.**  \n> **If the active zone is empty, no run starts.**\n\n\
+        Everything outside the active zone remains untouched on the surface and serves as an archive, comparison\
+        \ field or storage for discarded attempts. When opening a fresh workspace, an empty text element is\
+        \ already provided, initially outside the active zone. Only when a filled-in text element or an uploaded\
+        \ element is dragged by its header bar into the active zone does the platform enable the start field."
     - heading: 3.3 Source material, storage, and element views
       has_hr: false
       body_md: 'Via the freely movable **green plus symbol**, four types of source material can be created
@@ -324,8 +329,9 @@ surface_and_elements:
         marking** read from the file,
 
         - the buttons **Keep** *(favorite star)* and **Share with course** *(both for images, sound, video,
-        code and 3D objects, not for plain text cards)*, **Download**, and for images **Print** *(prints the
-        image only, not the card back)* and **Image Analysis**.
+        code and 3D objects, not for plain text cards)*, **Download**, and for images **Print** *(prints an
+        A4 sheet with the image and details of the run or, depending on the course leader''s setting, only
+        the image)* and **Image Analysis**.
 
 
         In the header bar of individual elements within the active zone, three indicator symbols for processing
@@ -453,10 +459,14 @@ operation:
 
 
         Beim Anklicken eines Eintrags legt die Plattform das runde Prompt-Interception-Element auf die Arbeitsfläche
-        *(aus dem Auswahlring heraus wird geklickt, nicht gezogen)*. Bei einem Doppelklick auf eine Gruppenblase
-        legt die Plattform die gesamte Gruppe ab. Wirksam wird eine Prompt-Interception erst, sobald sie innerhalb
-        der Aktivzone liegt. Liegen **mehrere Prompt-Interception-Elemente** zugleich in der Aktivzone, verarbeitet
-        der Server sie nacheinander als nummerierte Kette in der Reihenfolge des Hineinlegens.
+        *(aus dem Auswahlring heraus wird geklickt, nicht gezogen)*. Bei *Zufallsperspektive* und *Zufällige
+        Kunstform* wählt die Plattform für jeden Lauf zufällig eine Perspektive beziehungsweise eine Kunstform
+        aus. Der Name der ausgewählten Perspektive oder Kunstform steht nach dem Lauf am Element. Wird der
+        Text geändert oder gespeichert, bleibt die Auswahl für die folgenden Läufe bestehen. Bei einem Doppelklick
+        auf eine Gruppenblase legt die Plattform die gesamte Gruppe ab. Wirksam wird eine Prompt-Interception
+        erst, sobald sie innerhalb der Aktivzone liegt. Liegen **mehrere Prompt-Interception-Elemente** zugleich
+        in der Aktivzone, verarbeitet der Server sie nacheinander als nummerierte Kette in der Reihenfolge
+        des Hineinlegens.
 
 
         Nach dem Start legt die Plattform den umgeschriebenen Text als eigenes editierbares Textelement (**Prompt
@@ -499,8 +509,8 @@ operation:
         ausgewiesen. Die Festlegung folgt vier Rangstufen:
 
 
-        1. **Manuelle Wahl:** Über einen kurzen Klick auf eines der sechs Mediensymbole halten Nutzende dieses
-        Medium fest. Bei **langem Halten** öffnet die Plattform die Modellliste dieses Mediums. Über den obersten
+        1. **Manuelle Wahl:** Mit einem kurzen Klick auf eines der sechs Mediensymbole lässt sich dieses Medium
+        festlegen. Bei **langem Halten** öffnet die Plattform die Modellliste dieses Mediums. Über den obersten
         Eintrag „auto“ kehrt die Auswahl zur Automatik zurück.
 
         2. **Liedtext und Stilangabe:** Erkennt die Plattform zwei Textelemente in der Aktivzone als Liedtext
@@ -521,7 +531,9 @@ operation:
         bei nur einem Bild), blockiert die Plattform den Lauf nicht, sondern weicht auf ein passendes Modell
         aus und zeigt dessen Namen im Startfeld an. Für **3D** berechnet der Server mit der Voreinstellung
         *TRELLIS.2* bei einem Lauf ohne Bildvorlage zunächst ein Zwischenbild und leitet daraus ein einzelnes
-        3D-Objekt ab. Über den zweiten Eintrag **{{i18n:x2xFlow.scene3d.mode}}** zerlegt ein Sprachmodell einen vorhandenen Prompt für den Szenenaufbau in einzelne Gegenstände, während die Plattform 3D-Objekte, Bilder und Videos der Aktivzone direkt in die Szene übernimmt (Abschnitt 3.6).
+        3D-Objekt ab. Über den zweiten Eintrag **{{i18n:x2xFlow.scene3d.mode}}** zerlegt ein Sprachmodell
+        einen vorhandenen Prompt für den Szenenaufbau in einzelne Gegenstände, während die Plattform 3D-Objekte,
+        Bilder und Videos der Aktivzone direkt in die Szene übernimmt (Abschnitt 3.6).
 
 
         #### Sechs Ausgabemedien
@@ -549,7 +561,9 @@ operation:
         - **3D:** *TRELLIS.2* berechnet aus einem Bild (oder bei reinem Text über ein automatisch vorgeschaltetes
         Zwischenbild) ein dreidimensionales Modell mit farbiger Oberfläche. Auf der Arbeitsfläche lässt sich
         das Objekt per Klick öffnen und drehen. In der Aktivzone behält es seine eingestellte Ansicht bei
-        und geht bei manuell gewähltem Medium Bild als Bildvorlage dieser Ansicht in den Folgelauf ein. Über **{{i18n:x2xFlow.scene3d.open}}** lassen sich 3D-Objekte, Bilder und Videos der Aktivzone im **{{i18n:x2xFlow.scene3d.mode}}** weiterbearbeiten (Abschnitt 3.6).
+        und geht bei manuell gewähltem Medium Bild als Bildvorlage dieser Ansicht in den Folgelauf ein. Im
+        **{{i18n:x2xFlow.scene3d.mode}}** lassen sich 3D-Objekte, Bilder und Videos der Aktivzone weiterbearbeiten
+        (Abschnitt 3.6).
 
         - **Code:** Für *p5.js* (Grafik-Vorschau auf der Arbeitsfläche) und *Tone.js* (Klangsynthese im Browser)
         schreibt das gewählte Sprachmodell ausführbaren JavaScript-Code. Beim Anklicken öffnet die Plattform
@@ -573,8 +587,8 @@ operation:
         #### Eigene Bild-Adapter (LoRA)
 
 
-        Über das Netz-über-Gitter-Symbol auf der Arbeitsfläche öffnen Nutzende die freigegebenen Bild-Adapter
-        (*LoRA*). Kategorisierte Plattform-Adapter stehen unter ihrer Kategoriegruppe (etwa **Fotografie**),
+        Über das Netz-über-Gitter-Symbol auf der Arbeitsfläche lassen sich die freigegebenen Bild-Adapter
+        (*LoRA*) öffnen. Kategorisierte Plattform-Adapter stehen unter ihrer Kategoriegruppe (etwa **Fotografie**),
         übrige Adapter nach Freigabebereich unter **Plattform**, **Kurs · ‹Kursname›** oder **Eigene Trainings**
         (aus *LoRA Training*, Abschnitt 4.7). Ein angeklickter Adapter liegt als rundes Element auf der Arbeitsfläche
         und geht in der Aktivzone in den nächsten kompatiblen Bildlauf ein: Bei reinen Texteingaben wählt
@@ -597,7 +611,7 @@ operation:
         #### Laufanzeige und Abbruch
 
 
-        Über das **Dreieck** im Startfeld lösen Nutzende den Lauf aus. Während der Berechnung wechselt das
+        Über das **Dreieck** im Startfeld lässt sich der Lauf starten. Während der Berechnung wechselt das
         Startsymbol in einen sich drehenden Ladekreis und klappt zum Laufband auf: Darin stehen Station für
         Station die einbezogenen Elemente, verstrichene Sekunden, Warteschlangenposition samt geschätzter
         Wartezeit, Modellname und Fortschrittsbalken *(die gemessene Leistungsaufnahme lokal betriebener Modelle
@@ -632,8 +646,11 @@ operation:
         Entrauschungs-Objekt).
 
 
-        Erreichbar ist das Fenster über langes Halten am 3D-Symbol (Eintrag **{{i18n:x2xFlow.scene3d.mode}}** neben *TRELLIS.2*) oder bei 3D-Objekten, Bildern und Videos in der Aktivzone über **{{i18n:x2xFlow.scene3d.open}}**. Auf beiden Wegen öffnet die Plattform vorhandene Elemente dieser drei Medien gemeinsam in einer Szene, in der jedes Bild und jedes stumm in Schleife laufende Video auf einer aufrechten Tafel steht. Vor dem Einfügen lassen sich die
-        Einträge der **{{i18n:x2xFlow.scene3d.wanted}}** prüfen, anpassen und einer Herkunft zuordnen (**{{i18n:x2xFlow.scene3d.library}}**,
+        Durch langes Halten am 3D-Symbol lässt sich neben *TRELLIS.2* der Eintrag **{{i18n:x2xFlow.scene3d.mode}}**
+        wählen. Das Fenster öffnet sich danach über das Start-Dreieck. Vorhandene 3D-Objekte, Bilder und Videos
+        der Aktivzone öffnet die Plattform gemeinsam in einer Szene, in der jedes Bild und jedes stumm in
+        Schleife laufende Video auf einer aufrechten Tafel steht. Vor dem Einfügen lassen sich die Einträge
+        der **{{i18n:x2xFlow.scene3d.wanted}}** prüfen, anpassen und einer Herkunft zuordnen (**{{i18n:x2xFlow.scene3d.library}}**,
         Favoriten, Neubau oder *TRELLIS.2*).
 
 
@@ -646,10 +663,24 @@ operation:
         ziehen und ausgewählte Szenenobjekte per Stern merken. Von Hand oder unter **{{i18n:x2xFlow.scene3d.measures}}**
         werden Objekte und Teile verschoben, gedreht und skaliert (Tasten unter **{{i18n:x2xFlow.scene3d.controls}}**).
         Im voreingestellten **{{i18n:x2xFlow.scene3d.solid}}** durchdringen Objekte weder einander noch den
-        Boden. Unter **{{i18n:x2xFlow.scene3d.light}}** sowie im Dialog werden Sonnenstand und **{{i18n:x2xFlow.scene3d.lightCloud}}** (0 bis 100) für scharfe bis weich gestreute Schatten eingestellt. Feste Blickrichtungen stehen unter **{{i18n:x2xFlow.scene3d.views}}** bereit, und unter **{{i18n:x2xFlow.scene3d.camera}}** in der Ansichtsleiste wird die **{{i18n:x2xFlow.scene3d.lens}}** (12 bis 200 mm wie in *Blender*) gewählt. Dort lassen sich über **{{i18n:x2xFlow.scene3d.addStop}}** zudem mehrere Kamerapositionen samt Brennweite zu einer **{{i18n:x2xFlow.scene3d.travel}}** (2 bis 60 Sekunden) verbinden und über **{{i18n:x2xFlow.scene3d.playTravel}}** im Fenster prüfen. Schritte werden über **{{i18n:x2xFlow.scene3d.undo}}** zurückgenommen.
+        Boden. Unter **{{i18n:x2xFlow.scene3d.light}}** sowie im Dialog werden Sonnenstand und **{{i18n:x2xFlow.scene3d.lightCloud}}**
+        (0 bis 100) für scharfe bis weich gestreute Schatten eingestellt. Feste Blickrichtungen stehen unter
+        **{{i18n:x2xFlow.scene3d.views}}** bereit, und unter **{{i18n:x2xFlow.scene3d.camera}}** in der Ansichtsleiste
+        wird die **{{i18n:x2xFlow.scene3d.lens}}** (12 bis 200 mm wie in *Blender*) gewählt. Dort lassen sich
+        über **{{i18n:x2xFlow.scene3d.addStop}}** zudem mehrere Kamerapositionen samt Brennweite zu einer
+        **{{i18n:x2xFlow.scene3d.travel}}** (2 bis 60 Sekunden) verbinden und über **{{i18n:x2xFlow.scene3d.playTravel}}**
+        im Fenster prüfen. Schritte werden über **{{i18n:x2xFlow.scene3d.undo}}** zurückgenommen.
 
 
-        Über **{{i18n:x2xFlow.scene3d.viewAsCard}}** legt die Plattform den Kamerablick auf der Arbeitsfläche ab, über **{{i18n:x2xFlow.scene3d.filmTravel}}** unter **{{i18n:x2xFlow.scene3d.camera}}** entsprechend eine Kamerafahrt als Videokarte zum Herunterladen über die Kartenrückseite. Über **{{i18n:x2xFlow.scene3d.render}}** berechnet *Blender* die Ansicht bei gleicher Brennweite und Bewölkung mit Schattenwurf und Spiegelungen als Bildkarte, und über **{{i18n:x2xFlow.scene3d.blendFile}}** exportiert die Plattform eine `.blend`-Datei samt Quellenangaben, Licht- und Kameraeinstellungen sowie einer angelegten Kamerafahrt als Kamera-Animation. Beim Schließen sichert die Plattform geänderte Szenen automatisch als 3D-Karte.
+        Über **{{i18n:x2xFlow.scene3d.viewAsCard}}** legt die Plattform den Kamerablick auf der Arbeitsfläche
+        ab, über **{{i18n:x2xFlow.scene3d.filmTravel}}** unter **{{i18n:x2xFlow.scene3d.camera}}** entsprechend
+        eine Kamerafahrt als Videokarte zum Herunterladen über die Kartenrückseite. Über **{{i18n:x2xFlow.scene3d.render}}**
+        berechnet *Blender* die Ansicht bei gleicher Brennweite und Bewölkung mit Schattenwurf und Spiegelungen
+        als Bildkarte, und über **{{i18n:x2xFlow.scene3d.blendFile}}** exportiert die Plattform eine `.blend`-Datei
+        samt Quellenangaben, Licht- und Kameraeinstellungen sowie einer angelegten Kamerafahrt als Kamera-Animation.
+        Während *Blender* rechnet, kann der Vorgang über **{{i18n:common.stop}}** abgebrochen werden. Für
+        eine laufende Videoaufnahme steht dafür **{{i18n:x2xFlow.scene3d.cancelFilm}}** bereit. Beim Schließen
+        sichert die Plattform geänderte Szenen automatisch als 3D-Karte.
 
 
         [^1]: Wir verstehen dies auch bewusst als Alternative zu den gegenwärtigen proprietären Bilderzeugungstechnologien,
@@ -675,10 +706,13 @@ operation:
 
 
         Clicking an entry places the circular prompt interception element on the workspace *(clicked out of
-        the selection ring, not dragged)*. Double-clicking a group bubble places the entire group. A prompt
-        interception only becomes effective once it lies within the active zone. If **multiple prompt interception
-        elements** lie in the active zone at the same time, the server processes them sequentially as a numbered
-        chain in the order they were placed.
+        the selection ring, not dragged)*. With *Random Perspective* and *Random Art Form*, the platform randomly
+        selects a perspective or an art form for each run. The name of the selected perspective or art form
+        appears on the element after the run. If the text is edited or saved, the selection remains in place
+        for subsequent runs. Double-clicking a group bubble places the entire group. A prompt interception
+        only becomes effective once it lies within the active zone. If **multiple prompt interception elements**
+        lie in the active zone at the same time, the server processes them sequentially as a numbered chain
+        in the order they were placed.
 
 
         After the start, the platform places the rewritten text as its own editable text element (**Prompt
@@ -742,7 +776,9 @@ operation:
         fusion with only one image), the platform does not block the run but switches to a suitable model
         and displays its name in the start field. For **3D**, with the default *TRELLIS.2* on a run without
         an image template, the server first computes an intermediate image and derives a single 3D object
-        from it. Via the second entry **{{i18n:x2xFlow.scene3d.mode}}**, a language model splits any prompt into individual items for building a scene, while the platform brings 3D objects, images, and videos from the active zone directly into the scene (Section 3.6).
+        from it. Via the second entry **{{i18n:x2xFlow.scene3d.mode}}**, a language model splits any prompt
+        into individual items for building a scene, while the platform brings 3D objects, images, and videos
+        from the active zone directly into the scene (Section 3.6).
 
 
         #### Six output media
@@ -769,7 +805,8 @@ operation:
         - **3D:** *TRELLIS.2* computes a three-dimensional model with coloured surface from an image (or,
         for pure text, via an automatically upstream intermediate image). On the workspace, the object can
         be opened and rotated by click. Inside the active zone, it holds its set view and, when the image
-        medium is selected manually, enters the next run as an image template of that view. Via **{{i18n:x2xFlow.scene3d.open}}**, 3D objects, images, and videos in the active zone can be edited further in the **{{i18n:x2xFlow.scene3d.mode}}** (Section 3.6).
+        medium is selected manually, enters the next run as an image template of that view. In the **{{i18n:x2xFlow.scene3d.mode}}**,
+        3D objects, images, and videos in the active zone can be edited further (Section 3.6).
 
         - **Code:** For *p5.js* (graphics preview on the workspace) and *Tone.js* (sound synthesis in the
         browser), the selected language model writes executable JavaScript code. On click, the platform opens
@@ -851,9 +888,12 @@ operation:
         3D object code rather than as a denoised object).
 
 
-        The window is opened by pressing and holding the 3D icon (entry **{{i18n:x2xFlow.scene3d.mode}}** alongside *TRELLIS.2*) or, for 3D objects, images, and videos in the active zone, via **{{i18n:x2xFlow.scene3d.open}}**. Either way, the platform opens any active-zone elements of those three media together in one scene, where each image and muted looping video appears on an upright panel. Before insertion, entries on
-        the **{{i18n:x2xFlow.scene3d.wanted}}** can be reviewed, edited, and assigned a source (**{{i18n:x2xFlow.scene3d.library}}**,
-        favorites, new construction, or *TRELLIS.2*).
+        By pressing and holding the 3D icon, the entry **{{i18n:x2xFlow.scene3d.mode}}** can be selected alongside
+        *TRELLIS.2*. The window then opens via the start triangle. The platform opens existing 3D objects,
+        images, and videos in the active zone together in one scene, where each image and muted looping video
+        appears on an upright panel. Before insertion, entries on the **{{i18n:x2xFlow.scene3d.wanted}}**
+        can be reviewed, edited, and assigned a source (**{{i18n:x2xFlow.scene3d.library}}**, favorites, new
+        construction, or *TRELLIS.2*).
 
 
         #### Library, spatial setup, and output
@@ -865,10 +905,24 @@ operation:
         and selected scene objects are saved via the star icon. Objects and parts are moved, rotated, and
         scaled by hand or under **{{i18n:x2xFlow.scene3d.measures}}** (keys under **{{i18n:x2xFlow.scene3d.controls}}**).
         With **{{i18n:x2xFlow.scene3d.solid}}** active by default, objects neither pass through one another
-        nor sink into the floor. Under **{{i18n:x2xFlow.scene3d.light}}** and in the dialogue, sun position and **{{i18n:x2xFlow.scene3d.lightCloud}}** (0 to 100) are set from sharp cast shadows to soft scattered light. Fixed viewing directions are available under **{{i18n:x2xFlow.scene3d.views}}**, and under **{{i18n:x2xFlow.scene3d.camera}}** in the view bar the **{{i18n:x2xFlow.scene3d.lens}}** (12 to 200 mm, as in *Blender*) is chosen. There, via **{{i18n:x2xFlow.scene3d.addStop}}**, multiple camera views with their focal lengths can also be linked into a **{{i18n:x2xFlow.scene3d.travel}}** (2 to 60 seconds) and previewed in the window via **{{i18n:x2xFlow.scene3d.playTravel}}**. Steps are reversed via **{{i18n:x2xFlow.scene3d.undo}}**.
+        nor sink into the floor. Under **{{i18n:x2xFlow.scene3d.light}}** and in the dialogue, sun position
+        and **{{i18n:x2xFlow.scene3d.lightCloud}}** (0 to 100) are set from sharp cast shadows to soft scattered
+        light. Fixed viewing directions are available under **{{i18n:x2xFlow.scene3d.views}}**, and under
+        **{{i18n:x2xFlow.scene3d.camera}}** in the view bar the **{{i18n:x2xFlow.scene3d.lens}}** (12 to 200
+        mm, as in *Blender*) is chosen. There, via **{{i18n:x2xFlow.scene3d.addStop}}**, multiple camera views
+        with their focal lengths can also be linked into a **{{i18n:x2xFlow.scene3d.travel}}** (2 to 60 seconds)
+        and previewed in the window via **{{i18n:x2xFlow.scene3d.playTravel}}**. Steps are reversed via **{{i18n:x2xFlow.scene3d.undo}}**.
 
 
-        Via **{{i18n:x2xFlow.scene3d.viewAsCard}}**, the platform places the camera view onto the workspace, and via **{{i18n:x2xFlow.scene3d.filmTravel}}** under **{{i18n:x2xFlow.scene3d.camera}}** it likewise places a camera path there as a video card for download via the reverse side of the card. Via **{{i18n:x2xFlow.scene3d.render}}**, *Blender* renders the view at the same focal length and cloud cover with cast shadows and reflections as a picture card, and via **{{i18n:x2xFlow.scene3d.blendFile}}**, the platform exports a `.blend` file with source attributions, light and camera settings, and any set camera path as a camera animation. On closing, the platform automatically stores modified scenes as a 3D card.
+        Via **{{i18n:x2xFlow.scene3d.viewAsCard}}**, the platform places the camera view onto the workspace,
+        and via **{{i18n:x2xFlow.scene3d.filmTravel}}** under **{{i18n:x2xFlow.scene3d.camera}}** it likewise
+        places a camera path there as a video card for download via the reverse side of the card. Via **{{i18n:x2xFlow.scene3d.render}}**,
+        *Blender* renders the view at the same focal length and cloud cover with cast shadows and reflections
+        as a picture card, and via **{{i18n:x2xFlow.scene3d.blendFile}}**, the platform exports a `.blend`
+        file with source attributions, light and camera settings, and any set camera path as a camera animation.
+        While *Blender* is computing, the process can be canceled via **{{i18n:common.stop}}**. For an ongoing
+        video recording, **{{i18n:x2xFlow.scene3d.cancelFilm}}** is available for this purpose. On closing,
+        the platform automatically stores modified scenes as a 3D card.
 
 
         [^1]: We also deliberately understand this as an alternative to current proprietary image-generation
@@ -886,12 +940,20 @@ operation:
     - **Material of any kind and the rule of the active zone.** The green plus adds text, image, sketch and
     document (PDF); every result of a run falls back onto the workspace as an element (including 3D models)
     and can serve as material for the next run. When the image medium is selected manually, a 3D card in the
-    active zone enters as an image of its set view, and "Edit by hand" opens 3D objects, images, and videos of the active zone together in the "3D studio" with images and muted looping videos on upright panels (also reachable via "3D studio" on the 3D icon, which likewise brings active-zone 3D objects, images, and videos into the scene while breaking any prompt down into an editable "Build list" of objects, where scenes are arranged and adapted in dialogue with the agent alongside "Library", favorites, "Solid objects", "Light" with sun and "Cloud cover", and "Camera" with "Focal length" from 12 to 200 mm and "Camera path" across kept views previewed in the window via "Play" or placed onto the workspace as a video card via "Save as video", and where views or scenes are saved via "View as picture card", rendered at the same focal length and cloud cover via "Render with Blender", or exported via "Save as Blender file" with light and camera settings and any set camera path as a camera animation).
-    On PDF upload, the server condenses the file into a profile, section summaries and glossary (displaying
-    the active step, loading circle and elapsed seconds on the document card and locking Start while an active-zone
-    document is still processing); a run reads the profile behind the written text, and individual sections
-    can be pulled out as text elements. Only what lies inside the active zone enters the run; an empty active
-    zone starts nothing, while everything outside remains ready on the workspace.
+    active zone enters as an image of its set view, and "3D studio" on the 3D icon (press and hold, select,
+    then start) opens 3D objects, images, and videos of the active zone together in one scene with images
+    and muted looping videos on upright panels (while breaking any prompt down into an editable "Build list"
+    of objects, where scenes are arranged and adapted in dialogue with the agent alongside "Library", favorites,
+    "Solid objects", "Light" with sun and "Cloud cover", and "Camera" with "Focal length" from 12 to 200 mm
+    and "Camera path" across kept views previewed in the window via "Play" or placed onto the workspace as
+    a video card via "Save as video", and where views or scenes are saved via "View as picture card", rendered
+    at the same focal length and cloud cover via "Render with Blender", or exported via "Save as Blender file"
+    with light and camera settings and any set camera path as a camera animation). On PDF upload, the server
+    condenses the file into a profile, section summaries and glossary (displaying the active step, loading
+    circle and elapsed seconds on the document card and locking Start while an active-zone document is still
+    processing); a run reads the profile behind the written text, and individual sections can be pulled out
+    as text elements. Only what lies inside the active zone enters the run; an empty active zone starts nothing,
+    while everything outside remains ready on the workspace.
 
     - **The medium is settled before pressing Start; override is possible.** The six glyphs are image, video,
     sound, 3D, code and text; "auto" hands the choice back. Automatic resolution checks lyrics+style (HeartMuLa),
@@ -1729,18 +1791,21 @@ quick_guide:
       de: Über die Symbole oben links wird das Zielmedium gewählt (Bild {{icon:medium_image}}, Video {{icon:medium_video}},
         Klang {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, Code {{icon:medium_code}} oder Text {{icon:medium_text}}
         für Bildbeschreibungen). Bei langem Halten öffnet sich die Modellliste (**auto**) oder am Text-Symbol
-        {{icon:medium_text}} die Wahl aus **Deutungsrahmen**. Über das Start-Dreieck {{icon:play_triangle}}
-        wird gestartet, am Ladekreis durch Halten abgebrochen. Über **3D-Studio** am 3D-Symbol {{icon:medium_object3d}}
-        oder **Manuell bearbeiten** an 3D-Objekten, Bildern und Videos der *Aktivzone* lassen sich räumliche
-        Szenen im Dialog und von Hand zusammenstellen, mit *Blender* rendern oder als `.blend`-Datei speichern
-        (Kapitel 3.6).
+        {{icon:medium_text}} die Wahl aus **Deutungsrahmen**. Steht neben dem Modellnamen ein kleiner Pfeil,
+        lassen sich per Klick je nach Modell Seitenverhältnis, Auflösung oder Dauer wählen. Über das Start-Dreieck
+        {{icon:play_triangle}} wird gestartet, am Ladekreis durch Halten abgebrochen. Über **3D-Studio** am
+        3D-Symbol {{icon:medium_object3d}} lassen sich aus 3D-Objekten, Bildern und Videos der *Aktivzone*
+        räumliche Szenen im Dialog und von Hand zusammenstellen, mit *Blender* rendern oder als `.blend`-Datei
+        speichern (Kapitel 3.6).
       en: The target medium is selected via the icons at the top left (image {{icon:medium_image}}, video
         {{icon:medium_video}}, sound {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, code {{icon:medium_code}},
         or text {{icon:medium_text}} for image descriptions). Pressing and holding opens the model list (**auto**)
-        or, on the text icon {{icon:medium_text}}, the **Reading Frames** chooser. Runs are started via the
-        start triangle {{icon:play_triangle}} and canceled by pressing and holding the loading circle. Via
-        **3D studio** on the 3D icon {{icon:medium_object3d}} or **Edit by hand** on 3D objects, images, and videos in the *active zone*, spatial scenes can be assembled in dialogue and by hand, rendered
-        with *Blender*, or saved as a `.blend` file (Chapter 3.6).
+        or, on the text icon {{icon:medium_text}}, the **Reading Frames** chooser. If a small arrow appears
+        next to the model name, aspect ratio, resolution, or duration can be selected by clicking it, depending
+        on the model. Runs are started via the start triangle {{icon:play_triangle}} and canceled by pressing
+        and holding the loading circle. Via **3D studio** on the 3D icon {{icon:medium_object3d}}, spatial
+        scenes can be assembled in dialogue and by hand from 3D objects, images, and videos in the *active
+        zone*, rendered with *Blender*, or saved as a `.blend` file (Chapter 3.6).
   - label:
       de: Prüfen und sichern
       en: Inspect and keep
@@ -1758,5 +1823,5 @@ quick_guide:
         confirmation via **Clear board** (**Surface settings** {{icon:settings_gear}}), while kept works remain
         even under optional 24-hour retention.
   further_reading:
-    de: '**Kapitel 3 · Flow (3.1–3.9)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.'
-    en: '**Chapter 3 · Flow (3.1–3.9)** · **Help** {{icon:help_mask}} and **Directory**.'
+    de: '**Kapitel 3 · Flow (3.1–3.9)** · **Hilfe** {{icon:help_mask}}.'
+    en: '**Chapter 3 · Flow (3.1–3.9)** · **Help** {{icon:help_mask}}.'

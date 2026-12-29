@@ -100,13 +100,13 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: 'Neben **Bild hochladen** und **Basis-Prompt (optional)** stellen Nutzende über zwei Regler den Eingriff
-      ein: Über **Guidance-Stärke** (`0,0` bis `10,0`, Standard `5,0`) regeln sie die Zugkraft des Bildvektors
-      (unter `1` kaum hörbar, um `5` tragfähiger Arbeitsbereich), und über **Gelenkte Schritte** (`1` bis zur
-      Gesamtschrittzahl, Standard alle `8`) bestimmen sie, auf wie viele Entrauschungsschritte die Bildlenkung
-      einwirkt. Unter **Erweiterte Einstellungen** stehen **Gesamt-Schritte** (`4` bis `20`, Standard `8`),
-      **Dauer (s)** (`11` bis `30 s`, Standard `12 s`), **CFG** (`1,0`) und **Seed** (`123456789`). Rechts steht
-      auf der Ergebniskarte neben dem Audioplayer der berechnete Messwert **Cosine-Similarity (Bild-Audio-Nähe)**
+    text: 'Neben **Bild hochladen** und **Basis-Prompt (optional)** lässt sich der Eingriff über zwei Regler
+      einstellen: Der Regler **Guidance-Stärke** (`0,0` bis `10,0`, Standard `5,0`) bestimmt, wie stark der
+      Bildvektor wirkt (unter `1` kaum hörbar, um `5` tragfähiger Arbeitsbereich). Der Regler **Gelenkte Schritte**
+      (`1` bis zur Gesamtschrittzahl, Standard alle `8`) legt fest, auf wie viele Entrauschungsschritte die
+      Bildlenkung einwirkt. Unter **Erweiterte Einstellungen** stehen **Gesamt-Schritte** (`4` bis `20`, Standard
+      `8`), **Dauer (s)** (`11` bis `30 s`, Standard `12 s`), **CFG** (`1,0`) und **Seed** (`123456789`). Rechts
+      steht auf der Ergebniskarte neben dem Audioplayer der berechnete Messwert **Cosine-Similarity (Bild-Audio-Nähe)**
       (Winkelähnlichkeit zweier Vektoren zwischen `−1` und `+1`).'
   en:
     label: Key operation

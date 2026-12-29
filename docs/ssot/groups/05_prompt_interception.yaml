@@ -14,26 +14,26 @@ place_numbers:
 intro_de: 'Im **Prompt Interception Lab** bildet die sprachliche Umschreibung durch eine *Prompt-Interception*
   selbst den Gegenstand kontrollierter Serienvergleiche. In allen Instrumenten dieser Gruppe bleibt der Serien-Seed
   (`123456789`) konstant, eine unveränderte Referenzkachel steht voran und der umgeschriebene Wortlaut ist
-  direkt neben oder an den erzeugten Bildern einsehbar. Oben rechts am Maskensymbol der Hilfe erscheint nach
-  dem ersten Lauf **Interpretationshilfe**. Übergreifende Bedienregeln in dieser Gruppe: Erstens ist die Prompt-Interception-Auswahl
-  (*Perspektiven*) in *Sprachmodell-Vergleich* und *Wirkungsvergleich* **rein lesend**. Ruht der Mauszeiger
-  auf einer gewählten Scheibe (oder wird sie gedrückt gehalten), klappt eine Lesekarte mit dem vollständigen
-  Anweisungstext auf. Eigene Prompt-Interceptions werden **in Flow** unter *Du bestimmst!* verfasst und gespeichert.
-  Einmal gespeicherte eigene Prompt-Interceptions stehen anschließend hier in der mittleren Auswahlgruppe
-  (Stiftsymbol) bereit *(über die leere Vorlage „Du bestimmst!“ öffnet sich auf diesen Vergleichsseiten kein
-  eigenes Textfeld)*. Zweitens lässt sich auf das Eingabefeld dieser Instrumente auch ein **Bild ziehen**:
-  Ein Bild-Sprach-Modell überführt das Bild zunächst in einen Beschreibungstext im Eingabefeld. Bleibt dieser
-  Text unverändert stehen, zeigt die Bildwand in *Wirkungsvergleich* und *Ästhetische Pole* zusätzlich das
-  hochgeladene Original als erstes **Referenzbild**, gefolgt von der neutralen Kontrollkachel **Ohne Perspektive**
-  beziehungsweise **Ohne Einstellung** *(wird der Beschreibungstext im Feld von Hand abgeändert, beginnt die
-  Bildwand wie bei getipptem Text direkt mit der Kontrollkachel **Referenzbild**)*.'
+  direkt neben oder an den erzeugten Bildern einsehbar. Nach dem ersten Lauf erscheint bei der **Hilfe** *(Maskensymbol)*
+  die Schaltfläche **Interpretationshilfe**. Übergreifende Bedienregeln in dieser Gruppe: Erstens ist die
+  Prompt-Interception-Auswahl (*Perspektiven*) in *Sprachmodell-Vergleich* und *Wirkungsvergleich* **rein
+  lesend**. Ruht der Mauszeiger auf einer gewählten Scheibe (oder wird sie gedrückt gehalten), klappt eine
+  Lesekarte mit dem vollständigen Anweisungstext auf. Eigene Prompt-Interceptions werden **in Flow** unter
+  *Du bestimmst!* verfasst und gespeichert. Einmal gespeicherte eigene Prompt-Interceptions stehen anschließend
+  hier in der mittleren Auswahlgruppe (Stiftsymbol) bereit *(über die leere Vorlage „Du bestimmst!“ öffnet
+  sich auf diesen Vergleichsseiten kein eigenes Textfeld)*. Zweitens lässt sich auf das Eingabefeld dieser
+  Instrumente auch ein **Bild ziehen**: Ein Bild-Sprach-Modell überführt das Bild zunächst in einen Beschreibungstext
+  im Eingabefeld. Bleibt dieser Text unverändert stehen, zeigt die Bildwand in *Wirkungsvergleich* und *Ästhetische
+  Pole* zusätzlich das hochgeladene Original als erstes **Referenzbild**, gefolgt von der neutralen Kontrollkachel
+  **Ohne Perspektive** beziehungsweise **Ohne Einstellung** *(wird der Beschreibungstext im Feld von Hand
+  abgeändert, beginnt die Bildwand wie bei getipptem Text direkt mit der Kontrollkachel **Referenzbild**)*.'
 intro_en: 'In the **Prompt Interception Lab**, the verbal reframing by a *prompt interception* itself becomes
   the object of controlled series comparisons. In all instruments of this group, the series seed (`123456789`)
   remains constant, an unchanged reference tile is placed at the front, and the rewritten wording is visible
-  directly next to or on the generated images. At the top right of the help mask icon, **Interpretation help**
-  appears after the first run. Overarching operating rules in this group: First, the prompt interception selection
-  (*Perspectives*) in *Language Model Comparison* and *Interception Scope* is **read-only**. Hovering over
-  a selected disc (or long-pressing it) opens a reading card with the full instruction text. Custom prompt
+  directly next to or on the generated images. After the first run, the button **Interpretation help** appears
+  next to **Help** *(mask icon)*. Overarching operating rules in this group: First, the prompt interception
+  selection (*Perspectives*) in *Language Model Comparison* and *Interception Scope* is **read-only**. Hovering
+  over a selected disc (or long-pressing it) opens a reading card with the full instruction text. Custom prompt
   interceptions are composed and saved under *Your Call!* **in Flow**. Once saved, self-authored prompt interceptions
   are available here in the middle selection group (pen icon) *(the empty template “Your Call!” does not open
   a separate text field on these comparison pages)*. Second, an **image can also be dragged** onto the input

@@ -85,7 +85,7 @@ scenarios:
   title_trailing_dot_en: true
   setting_en: formal, computer science, 45 min
   raw_en: 'The class keeps the seed, runs one prompt three times with three pictures, and listens for what
-    stays and what changes; then once with random variation on. Subject link: seed, determinism, conditioning.'
+    stays and what changes; then once with a different seed. Subject link: seed, determinism, conditioning.'
 - id: S3
   in_handbook: false
   handbook_kind: none

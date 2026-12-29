@@ -46,7 +46,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 - Step 17 and "All layers" are the defaults; the Shallow and Middle maps look broken (a wash) to someone who has not read that the shapes live in the deep layer.
 - The chips' numbers have no legend; the Help text says that a long word falls into pieces, and the numbers count them.
 - The Advanced settings are above the analysis controls and collapse the column; the step slider and the depth buttons stand dimmed in the column before a run and take input only after it.
-- The references name two papers; what the map shows stands in the Help text, and the note box on the page has no sentence on it.
+- The references name two papers; what the map shows stands in the Help text, and the note under "Research References" has no sentence on it.
 
 ## 6. What the help text should tell a user
 

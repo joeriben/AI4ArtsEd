@@ -36,8 +36,8 @@ purpose_and_concept:
       2023) berechnet der Server in *Concept Algebra* die Vektorsumme **A − B + C** (etwa *König − Mann + Frau*)
       direkt auf den Text-Embeddings von *Stable Diffusion 3.5*. Bei identischem Seed stehen rechts zwei Bilder
       nebeneinander: links das unveränderte Referenzbild zu **A**, rechts das Bild aus dem verrechneten Vektor
-      **A − B + C**. Über zwei Skalenregler (`0` bis `3`) stellen Nutzende das Gewicht von Abzug und Addition
-      ein. Als **L2-Distanz** steht daneben der euklidische Abstand zwischen Ausgangs- und Ergebnisvektor.'
+      **A − B + C**. Über zwei Skalenregler (`0` bis `3`) lässt sich das Gewicht von Abzug und Addition einstellen.
+      Als **L2-Distanz** steht daneben der euklidische Abstand zwischen Ausgangs- und Ergebnisvektor.'
   en:
     label: Subject and procedure
     text: 'Drawing on linear word analogies from computational linguistics (Mikolov et al., 2013; Wang et al.,
@@ -140,12 +140,11 @@ pitfalls:
       contextual features become visible in the vector space that were not present in the written prompt.
   en_stumbles:
   - '"A − B + C = ?" was the only explanation on 2026-11-02; since the revisions of 2026-11-07 and 2026-11-08
-    the note box above the references and the Help text explain the calculation.'
-  - The note box and the Help text now say that the reference is A alone and that the result shares its seed
-    (revisions of 2026-11-07 and 2026-11-08).
+    the note under "Research References" and the Help text explain the calculation.'
+  - The note under "Research References" and the Help text say that the reference is A alone and that the result
+    shares its seed (revisions of 2026-11-07 and 2026-11-08).
   - The scales sit in Advanced settings; since 2026-11-08 the Help text says that at a larger "Addition scale"
     the style of the result picture can come away from the reference picture.
-  - The example triples are long sentences; the classic word triple is not among them.
   - No progress display while a computation runs.
 in_app_guide: null
 aesthetic_framing: null

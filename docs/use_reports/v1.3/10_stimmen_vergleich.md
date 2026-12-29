@@ -42,15 +42,13 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 ## 5. Where a newcomer stumbles
 
 - Four separate Generate buttons, as the Help text says ("each with settings and a start button of its own"); a user who has not read it expects the others to follow.
-- While a column computes it shows no status.
 - The Hz in the column head is the measured pitch of the last clip, but nothing says so; next to the Supertonic cards' nominal Hz the two read as the same kind of number.
 - "mls" and "pavoque" are voice names without explanation; the Help text says that one voice file is picked and that who was recorded stands under it, which is the speaker list; the 236-entry select opens on a speaker number.
-- The note's four paragraphs are cut off in the narrow preparing column and have to be scrolled.
 - The VoxCPM2 description chips are three rows of single words; the Help text says the three rows describe the speaker, and the surface shows the combined description only in the caption after generating.
 
 ## 6. What the help text should tell a user
 
-The Help panel's own text, which opens on arrival, is quoted in 1: it says where the sentence comes from, that four systems speak it, each with settings and a start button of its own, what each system is (a formant synthesis from 1995 in twelve variants; voice files trained on recordings; ten trained voices to pick and mix; a model described by three rows), that every system keeps what it spoke, and what to compare (the English text of 2026-11-08 says in that place how each system produces its sound). It should add: the number in the column head is the pitch measured on the newest clip, a different kind of number from the nominal hertz on the Supertonic cards; Piper's "mls" voices are 236 LibriVox volunteers, chosen in the speaker list; while a column computes it shows no status.
+The Help panel's own text, which opens on arrival, is quoted in 1: it says where the sentence comes from, that four systems speak it, each with settings and a start button of its own, what each system is (a formant synthesis from 1995 in twelve variants; voice files trained on recordings; ten trained voices to pick and mix; a model described by three rows), that every system keeps what it spoke, and what to compare (the English text of 2026-11-08 says in that place how each system produces its sound). It should add: the number in the column head is the pitch measured on the newest clip, a different kind of number from the nominal hertz on the Supertonic cards; Piper's "mls" voices are 236 LibriVox volunteers, chosen in the speaker list.
 
 ## 7. Use possibilities, action-oriented
 

@@ -123,7 +123,7 @@ surface_and_elements:
 
         - **Schreibzeile in der Mitte:** Auf der Fläche blinkt eine orangefarbene Schreibmarke ohne Rahmen
         und ohne Vorgabetext. Solange kein Vollbild geöffnet ist, landet jede Tastatureingabe direkt in dieser
-        Zeile. Über die **Eingabetaste** senden Beteiligte den Beitrag ab. Eine gesonderte Senden-Schaltfläche
+        Zeile. Über die **Eingabetaste** lässt sich der Beitrag absenden. Eine gesonderte Senden-Schaltfläche
         gibt es nicht.
 
         - **Synchrone Ausgabe Absatz für Absatz:** Die Antwort des Chatbots erscheint direkt auf der Fläche
@@ -146,11 +146,11 @@ surface_and_elements:
         beendet das laufende Gespräch sofort ohne Rückfrage, sichert den bisherigen Verlauf im Sitzungsspeicher,
         räumt alle schwebenden Medienelemente von der Fläche und startet einen leeren Dialog.
 
-        - **Hilfe (Maskensymbol oben rechts) und Favoritenleiste (unten):** Beim ersten Besuch klappt das
-        Hilfefenster mit einer kurzen Einordnung der Seite auf, ohne den Schreibfokus von der Schreibzeile
-        abzuziehen. Auf **Challenge** bleibt der Hilfeverlauf flüchtig (wird beim Neuladen nicht wiederhergestellt),
-        und versehentlich dort eingetippte Thesen verweist die Hilfe knapp an die Schreibzeile in der Mitte.
-        Am unteren Rand liegt die Favoritenleiste (*Meine* / *Alle*).'
+        - **Hilfe (Maskensymbol in der Kopfzeile) und Favoritenleiste (unten):** Beim ersten Besuch klappt
+        das Hilfefenster mit einer kurzen Einordnung der Seite auf. Auf **Challenge** bleibt der Hilfeverlauf
+        flüchtig (wird beim Neuladen nicht wiederhergestellt), und versehentlich dort eingetippte Thesen verweist
+        die Hilfe knapp an die Schreibzeile in der Mitte. Am unteren Rand liegt die Favoritenleiste (*Meine*
+        / *Alle*).'
   en:
     sections:
     - heading: 2.2 Surface overview
@@ -183,11 +183,10 @@ surface_and_elements:
         ends the current conversation without confirmation, saves the previous history in the session memory,
         clears all floating media elements from the surface and starts an empty dialog.
 
-        - **Help (mask icon top right) and favorites bar (bottom):** On the first visit, the help window opens
-        with a brief classification of the page without diverting the writing focus from the writing line.
-        In **Challenge**, the help history remains ephemeral (not restored on reload), and Help briefly refers
-        theses accidentally typed there back to the writing line in the centre. At the bottom edge lies the
-        favorites bar (*Mine* / *All*).'
+        - **Help (mask icon in the header) and favorites bar (bottom):** On the first visit, the help window
+        opens with a brief classification of the page. In **Challenge**, the help history remains ephemeral
+        (not restored on reload), and Help briefly refers theses accidentally typed there back to the writing
+        line in the centre. At the bottom edge lies the favorites bar (*Mine* / *All*).'
   en_what_i_did_md: '1. Opened `/challenge`. [2026-11-23: signing in is required; without a sign-in the browser
     redirects to the login page.] Minimal dark workspace with Help mask (top right), Favorites bar (bottom),
     and an open frameless writing line in the middle marked only by a blinking orange cursor. No sidebar,
@@ -632,5 +631,5 @@ quick_guide:
         as the page loads. The conversation is ended immediately without confirmation and the surface is cleared
         via **New dialog** (once a conversation starts).
   further_reading:
-    de: '**Kapitel 2 · Challenge (2.1–2.7)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.'
-    en: '**Chapter 2 · Challenge (2.1–2.7)** · **Help** {{icon:help_mask}} and **Directory**.'
+    de: '**Kapitel 2 · Challenge (2.1–2.7)** · **Hilfe** {{icon:help_mask}}.'
+    en: '**Chapter 2 · Challenge (2.1–2.7)** · **Help** {{icon:help_mask}}.'

@@ -40,7 +40,7 @@ purpose_and_concept:
       als Vektorfächer mit grauen Einzelpfeilen je Paar und grünem Summenpfeil. Daraufhin setzt das Modell
       denselben Test-Prompt bei identischer Zufälligkeit in **drei Spalten** fort: **← gegen den Pfeil**, **·
       ohne Pfeil (Referenz)** und **→ mit dem Pfeil**. Über den Stärkeregler `α` (`0,5` bis `3,0` in `0,1`-Schritten)
-      skalieren Nutzende den Eingriff. Bei jedem neuen Lauf fügt die Plattform unter den bisherigen Zeilen
+      lässt sich der Eingriff skalieren. Bei jedem neuen Lauf fügt die Plattform unter den bisherigen Zeilen
       eine weitere Vergleichszeile mit eigenem Prompt und Seed an.'
   en:
     label: Subject and procedure

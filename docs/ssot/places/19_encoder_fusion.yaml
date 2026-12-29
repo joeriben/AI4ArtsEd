@@ -148,24 +148,24 @@ operation:
     text: 'Via the perspective symbol in the prompt field, an initial text can optionally be reformulated in
       advance via a prompt interception. Seed and **CFG value** (*Classifier-Free Guidance*, 1 to 15: strength
       of adherence to the prompt) are located under *Advanced settings*.'
-  en_help_guidance_md: 'Since 2026-11-08 the page has a Help text of its own, and since 2026-11-07 the note
-    stands on the surface. The Help text should first say what the pictures are: pictures from a conditioning
-    that no prompt produces. SD 3.5 reads a prompt through three encoders into a table of 589 rows, a CLIP
-    block of 77 rows above a T5 block of 512; the model was trained on that table and on tables with one encoder
-    set to zero, never on a row that holds both encodings at once. The b slider writes T5''s first 77 rows
-    into the CLIP block, and the page''s own note, which the surface shows since 2026-11-07, says of such a
-    row that it "lies outside those trained states. What the model computes from such a table is the question
-    of this instrument." The help should say what that means for the one who uses it: the naive painting with
-    the reliefs on the facade that came out of b = 22 is a picture nobody could have written a prompt for,
-    on this model or any other; writing a prompt reaches only what the training made sayable, and this slider
-    reaches past it. The platform''s concept says this is the point of the Surrealizer, insights into the model''s
-    latent spaces that conventional prompting does not reach, and the Latent Lab''s purpose text says what
-    to do with them: "to carry the estrangements and intermediate products on into artistic work". The help
-    should say that the work is in the choosing: along b the picture stays a picture for a while and then falls
-    apart, and the place where it is still a picture and no longer the prompt''s picture is where the series
-    is worth keeping. Then the mechanics: Standard first (a 1, b 0, c 1), then a preset or own values with
-    the same seed; the token table shows how each encoder cut the prompt; a picture is kept with the heart
-    and goes on to Flow.'
+  en_help_guidance_md: 'Since 2026-11-08 the page has a Help text of its own, and the note opens via "Research
+    References" at the foot of the left column. The Help text should first say what the pictures are: pictures
+    from a conditioning that no prompt produces. SD 3.5 reads a prompt through three encoders into a table
+    of 589 rows, a CLIP block of 77 rows above a T5 block of 512; the model was trained on that table and on
+    tables with one encoder set to zero, never on a row that holds both encodings at once. The b slider writes
+    T5''s first 77 rows into the CLIP block, and the page''s own note, which the surface shows since 2026-11-07,
+    says of such a row that it "lies outside those trained states. What the model computes from such a table
+    is the question of this instrument." The help should say what that means for the one who uses it: the naive
+    painting with the reliefs on the facade that came out of b = 22 is a picture nobody could have written
+    a prompt for, on this model or any other; writing a prompt reaches only what the training made sayable,
+    and this slider reaches past it. The platform''s concept says this is the point of the Surrealizer, insights
+    into the model''s latent spaces that conventional prompting does not reach, and the Latent Lab''s purpose
+    text says what to do with them: "to carry the estrangements and intermediate products on into artistic
+    work". The help should say that the work is in the choosing: along b the picture stays a picture for a
+    while and then falls apart, and the place where it is still a picture and no longer the prompt''s picture
+    is where the series is worth keeping. Then the mechanics: Standard first (a 1, b 0, c 1), then a preset
+    or own values with the same seed; the token table shows how each encoder cut the prompt; a picture is kept
+    with the star and goes on to Flow.'
   en_use_possibilities:
   - 'Make a picture no prompt can make: one prompt, Standard, then Surrealization 15 with the same seed; then
     try to write a prompt that gives the second picture on Standard, run it, and put the three side by side.'
@@ -193,12 +193,12 @@ pitfalls:
   en_stumbles:
   - 'The sliders'' scale: the display jumps from 1.00 to 22.00 over half the slider''s travel and the marks
     read −75 / 0 / 1 / 75; nothing says the scale is non-linear.'
-  - '"a", "b", "c", "pool", "rows 0–76", "modulation": the diagram names them; since 2026-11-07 the note box
+  - '"a", "b", "c", "pool", "rows 0–76", "modulation": the diagram names them; the note under "Research References"
     at the foot of the column explains the table, the pooled vector and the modulation, and since 2026-11-08
     the Help text says what a, b and c are; the tooltips are hidden until hovered.'
   - Moving a slider silently deselects the preset; the chips go dark without a message.
-  - The note box, on the surface since 2026-11-07, says that a row holding both encodings lies outside the
-    trained states; it does not say what "surrealization" is.
+  - The note under "Research References" says that a row holding both encodings lies outside the trained states;
+    it does not say what "surrealization" is.
   - No progress display; the picture simply appears.
   - The Outputs drawer names the runs by their numbers only.
   - The page's strings carry a note on what the instrument does (the table of 589 rows, Esser et al. 2024,

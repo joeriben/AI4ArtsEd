@@ -164,23 +164,23 @@ surface_and_elements:
         \ auf der Arbeitsfläche bereits eine Grundanordnung aus zwei Bausteinen: einem Baustein **Eingabe-Prompt**\
         \ und dem festen Sammelbaustein **Medien-Ausgabe**. Rund um die Arbeitsfläche liegen vier Bereiche:\n\
         \n- **Obere Werkzeugleiste:**\n  - *Links:* Zwei Schalter zum Ein- und Ausblenden der linken Modulpalette\
-        \ (*Sidebar ein/aus*) und einer unteren Ergebnis-Schublade (*Ausgaben*).\n  - *Mitte:* Bei fehlenden\
-        \ Pflichtangaben weist die Plattform in Rot die Anzahl offener Stellen aus (*N Fehler*). Solange Angaben\
-        \ fehlen, bleibt der Start gesperrt. Daneben liegen die grüne Start-Schaltfläche (**Ausführen**) und\
-        \ **Batch** für wiederholte Serienläufe.\n  - *Rechts:* Ein direkt bearbeitbares **Namensfeld** (unter\
-        \ diesem Namen legt die Plattform exportierte Dateien und gespeicherte Favoriten ab), daneben **Neuer\
-        \ Workflow** zum Öffnen einer kreisförmigen Vorlagenauswahl, **Importieren**, **Exportieren** und\
-        \ das **Stern-Symbol**, über das Nutzende den benannten Aufbau in der Favoritenleiste sichern.\n-\
-        \ **Linke Modulpalette (*Module*):** In fünf farblich getrennten Gruppen stehen 14 frei platzierbare\
-        \ Bausteine bereit, die Nutzende per Klick oder durch Ziehen auf der Arbeitsfläche ablegen.\n- **Arbeitsfläche\
-        \ mit Zoom-Werkzeugen:** Bausteine lassen sich an ihrer farbigen Kopfleiste verschieben, an der Ecke\
-        \ skalieren und über `×` entfernen. Durch Ziehen von einem runden Ausgangsanschluss zu einem runden\
-        \ Eingangsanschluss verbinden Nutzende zwei Bausteine. Nach Anklicken einer bestehenden Leitung trennt\
-        \ die Taste **Entf** die Verbindung wieder. Unten rechts liegen die Zoom-Schaltflächen (*Verkleinern*,\
-        \ *Zoom zurücksetzen*, *Vergrößern*, *An Inhalt anpassen*).\n- **Schublade *Ausgaben* am unteren Rand:**\
-        \ Vor dem ersten Lauf ist sie eingeklappt. Beim Eintreffen des ersten Ergebnisses klappt die Plattform\
-        \ sie auf. Ihre Höhe lässt sich an der oberen Kante verstellen und über den Schalter in der Werkzeugleiste\
-        \ wieder ausblenden."
+        \ (*Sidebar ein/aus*) und einer unteren Ergebnis-Schublade (*Ausgaben*).\n  - *Mitte:* Fehlt eine\
+        \ Pflichtangabe, wird sie hier in Rot genannt. Fehlen mehrere, steht hier ihre Anzahl (*N Fehler*),\
+        \ und ein Klick darauf öffnet die Liste. Solange Angaben fehlen, bleibt der Start gesperrt. Daneben\
+        \ liegen die grüne Start-Schaltfläche (**Ausführen**) und **Batch** für wiederholte Serienläufe.\n\
+        \  - *Rechts:* Ein direkt bearbeitbares **Namensfeld** (unter diesem Namen legt die Plattform exportierte\
+        \ Dateien und gespeicherte Favoriten ab), daneben **Neuer Workflow** zum Öffnen einer kreisförmigen\
+        \ Vorlagenauswahl, **Importieren**, **Exportieren** und das **Stern-Symbol**, über das sich der benannte\
+        \ Aufbau in der Favoritenleiste sichern lässt.\n- **Linke Modulpalette (*Module*):** In fünf farblich\
+        \ getrennten Gruppen stehen 14 frei platzierbare Bausteine bereit, die sich per Klick oder durch Ziehen\
+        \ auf der Arbeitsfläche ablegen lassen.\n- **Arbeitsfläche mit Zoom-Werkzeugen:** Bausteine lassen\
+        \ sich an ihrer farbigen Kopfleiste verschieben, an der Ecke skalieren und über `×` entfernen. Durch\
+        \ Ziehen von einem runden Ausgangsanschluss zu einem runden Eingangsanschluss lassen sich zwei Bausteine\
+        \ verbinden. Nach Anklicken einer bestehenden Leitung trennt die Taste **Entf** die Verbindung wieder.\
+        \ Unten rechts liegen die Zoom-Schaltflächen (*Verkleinern*, *Zoom zurücksetzen*, *Vergrößern*, *An\
+        \ Inhalt anpassen*).\n- **Schublade *Ausgaben* am unteren Rand:** Vor dem ersten Lauf ist sie eingeklappt.\
+        \ Beim Eintreffen des ersten Ergebnisses klappt die Plattform sie auf. Ihre Höhe lässt sich an der\
+        \ oberen Kante verstellen und über den Schalter in der Werkzeugleiste wieder ausblenden."
   en:
     sections:
     - heading: 5.2 Surface overview
@@ -189,20 +189,20 @@ surface_and_elements:
         \ already contains a basic arrangement of two nodes: an **Input Prompt** node and the fixed collector\
         \ node **Media Output**. Four areas surround the workspace:\n\n- **Top toolbar:**\n  - *Left:* Two\
         \ toggles for showing and hiding the left module palette (*Toggle sidebar*) and a bottom results drawer\
-        \ (*Outputs*).\n  - *Center:* If required fields are missing, the platform indicates the number of\
-        \ open issues in red (*N errors*). As long as information is missing, execution remains blocked. Next\
-        \ to it are the green start button (**Execute**) and **Batch** for repeated series runs.\n  - *Right:*\
-        \ A directly editable **name field** (the platform saves exported files and stored favorites under\
-        \ this name), followed by **New Workflow** to open a circular template selector, **Import**, **Export**,\
-        \ and the **star symbol**, via which users save the named setup in the favorites bar.\n- **Left module\
-        \ palette (*Modules*):** Five color-coded groups provide 14 freely placeable nodes that users place\
-        \ on the workspace by clicking or dragging.\n- **Workspace with zoom tools:** Nodes can be moved by\
-        \ their colored header bar, scaled at the corner, and removed via `×`. By dragging from a round output\
-        \ port to a round input port, users connect two nodes. After clicking an existing line, the **Delete**\
-        \ key disconnects it again. At the bottom right are the zoom buttons (*Zoom out*, *Reset zoom*, *Zoom\
-        \ in*, *Fit to content*).\n- **Drawer *Outputs* at the bottom edge:** Before the first run it is collapsed.\
-        \ When the first result arrives, the platform expands it. Its height can be adjusted at the top edge\
-        \ and hidden again via the toggle in the toolbar."
+        \ (*Outputs*).\n  - *Center:* If a required field is missing, it is named here in red. If several are\
+        \ missing, their number appears here (*N errors*), and clicking it opens the list. As long as information\
+        \ is missing, execution remains blocked. Next to it are the green start button (**Execute**) and **Batch**\
+        \ for repeated series runs.\n  - *Right:* A directly editable **name field** (the platform saves exported\
+        \ files and stored favorites under this name), followed by **New Workflow** to open a circular template\
+        \ selector, **Import**, **Export**, and the **star symbol**, via which users save the named setup in\
+        \ the favorites bar.\n- **Left module palette (*Modules*):** Five color-coded groups provide 14 freely\
+        \ placeable nodes that users place on the workspace by clicking or dragging.\n- **Workspace with zoom\
+        \ tools:** Nodes can be moved by their colored header bar, scaled at the corner, and removed via `×`.\
+        \ By dragging from a round output port to a round input port, users connect two nodes. After clicking\
+        \ an existing line, the **Delete** key disconnects it again. At the bottom right are the zoom buttons\
+        \ (*Zoom out*, *Reset zoom*, *Zoom in*, *Fit to content*).\n- **Drawer *Outputs* at the bottom edge:**\
+        \ Before the first run it is collapsed. When the first result arrives, the platform expands it. Its\
+        \ height can be adjusted at the top edge and hidden again via the toggle in the toolbar."
   en_what_i_did_md: '1. Opened `/canvas`. [2026-11-23: signing in is required; available at all safety levels
     with automatic server-side safety checks on Kids and Youth (`board_intake`).] Left: a MODULES palette
     with 14 draggable/clickable nodes in five groups (`1 · INPUT`: Input Prompt, Image Input, Random Prompt;
@@ -289,13 +289,15 @@ operation:
         - **Interception** (*Prompt-Interception*): In diesem Baustein formuliert ein wählbares Sprachmodell
         den eingehenden Text unter einer Prompt-Interception *(auf der Oberfläche „Perspektive“ genannt)*
         aus dem Plattformkatalog um. Beim Auswählen füllt die Plattform das Feld *Context-Prompt*, das sich
-        direkt abändern lässt. Zusätzlich steht ein **Feedback-Eingang** (`FB`) für Rückkopplungsschleifen
+        direkt abändern lässt. Bei *Zufallsperspektive* und *Zufällige Kunstform* wählt die Plattform für
+        jeden Lauf zufällig eine Perspektive beziehungsweise eine Kunstform aus. Wird der Text im Feld geändert,
+        bleibt er für die folgenden Läufe bestehen. Zusätzlich steht ein **Feedback-Eingang** (`FB`) für Rückkopplungsschleifen
         bereit.
 
         - **Bewertung:** In diesem Baustein stuft ein gewähltes Sprachmodell eingehenden Text oder eine Bildbeschreibung
         anhand frei formulierbarer **Bewertungskriterien** ein. Unter *Bewertungstyp* stehen vier Ausgangsvorlagen
         (*Fairness*, *Kreativität*, *Bias*, *Qualität*) sowie *Eigene* zur Verfügung. Über den *Ausgabe-Typ*
-        (Voreinstellung **Alle**) legen Nutzende fest, ob das Modell direkt mit Kommentar und Ja/Nein-Entscheidung
+        (Voreinstellung **Alle**) lässt sich festlegen, ob das Modell direkt mit Kommentar und Ja/Nein-Entscheidung
         (*Kommentar + Binary*) oder über eine Punktzahl von 0 bis 10 (*Kommentar + Score + Binary* beziehungsweise
         *Alle*, bestanden ab 5) urteilt. Über drei getrennte Ausgänge verzweigt der Server das Ergebnis: **Bestanden
         (weiter)** für angenommene Ausgaben, **Feedback (Rückkanal)** für abgewiesene Ausgaben und **Kommentar
@@ -326,7 +328,7 @@ operation:
 
 
         - **Generierung:** Hier berechnet das gewählte Ausgabemodell das Zielmedium. Beim Anklicken des Modellfelds
-        öffnet die Plattform das Suchfenster **Ausgabe-Modell wählen** mit 42 Modellen und Modell-Konfigurationen
+        öffnet die Plattform das Suchfenster **Ausgabe-Modell wählen** mit 41 Modellen und Modell-Konfigurationen
         (Bild, Video, Sprache, Musik, Klang, 3D, Code sowie Forschungspfade). Drei Eingänge stehen bereit:
         **`1`** für den Hauptprompt, **`2`** für Zusatzangaben oder Negativ-Prompts und **`P`** für Parameterbausteine
         aus der Gruppe *Tools*. Bilder aus einer *Bild-Eingabe* oder einer anderen *Generierung* lassen sich
@@ -339,17 +341,17 @@ operation:
         #### Gruppe Tools
 
 
-        - **Seed:** Hierüber stellen Nutzende den Zufallsstartwert im Modus *Fest* (konstanter Wert für kontrollierte
+        - **Seed:** Hierüber lässt sich der Zufallsstartwert im Modus *Fest* (konstanter Wert für kontrollierte
         Vergleiche), *Zufällig* oder *Batch (+1)* (Startbasis mit automatischer Erhöhung um 1 je Durchlauf)
-        ein. Übergibt eine *Generierung* ihr Bild im selben Lauf an eine nächste *Generierung* mit gleichem
-        Seed, erhöht die Plattform den Seed automatisch, damit nicht nahezu dasselbe Bild erneut berechnet
-        wird.
+        einstellen. Übergibt eine *Generierung* ihr Bild im selben Lauf an eine nächste *Generierung* mit
+        gleichem Seed, erhöht die Plattform den Seed automatisch, damit nicht nahezu dasselbe Bild erneut
+        berechnet wird.
 
-        - **Auflösung:** Hierüber wählen Nutzende das Seitenverhältnis der Bildmodelle (*1024 × 1024*, *768
+        - **Auflösung:** Hierüber lässt sich das Seitenverhältnis der Bildmodelle wählen (*1024 × 1024*, *768
         × 1344*, *1344 × 768* oder *Benutzerdefiniert* zwischen 64 und 4096 Pixeln).
 
-        - **Qualität:** Hierüber legen Nutzende Rechenschritte (*Steps*, `1` bis `150`, Voreinstellung `25`)
-        und Prompt-Bindung (*CFG*, `0` bis `30`, Voreinstellung `5,5`) für Bildmodelle fest.
+        - **Qualität:** Hierüber lassen sich Rechenschritte (*Steps*, `1` bis `150`, Voreinstellung `25`)
+        und Prompt-Bindung (*CFG*, `0` bis `30`, Voreinstellung `5,5`) für Bildmodelle festlegen.
 
         - **Vorschau:** An diesem Baustein blendet die Plattform einen Text- oder Bild-Zwischenstand direkt
         auf der Arbeitsfläche ein, ohne ihn weiterzuleiten, sodass sich beliebige Übergabestellen mitten in
@@ -421,13 +423,15 @@ operation:
         (1 bis 100, Voreinstellung 3). Mit gesetztem Häkchen **Basis-Seed verwenden** erhöht der Server den
         eingetragenen Basis-Seed bei jedem Durchlauf um 1 (*Jeder Run: Seed + Index*). Während der Serie steht
         über der Arbeitsfläche ein Fortschrittsbalken. Über **Abbrechen** oder direkt über das Stopp-Quadrat
-        im Ladekreis oben in der Leiste beenden Nutzende die Reihe vorzeitig.
+        im Ladekreis oben in der Leiste lässt sich die Reihe vorzeitig beenden. Über das Stopp-Quadrat lässt
+        sich auch ein einzelner Lauf abbrechen. Die Ergebnisse bereits fertiger Bausteine bleiben dabei erhalten.
 
 
-        Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** speichern Nutzende die Schaltung
-        als `.atcanvas`-Datei lokal ab und laden sie über **Importieren** wieder ein (auch ältere `.json`-Dateien
+        Eigene Aufbauten lassen sich auf zwei Wegen sichern: Über **Exportieren** lässt sich die Schaltung
+        als `.atcanvas`-Datei lokal speichern und über **Importieren** wieder laden (auch ältere `.json`-Dateien
         bleiben lesbar). Über das **Stern-Symbol** oben rechts legt die Plattform den gesamten Aufbau in der
-        unteren Favoritenleiste ab. Vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun
+        unteren Favoritenleiste ab. Mit der Schaltfläche **Im Kurs teilen** neben dem Stern lässt sich der
+        Aufbau für den Kurs freigeben. Vorausgesetzt ist ein eigener Name im Namensfeld, der keiner der neun
         Standardvorlagen gleicht.'
   en:
     sections:
@@ -458,6 +462,8 @@ operation:
         - **Interception** (*Prompt Interception*): In this node, a selectable language model rewrites the
         incoming text under a prompt interception *(called “Perspective” on the interface)* from the platform
         catalogue. Upon selection, the platform fills the *Context Prompt* field, which can be edited directly.
+        With *Random Perspective* and *Random Art Form*, the platform randomly selects a perspective or an
+        art form for each run. If the text in the field is edited, it remains in place for subsequent runs.
         Additionally, a **Feedback Input** (`FB`) is available for feedback loops.
 
         - **Evaluation:** In this node, a selected language model assesses incoming text or an image description
@@ -494,7 +500,7 @@ operation:
 
 
         - **Generation:** Here the selected output model computes the target medium. Clicking the model field
-        opens the platform''s search window **Select Output Model** with 42 models and model configurations
+        opens the platform''s search window **Select Output Model** with 41 models and model configurations
         (image, video, language, music, sound, 3D, code, and research paths). Three inputs are available:
         **`1`** for the main prompt, **`2`** for additional information or negative prompts, and **`P`** for
         parameter nodes from the *Tools* group. Images from an *Image Input* or from another *Generation*
@@ -587,13 +593,15 @@ operation:
         100, default 3). With the checkbox **Use Base Seed** set, the platform increments the entered base
         seed by 1 with each run (*Each run: seed + index*). During the series, a progress bar stands above
         the workspace. Via **Abort** or directly via the stop square inside the loading circle in the top
-        bar, users end the series prematurely.
+        bar, users end the series prematurely. The stop square also cancels a single run. Results of building
+        blocks that have already finished are preserved.
 
 
         Custom setups can be saved in two ways: via **Export**, users save the wiring as a `.atcanvas` file
         locally and load it again via **Import** (older `.json` files also remain readable). Via the **star
-        icon** at the top right, the platform places the entire setup in the bottom favorites bar. This requires
-        a custom name in the name field that does not match any of the nine standard templates.'
+        icon** at the top right, the platform places the entire setup in the bottom favorites bar. With the
+        **Share with course** button next to the star, the setup can be made available to the course. This
+        requires a custom name in the name field that does not match any of the nine standard templates.'
   en_help_guidance_md: 'The Help panel states the two core aims (building custom AI architectures and non-linear
     queries, branches and self-critical loops). It should add practical handling: start from the preset ring
     (`New Workflow`, 9 templates around `Empty board`) or wire at least a source, `Generation` and `Media
@@ -634,14 +642,14 @@ pitfalls:
     - label: Gesperrter Start bei offenen Pflichtfeldern
       body: Solange einem Generierungsbaustein das Zielmodell, einem Baustein für Prompt-Interception (Interception)
         oder Übersetzung das Sprachmodell, einer Bildanalyse das Bild-Sprach-Modell oder einer Bildeingabe
-        die Bilddatei fehlt, weist die Plattform in der Werkzeugleiste rot die Zahl offener Angaben aus (*N
-        Fehler*), und **Ausführen** sowie **Batch** bleiben gesperrt.
+        die Bilddatei fehlt, zeigt die Plattform in der Werkzeugleiste in Rot die fehlende Angabe an (bei mehreren
+        ihre Anzahl, *N Fehler*), und **Ausführen** sowie **Batch** bleiben gesperrt.
     - label: Umfangreiche Modellauswahl
-      body: Im Fenster *Ausgabe-Modell wählen* stehen alle 42 Modelle und Forschungskonfigurationen gemeinsam.
-        Über das Suchfeld oben im Fenster grenzen Nutzende die Liste direkt ein.
+      body: Im Fenster *Ausgabe-Modell wählen* stehen alle 41 Modelle und Forschungskonfigurationen gemeinsam.
+        Über das Suchfeld oben im Fenster lässt sich die Liste direkt eingrenzen.
     - label: Überlagerung durch die Ausgaben-Schublade
       body: Nach jedem Lauf klappt die Schublade über dem unteren Teil der Arbeitsfläche auf. Über den Schalter
-        *Ausgaben* oben links blenden Nutzende sie sofort wieder ein oder aus. Für den direkten Blick auf
+        *Ausgaben* oben links lässt sie sich sofort wieder ein- oder ausblenden. Für den direkten Blick auf
         Zwischenstände auf der Fläche selbst dient der Baustein *Vorschau*.
   en:
     heading: 5.5 Notes for initial use
@@ -659,10 +667,10 @@ pitfalls:
     - label: Start blocked with open required fields
       body: As long as a Generation building block lacks the output model, an Interception (Prompt Interception)
         or Translation module lacks the language model, an image analysis lacks the vision-language model,
-        or an image input lacks the image file, the platform displays the number of open entries in red in
-        the toolbar (*N errors*), and **Execute** as well as **Batch** remain blocked.
+        or an image input lacks the image file, the platform displays the missing entry in red in the toolbar
+        (if there are several, their number, *N errors*), and **Execute** as well as **Batch** remain blocked.
     - label: Extensive model selection
-      body: In the *Select Output Model* window, all 42 models and research configurations are available together.
+      body: In the *Select Output Model* window, all 41 models and research configurations are available together.
         Via the search field at the top of the window, users can narrow the list directly.
     - label: Overlay by the Outputs drawer
       body: After each run, the drawer opens over the lower part of the workspace. Via the *Outputs* switch
@@ -674,7 +682,8 @@ pitfalls:
   - In an image-evaluation loop (`Generation → Image Analysis → Evaluation`), `Evaluation` passes only the
     **text description** forward on `Pass`; to collect the generated images in the Outputs drawer, `Generation`
     must also be wired directly to `Media Output`.
-  - Missing required selections lock `Execute` and `Batch` behind the red `N errors` badge.
+  - Missing required selections lock `Execute` and `Batch`; the bar names the missing entry in red, or if there
+    are several, their number (`N errors`).
   - The Outputs drawer slides up over the lower canvas after each run and can be collapsed via the top-left
     Outputs toggle; use `Preview` nodes to watch intermediate steps inline.
   - Mixed English/German labels on the German surface require a brief orientation to the palette.
@@ -868,14 +877,15 @@ figures:
   caption:
     de: 'Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter
       Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern.
-      Darunter steht der gesperrte Zustand bei fehlender Pflichtangabe mit roter Anzeige „1 Fehler“.'
+      Darunter steht der gesperrte Zustand bei fehlender Pflichtangabe mit rotem Hinweis auf das fehlende Ausgabe-Modell.'
     en: 'Canvas Workflow’s top toolbar in both operating states: top row showing a valid setup with active
       start triangle, “Batch” button, custom workflow name and lit yellow favorite star. The bottom row shows
-      the blocked state with red “1 Error” indicator when a required field is open.'
+      the blocked state with a red notice of the missing output model.'
   alt:
-    de: Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit roter Anzeige
-      1 Fehler unten
-    en: Two stacked views of the Canvas toolbar in active state on top and with red 1 Error badge below
+    de: Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit rotem Hinweis
+      auf eine fehlende Angabe unten
+    en: Two stacked views of the Canvas toolbar in active state on top and with a red notice of a missing entry
+      below
   capture:
     route: /canvas
     viewport: 1680x1120
@@ -1045,5 +1055,5 @@ quick_guide:
         via **Import**. Within the platform, a named workflow is saved via **Keep** {{icon:star}} and **Share
         with course** {{icon:share}}.
   further_reading:
-    de: '**Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.'
-    en: '**Chapter 5 · Canvas Workflow (5.1–5.8)** · **Help** {{icon:help_mask}} and **Directory**.'
+    de: '**Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Hilfe** {{icon:help_mask}}.'
+    en: '**Chapter 5 · Canvas Workflow (5.1–5.8)** · **Help** {{icon:help_mask}}.'

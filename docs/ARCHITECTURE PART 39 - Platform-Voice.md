@@ -231,5 +231,5 @@ Both still hold in code. Design reasons in a prompt get recited.
   same precedent as the CRITICAL language instruction, not a new one. The clean
   resolution comes when a shared figure preamble is built: GIVEN VOICE belongs
   in it, and the append at the exit falls away.
-- **The manual.** The switch is user-facing and not yet described in
-  the documentation (`components/docs/DocumentationTabs.vue`).
+- **The manual.** The switch is described in the handbook, introduction,
+  under the tools in the header.

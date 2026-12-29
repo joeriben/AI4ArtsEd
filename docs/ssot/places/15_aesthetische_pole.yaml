@@ -158,9 +158,9 @@ operation:
       Ende markiert jeweils den normierten Schönheits- und Hochglanzpol, das **rechte** Ende den gezielten
       formalen Bruch (etwa Unschärfe, fehlender Hintergrund oder Fragmentierung), dazwischen liegt die neutrale
       Mittelstufe (`ordinary` beziehungsweise `neutral`). Über fünf englische Schnellwahl-Schaltflächen oberhalb
-      der Liste (`“best”`, `“better”`, `“neutral”`, `“worse”`, `“worst”`) stellen Nutzende sämtliche zehn Regler
-      gemeinsam um. Unter **Bildmodell** stehen die Bildmodelle der Plattform zur Wahl (voreingestellt *SD
-      3.5 Large*). Bei jedem Klick auf **Serie starten** bleiben frühere Durchläufe erhalten und neue Kacheln
+      der Liste (`“best”`, `“better”`, `“neutral”`, `“worse”`, `“worst”`) lassen sich sämtliche zehn Regler
+      gemeinsam umstellen. Unter **Bildmodell** stehen die Bildmodelle der Plattform zur Wahl (voreingestellt
+      *SD 3.5 Large*). Bei jedem Klick auf **Serie starten** bleiben frühere Durchläufe erhalten und neue Kacheln
       treten rechts als **Zeile 1**, **Zeile 2** und so fort hinzu, jeweils eingeleitet durch **Referenzbild**
       (bei allen zehn Kriterien auf neutraler Stufe, beziehungsweise **Referenzbild** plus **Ohne Einstellung**
       bei unveränderter Bildvorlage). Am Namensschild jeder Kachel sind beim Überfahren sowohl die veränderten

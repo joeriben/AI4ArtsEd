@@ -221,7 +221,7 @@ surface_and_elements:
         Oben im Blattkopf stehen ohne Etikett die eigenen gesendeten Worte in der warmen Farbe der Schreibmarke
         (bis drei Zeilen sichtbar, per Klick aufklappbar) mit **{{i18n:resona.noteReply}}** und dem **Lautsprecher-Symbol**
         rechts. Darunter folgen linksbündig die Antwortabsätze, die bei Überlänge sanft mit Kanten-Ausblendung
-        und Stimmführung gleiten. Fest am Fuß verankert bleibt die offene Schreibzeile: Tastatureingaben landen
+        und Stimmführung gleiten. Die offene Schreibzeile bleibt fest am unteren Rand: Tastatureingaben landen
         direkt darin, die **Eingabetaste** sendet ab. Mit **Sprachausgabe** erscheinen und gleiten die Sätze
         synchron zum Vorlesen bis zum nächsten Zug.
 
@@ -234,7 +234,7 @@ surface_and_elements:
         einer Agenten-Karte auf der Mittelfläche den Eintrag an seinen ursprünglichen Zug-Platz im rechten
         Regal zurück. Ziehen Beteiligte einen Eintrag (oder wählen in der Leiste der fokussierten Karte `→`
         **{{i18n:resona.placeOnTable}}**) auf die Mittelfläche, berücksichtigt der Agent diese Rückholung
-        im nächsten Gesprächszug. Ein Übernehmen über `←` oder per Ziehen in das linke **{{i18n:resona.userShelfLabel}}**
+        im nächsten Gesprächszug. Ein Übernehmen über `←` oder per Ziehen nach links unter **{{i18n:resona.userShelfLabel}}**
         dient allein der persönlichen Ablage.
 
         - **Grünes Plus-Symbol und Einstellungen am oberen Flächenrand:** Links oben auf der Arbeitsfläche
@@ -243,8 +243,7 @@ surface_and_elements:
         die Mittelfläche. Rechts oben öffnet das Zahnrad **Einstellungen der Fläche** die Zeile des aktiven
         Modells samt Modell-Steckbrief sowie die Steuerung des *Werkstattjournals* (*Journal pausieren* /
         *Journal fortsetzen*), **Fläche leeren** und **Neuer Dialog**. Am unteren Fensterrand liegt die Favoritenleiste
-        (*Meine* / *Alle*) mit der rechtsbündigen Verbindungs- und Schrittanzeige für laufende Modellanfragen,
-        oben rechts das Maskensymbol der **Hilfe**.'
+        (*Meine* / *Alle*), in der Kopfzeile die **Hilfe** *(Maskensymbol)*.'
   en:
     sections:
     - heading: 1.2 Surface overview
@@ -299,8 +298,7 @@ surface_and_elements:
         surface. At the top right, the gear opens **Surface settings** showing the line of the active model
         along with the model profile as well as the control of the *workshop journal* (*Pause journal* / *Resume
         journal*), **Clear surface** and **New dialogue**. At the bottom window edge lies the favorites bar
-        (*Mine* / *All*) with the right-aligned connection and step indicator for running model requests,
-        at the top right the mask icon of **Help**.'
+        (*Mine* / *All*), and in the header is **Help** *(mask icon)*.'
   en_what_i_did_md: '1. Opened `/together` (signed in). The workspace opened as a three-column workspace:
     foldable "{{i18n:resona.userShelfLabel}}" on the left, central column with frameless corner fixtures (green
     plus on the left, surface settings gear on the right) above the anchored `68ch` open writing line, and
@@ -365,7 +363,7 @@ operation:
       has_hr: true
       body_md: 'In der unteren Sprechzone der Mittelsäule steht immer ausschließlich der eine aktuelle Wortwechsel.
         Frühere Gesprächszüge weichen beim nächsten Beitrag aus der Sprechzone, bleiben aber im Werkstattjournal
-        auf dem Server erhalten. Auf dem oberen Objektfeld und im linken **{{i18n:resona.userShelfLabel}}**
+        auf dem Server erhalten. Auf dem oberen Objektfeld und links unter **{{i18n:resona.userShelfLabel}}**
         kommen sechs Kartenarten zum Einsatz, die sich alle durch langes Halten (`450 ms`) auf ihre Rückseite
         mit Herkunft und Belegangaben wenden lassen:
 
@@ -374,15 +372,15 @@ operation:
         Unterrichtsplan vor, zeigt die Plattform ihn in kompakter Zeigegröße mit Titel, Zweckzeile und allen
         Phasenköpfen auf der Mittelfläche. Ein Klick öffnet den vollständigen Plan über der aktiven Schreibzeile
         (`Esc` oder Klick daneben legt zurück). Über **{{i18n:resona.planCopy}}** gelangt der Plan in die
-        Zwischenablage, über `←` oder Ziehen in die Zielmulde als drehbare Karte ins linke **{{i18n:resona.userShelfLabel}}**,
+        Zwischenablage, über `←` oder Ziehen in die Zielmulde als drehbare Karte links unter **{{i18n:resona.userShelfLabel}}**,
         über **{{i18n:resona.notePlan}}** dort als Textnotiz, und `×` legt die Karte unter *Pläne* ins rechte
         **{{i18n:resona.agentShelfLabel}}** zurück, wohin sie ohne Übernahme auch beim nächsten Zug wechselt.
 
-        2. **Notizen:** Über das grüne Plus-Symbol (**Text**) oder durch Ablegen einer Textdatei legen Beteiligte
-        eigene Notizkarten auf die Mittelfläche, die dort direkt beschreibbar bleiben und mit jedem Zug in
-        den Gesprächskontext eingehen, solange sie auf der Mittelfläche liegen. Über **{{i18n:resona.noteReply}}**
-        oder **{{i18n:resona.notePlan}}** festgehaltene Antworten landen direkt im linken **{{i18n:resona.userShelfLabel}}**
-        und lassen sich über `–` / `+` falten sowie jederzeit auf den Tisch ziehen.
+        2. **Notizen:** Über das grüne Plus-Symbol (**Text**) oder durch Ablegen einer Textdatei lassen sich
+        eigene Notizkarten auf die Mittelfläche legen, die dort direkt beschreibbar bleiben und mit jedem
+        Zug in den Gesprächskontext eingehen, solange sie auf der Mittelfläche liegen. Über **{{i18n:resona.noteReply}}**
+        oder **{{i18n:resona.notePlan}}** festgehaltene Antworten werden direkt links unter **{{i18n:resona.userShelfLabel}}**
+        abgelegt und lassen sich über `–` / `+` falten sowie jederzeit auf den Tisch ziehen.
 
         3. **Literatur, Lehrszenarien und Belegkarten (`Dokument`, `Seite`, `Lehrszenario`, `Notiz` und `Apparat`):**
         Stützt sich die aktuelle Antwort konkret auf einen Fachtext aus dem Forschungsregal, auf ein Lehrszenario
@@ -390,16 +388,17 @@ operation:
         Eintrag mit Zugnummer, Autor·innen und Jahr direkt im rechten **{{i18n:resona.agentShelfLabel}}**
         unter *Literatur & Szenarien* ab. Ein Klick öffnet die vollständige Bibliotheks-Zusammenfassung (Profil,
         Abschnitte und Glossar) beziehungsweise das vollständige Lehrszenario samt Quellenangabe im Karten-Fokus
-        der Mittelsäule. Weicht die Sprache einer Karte von der eingestellten Plattformsprache ab, bietet
-        die Kopfleiste eine Gefälligkeitsübersetzung in die aktive Plattformsprache an (bei Bibliotheksdokumenten
+        der Mittelsäule. Ist zu einem Bibliotheksdokument eine Internetadresse (etwa ein DOI) hinterlegt,
+        steht sie als Link unter dem Titel. Weicht die Sprache einer Karte von der eingestellten Plattformsprache
+        ab, bietet die Kopfleiste eine Gefälligkeitsübersetzung in die aktive Plattformsprache an (bei Bibliotheksdokumenten
         und Lehrszenarien dauerhaft in der Bibliothek gespeichert, jederzeit auf **{{i18n:resona.showOriginal}}**
-        umschaltbar). Über `←` oder per Ziehen sichern Beteiligte relevante Quellen als drehbare `FlowCard`
-        ins linke **{{i18n:resona.userShelfLabel}}**, über `→` **{{i18n:resona.placeOnTable}}** oder per Ziehen
-        holen sie eine Quelle als Belegkarte auf die Mittelfläche.
+        umschaltbar). Über `←` oder per Ziehen lässt sich jede relevante Quelle als drehbare `FlowCard` links
+        unter **{{i18n:resona.userShelfLabel}}** sichern. Über `→` **{{i18n:resona.placeOnTable}}** oder per
+        Ziehen lässt sich eine Quelle als Belegkarte auf die Mittelfläche holen.
 
         4. **Erzeugte und mitgebrachte Medien:** Vom eigenen Gerät oder aus der Favoritenleiste auf die Mittelfläche
-        gezogene Bilder, Klänge und Videos bleiben als eigenes Tischmaterial stehen, bis Beteiligte sie über
-        `←` ins **{{i18n:resona.userShelfLabel}}** legen oder schließen. Vom Agenten ausgelöste Medienvorschläge
+        gezogene Bilder, Klänge und Videos bleiben als eigenes Tischmaterial stehen, bis sie über `←` unter
+        **{{i18n:resona.userShelfLabel}}** abgelegt oder geschlossen werden. Vom Agenten ausgelöste Medienvorschläge
         folgen der Zug-Ordnung (über `←` ins eigene Regal oder im Folgezug unter *Artefakte* ins Agent-Regal).
         Auf Anfrage erzeugt der Agent mit *Flux 3 Multi* auch ein neues Bild aus einem bis zehn Bildern des
         Gesprächs (mitgebrachten, angehängten oder im Gespräch erzeugten Bildern). Auf der Rückseite stehen
@@ -438,9 +437,9 @@ operation:
         der Fläche** (Zahnrad) stehen neben dem aktiven Modell drei Eingriffe bereit:
 
 
-        - **Journal pausieren / Journal fortsetzen:** Hierüber unterbrechen oder setzen Gruppen die Aufzeichnung
-        neuer Einträge fort, ohne Elemente anzutasten. Während der Pause hält der Browser Änderungen an Arbeitsfläche
-        und Regalen lokal und sendet sie erst beim Fortsetzen.
+        - **Journal pausieren / Journal fortsetzen:** Hierüber lässt sich die Aufzeichnung neuer Einträge
+        unterbrechen oder fortsetzen. Die Elemente auf der Fläche bleiben dabei unverändert. Während der Pause
+        hält der Browser Änderungen an Arbeitsfläche und Regalen lokal und sendet sie erst beim Fortsetzen.
 
         - **Fläche leeren:** Nach Bestätigung räumt die Plattform beide Regale und die Mittelfläche und speichert
         den geleerten Stand (bei laufendem Journal) auf dem Server. **Gesprächszusammenhang, Werkstattjournal
@@ -480,10 +479,11 @@ operation:
         entry per source consulted, with turn number, authors, and year, directly in the right **{{i18n:resona.agentShelfLabel}}**
         under *Literature & scenarios*. A click opens the complete library summary (profile, sections, and
         glossary) or the full teaching scenario including source citation in card focus in the center column.
-        When a card''s language differs from the active platform language, the header bar offers a courtesy
-        translation into the active platform language (persisted in the library for library works and teaching
-        scenarios, with a one-click toggle back to **{{i18n:resona.showOriginal}}**). Via `←` or by dragging,
-        participants save relevant sources as rotatable `FlowCard`s into the left **{{i18n:resona.userShelfLabel}}**,
+        If a web address (such as a DOI) is stored for a library document, it appears as a link below the
+        title. When a card''s language differs from the active platform language, the header bar offers a
+        courtesy translation into the active platform language (persisted in the library for library works
+        and teaching scenarios, with a one-click toggle back to **{{i18n:resona.showOriginal}}**). Via `←`
+        or by dragging, participants save relevant sources as rotatable `FlowCard`s into the left **{{i18n:resona.userShelfLabel}}**,
         and via `→` **{{i18n:resona.placeOnTable}}** or by dragging, they bring a source onto the center surface
         as a reference card.
 
@@ -592,14 +592,14 @@ pitfalls:
     - label: Bewusstes Festhalten vor dem nächsten Zug
       body: Nicht übernommene Agenten-Karten räumt die Plattform beim nächsten eigenen Beitrag automatisch
         von der Mittelfläche in das rechte **{{i18n:resona.agentShelfLabel}}**, während die Antwort der unteren
-        Sprechzone dem neuen Zug weicht. Was als volle, drehbare Karte im Blick bleiben soll, sichern Beteiligte
-        über `←` in der Kartenleiste oder über **{{i18n:resona.noteReply}}** in das linke **{{i18n:resona.userShelfLabel}}**.
-        Alles Übrige bleibt rechts nach Typ geordnet griffbereit.
+        Sprechzone dem neuen Zug weicht. Was als volle, drehbare Karte im Blick bleiben soll, lässt sich über
+        `←` in der Kartenleiste oder über **{{i18n:resona.noteReply}}** links unter **{{i18n:resona.userShelfLabel}}**
+        sichern. Alles Übrige bleibt rechts nach Typ geordnet griffbereit.
     - label: Unterschied zwischen Tisch-Rückholung und Regalsammlung
       body: Nur Gegenstände, die aus dem rechten **{{i18n:resona.agentShelfLabel}}** auf die **Mittelfläche**
-        zurückgeholt werden, gehen im nächsten Zug wieder als aktiver Gesprächsbezug an den Agenten. Wer einen
-        Eintrag direkt in das linke **{{i18n:resona.userShelfLabel}}** übernimmt, legt ihn ruhig für sich
-        ab, ohne das laufende Gespräch umzulenken.
+        zurückgeholt werden, gehen im nächsten Zug wieder als aktiver Gesprächsbezug an den Agenten. Ein Eintrag,
+        der direkt links unter **{{i18n:resona.userShelfLabel}}** abgelegt wird, dient der persönlichen Ablage
+        und lenkt das laufende Gespräch nicht um.
     - label: Stille Bildprüfung und Lautstärke im Raum
       body: Angehängte oder abgelegte Bilder prüft und liest zunächst ein lokales Bild-Sprach-Modell ohne
         Prozentbalken. Arbeiten mehrere Gruppen im selben Raum, lässt sich die **Sprachausgabe in der Kopfzeile**
@@ -828,19 +828,18 @@ figures:
     en: Three-Column Workspace in Together
   caption:
     de: Links steht das „Eigene Regal“ mit einer gesicherten eigenen Notiz. In der Mitte liegen oben die Arbeitsfläche
-      mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige
-      offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“).
-      Rechts zeigt „Agent-Regal · Verlauf“ eine abgelegte Planungsnotiz und die Schaltfläche „Auf den Tisch
-      legen“.
+      mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter der Gesprächszug
+      mit dem eigenen Beitrag und der Antwort von „Together“. Rechts zeigt „Agent-Regal · Verlauf“ eine abgelegte
+      Planungsnotiz.
     en: On the left is “Own shelf” with a saved personal note. In the upper center is the workspace with two
-      referenced literature cards from the integrated literature collection, while below is the two-column
-      open dialog zone (“Own contribution” on the left, “Together” on the right with the “Reply → Note” button).
-      On the right, “Agent shelf · History” shows a filed planning note and the “Place on table” button.
+      referenced literature cards from the integrated literature collection, while below is the exchange with
+      one's own contribution and the reply from “Together”. On the right, “Agent shelf · History” shows a filed
+      planning note.
   alt:
-    de: Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über der zweispaltigen
-      Dialogzone in der Mitte und Agent-Regal rechts
-    en: Three-column Together workspace with Own shelf on the left, two document cards above the two-column
-      dialog zone in the center, and Agent shelf on the right
+    de: Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über dem Gesprächszug
+      in der Mitte und Agent-Regal rechts
+    en: Three-column Together workspace with Own shelf on the left, two document cards above the exchange in
+      the center, and Agent shelf on the right
   capture:
     route: /together
     viewport: 2041x1196
@@ -848,7 +847,7 @@ figures:
     bg_tint: l90-cool
     sidebar_collapsed: false
     state_note: Aktuelle dreispaltige Live-Aufnahme aus einer Seminarplanung mit Eigenem Regal, zwei Dokumentkarten
-      auf der Mittelfläche, zweispaltigem Dialog und Agent-Regal
+      auf der Mittelfläche, Gesprächszug und Agent-Regal
 - id: fig_02_together_werkstattjournal
   file: abbildungen/02_together_elemente_journal.png
   placement:
@@ -860,14 +859,12 @@ figures:
   caption:
     de: 'Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene
       Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand. In der Mitte stehen
-      der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete
-      Zahnrad-Menü sowie der zweispaltige Gesprächszug. Rechts im „Agent-Regal · Verlauf“ sind herangezogene
-      Literatur (2) und der frühere Plan (1) nach Typen geordnet.'
+      der aktuelle „Plan-Entwurf“, das geöffnete Zahnrad-Menü sowie der Gesprächszug. Rechts im „Agent-Regal
+      · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.'
     en: 'Three-column view in the second turn: on the left in “Own shelf” are the retained room note and saved
-      literature card from the integrated literature collection. In the center are the current “Plan draft”
-      with the buttons “Copy plan” and “Plan → Note”, the open gear menu, and the two-column exchange. On
-      the right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by
-      type.'
+      literature card from the integrated literature collection. In the center are the current “Plan draft”,
+      the open gear menu, and the exchange. On the right in “Agent shelf · History”, referenced literature
+      (2) and the prior plan (1) are grouped by type.'
   alt:
     de: Dreispaltige Together-Ansicht im zweiten Zug mit Raumnotiz und Dokument im Eigenen Regal links, Plan-Entwurf
       und geöffnetem Zahnrad-Menü in der Mitte sowie geordnetem Agent-Regal rechts
@@ -1006,5 +1003,5 @@ quick_guide:
         When the administration enables 24-hour retention, the dialogue, surface, and shelves expire after
         one day, while working notes and works saved via **Keep** {{icon:star}} remain.
   further_reading:
-    de: '**Kapitel 1 · Together (1.1–1.7)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.'
-    en: '**Chapter 1 · Together (1.1–1.7)** · **Help** {{icon:help_mask}} and **Directory**.'
+    de: '**Kapitel 1 · Together (1.1–1.7)** · **Hilfe** {{icon:help_mask}}.'
+    en: '**Chapter 1 · Together (1.1–1.7)** · **Help** {{icon:help_mask}}.'

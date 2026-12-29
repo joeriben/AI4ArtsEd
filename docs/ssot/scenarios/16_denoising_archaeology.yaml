@@ -225,18 +225,20 @@ scenarios:
   setting_en: formal, computer science or art, 90 min
   raw_en: 'The surface is full of terms, and each one stands next to the control that carries it. The class
     lists them: Denoising, Backbone, U-Net, MMDiT, cross-attention and joint attention (in the note), Steps,
-    CFG, Seed, Negative Prompt, Random variation, and the three labels Composition, Semantics, Detail. Pairs
+    CFG, Seed, Negative Prompt, Manual seed setting, and the three labels Composition, Semantics, Detail. Pairs
     take two terms each, move the control (Steps 10 and 50, CFG 1 and 20, a changed seed, a negative prompt,
     the other backbone), scrub the run, and write one sentence per term that names what the control did to
     the run, in their own words and without a human trait; for U-Net and MMDiT the sentence comes from the
     note''s two sentences and from the two runs. The sentences are read aloud and tested by another pair against
     the surface; a sentence that cannot be checked there is rewritten. Then the class reads what the platform
-    says the Latent Lab is for, in the header-anchored Quick Guide and SSoT directory entry for the Latent Lab, and writes the first line of the glossary:
-    what this instrument does, for whom, and what it cannot do (one picture per run, 10 to 50 steps, two nets).
-    Sequence: 10 min list; 30 min controls and runs; 20 min sentences; 15 min testing; 15 min the first line.
-    Subject link: the vocabulary of generative AI, learned from the control that carries each word; description.
-    Uncertainty: I did not change CFG and the negative prompt, and the former Help description of the lab (`DocGuideLatentLab`, replaced in December 2026 by the
-    header-anchored Quick Guide and SSoT directory entry) was not opened during the 2026-11-02 run on this surface.'
+    says the Latent Lab is for, in the header-anchored Quick Guide and SSoT directory entry for the Latent
+    Lab, and writes the first line of the glossary: what this instrument does, for whom, and what it cannot
+    do (one picture per run, 10 to 50 steps, two nets). Sequence: 10 min list; 30 min controls and runs; 20
+    min sentences; 15 min testing; 15 min the first line. Subject link: the vocabulary of generative AI, learned
+    from the control that carries each word; description. Uncertainty: I did not change CFG and the negative
+    prompt, and the former Help description of the lab (`DocGuideLatentLab`, replaced in December 2026 by the
+    header-anchored Quick Guide and SSoT directory entry) was not opened during the 2026-11-02 run on this
+    surface.'
 ailit_mapping:
   heading_en: AI-Lit mapping (built from S1–S8)
   direct_a:

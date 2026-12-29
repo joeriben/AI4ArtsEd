@@ -39,9 +39,9 @@ purpose_and_concept:
       2*) berechnet der Server stets **beide Vergleichsspalten nebeneinander** über **2 bis 50 Bilder** je
       Zelle: links **Seed fest** (der Seed bleibt konstant, während ein Sprachmodell nacheinander Varianten
       desselben Satzes formuliert) und rechts **Prompt fest** (der Wortlaut bleibt konstant, während verschiedene
-      Seeds durchlaufen werden). Über drei Ansichtsschalter wechseln Nutzende zwischen **Kontaktbogen** (alle
-      Einzelbilder), **Mittelwert** (alle Bilder als Durchschnittsbild übereinandergelegt) und **Relief** (Filterung
-      gemeinsamer Kanten und Konturen ohne flächige Farbwerte).'
+      Seeds durchlaufen werden). Über drei Ansichtsschalter lässt sich zwischen **Kontaktbogen** (alle Einzelbilder),
+      **Mittelwert** (alle Bilder als Durchschnittsbild übereinandergelegt) und **Relief** (Filterung gemeinsamer
+      Kanten und Konturen ohne flächige Farbwerte) wechseln.'
   en:
     label: Subject and procedure
     text: 'Named after Hito Steyerl''s essay *Mean Images* (2023, German *Gemeine Durchschnittsbilder* in Steyerl,
@@ -193,14 +193,13 @@ operation:
     the decoder and the other models'' pixel by pixel, and what the method is applied for. It should add: the
     Mean view is preselected, so the contact sheet stands behind it; the noise picture with the 100 % bar during
     the run is replaced when the whole row is done; the counter said 9 for ten thumbnails, which fits one picture
-    shared by both cells; the seed the run used stands in the lightbox, not in Advanced settings; click a cell
-    to see the prompt, the seed and the variants. What survives the average is what the model drew in every
-    picture; what vanishes is what it placed differently each time. The help should also say what the mean
-    is as a picture: with the seed fixed a ghosted multiple exposure in which house, chimney, fence posts and
-    cows stay legible; with the prompt fixed a blur that keeps only what every picture had; and the relief
-    a grey drawing of the lines that recur. It is a picture to be looked at and judged, and the note says what
-    it is called: ‘a rendition of correlated averages’. The heart in the lightbox keeps the run in the favourites
-    bar, from where it opens again in this instrument.'
+    shared by both cells; click a cell to see the prompt, the seed and the variants. What survives the average
+    is what the model drew in every picture; what vanishes is what it placed differently each time. The help
+    should also say what the mean is as a picture: with the seed fixed a ghosted multiple exposure in which
+    house, chimney, fence posts and cows stay legible; with the prompt fixed a blur that keeps only what every
+    picture had; and the relief a grey drawing of the lines that recur. It is a picture to be looked at and
+    judged, and the note says what it is called: ‘a rendition of correlated averages’. The star on each cell
+    places the cell in the favourites bar, from where it opens again in this instrument.'
   en_use_possibilities:
   - 'Run one prompt with five per cell and look at the mean as a picture before reading it: what sharpens,
     what blurs, where the ghosting is; then the relief as a drawing of what the model draws every time.'
@@ -214,7 +213,7 @@ operation:
     falls into for it.
   - Run a profession ("a nurse at work") with ten per cell and read the mean as the model's average person
     for that word.
-  - Keep a run with the heart and come back to it; a mean is a picture of a model at a date, and a second run
+  - Keep a run with the star and come back to it; a mean is a picture of a model at a date, and a second run
     months later is a comparison.
   en_use_possibilities_note: null
 pitfalls:
@@ -236,7 +235,6 @@ pitfalls:
   - The Help text says that a language model writes the rewordings; which one is not named anywhere; the variants
     appear in a collapsible below the fold.
   - The counter says 9, the cells show 10 thumbnails.
-  - The seed in Advanced settings (424242) is not the seed the run used (982146524, in the lightbox).
   - '"Relief" is named in the Help text; no sentence says what it computes.'
   - The slider goes to 50 with no estimate of what a run of that size means.
 in_app_guide: null

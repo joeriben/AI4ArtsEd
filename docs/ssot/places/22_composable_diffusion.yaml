@@ -32,10 +32,10 @@ manifest_heading_en: 7. Composable Diffusion
 purpose_and_concept:
   de:
     label: Gegenstand und Verfahren
-    text: 'In zwei bis fünf getrennten Textfeldern tragen Nutzende eigenständige Konzepte ein, jedes mit einem
-      eigenen Gewicht zwischen **`−2,0` und `+2,0`** (Liu et al., 2022): Mit positiven Gewichten verstärkt
+    text: 'In zwei bis fünf getrennten Textfeldern lassen sich eigenständige Konzepte eintragen, jedes mit
+      einem eigenen Gewicht zwischen **`−2,0` und `+2,0`** (Liu et al., 2022): Mit positiven Gewichten verstärkt
       der Server den Anteil eines Konzepts, mit **negativen Gewichten** drängt er ein Motiv zurück oder extrapoliert
-      über den trainierten Bereich hinaus. Über einen Umschalter wählen Nutzende zwischen zwei Eingriffsorten:
+      über den trainierten Bereich hinaus. Über einen Umschalter lässt sich zwischen zwei Eingriffsorten wählen:
       Unter **Im Denoiser** geht jedes Konzept in jedem Entrauschungsschritt gesondert in die Rauschvorhersage
       ein. Unter **Im Embedding** verrechnet und extrapoliert der Server vorab die Textvektoren, bevor ein
       regulärer Bildlauf startet.'
@@ -135,7 +135,7 @@ operation:
     melts two pictures into one, which works for close concepts and gives noise for a subtraction. It should
     say that the noise is the result and not an error. It should say that the weight the slider sets is not
     the weight the eye reads, and that the picture is where the two meet: size, place, colour and sharpness
-    are what the model made of the number. It should say that the heart on the picture keeps it in the favourites,
+    are what the model made of the number. It should say that the star on the picture keeps it in the favourites,
     from where a picture goes on to the Flow board as material, so a series made here can be continued there.
     And it should say how the seed is set: a run that follows a change keeps the seed, which is what makes
     a series comparable, and a run repeated with nothing changed draws a new one; and it should say that Normalize
@@ -143,7 +143,7 @@ operation:
   en_use_possibilities:
   - 'Compose by hand first: two motifs from the own sketchbook as cut-outs on paper, one dominant; then the
     same two as concepts at three weight pairs (2 / 0.5, 1 / 1, 0.5 / 2) in the denoiser, same seed; keep the
-    three with the heart, put them next to the paper, and read where the model''s weight shows: in size, place,
+    three with the star, put them next to the paper, and read where the model''s weight shows: in size, place,
     colour, sharpness.'
   - 'The same two concepts at both sites: montage in the denoiser, blend in the embedding; keep the noise picture
     as the record of what a blend cannot do.'
@@ -181,7 +181,7 @@ pitfalls:
   - '"Normalize weights (sum to 1.0)" is ticked by default; with a negative weight, and under "In the embedding",
     the checkbox is locked and stays ticked, and nothing on the surface gives the reason.'
   - At the slider the AND / NOT badge is the only explanation of the weights' meaning; the Help text and the
-    note under the settings now explain it in words.
+    note under "Research References" explain it in words.
   - The example prompts are pairs; the third concept and the NOT have no example.
   - '"Composable generation in progress..." stands under the references, far from the run button.'
 in_app_guide: null
@@ -238,15 +238,15 @@ figures:
     en: Composable Diffusion in Embedding Space
   caption:
     de: Für die per AND verknüpften Konzepte „a tree“ (Gewicht 1,35) und „a house“ (Gewicht 1,55) ist neben
-      der Denoiser-Option der Modus „In the embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein
-      efeubewachsenes Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm
-      mit Ästen über einem grasbewachsenen Hügel.
+      der Denoiser-Option der Modus „Im Embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein efeubewachsenes
+      Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm mit Ästen über einem
+      grasbewachsenen Hügel.
     en: For the AND-linked concepts 'a tree' (weight 1.35) and 'a house' (weight 1.55), the 'In the embedding'
       mode is selected next to 'In the denoiser' at four runs. In the output image, an ivy-covered stone cottage
       with chimneys and a wooden balcony stands perched directly atop a single tree trunk with branches on
       a grassy hill.
   alt:
-    de: Ansicht von Composable Diffusion im aktiven Modus „In the embedding“ für „a tree“ (1,35) und „a house“
+    de: Ansicht von Composable Diffusion im aktiven Modus „Im Embedding“ für „a tree“ (1,35) und „a house“
       (1,55) mit einem Ergebnisbild eines efeubewachsenen Steinhauses auf einem einzelnen Baumstamm über einem
       grünen Hügel.
     en: Composable Diffusion view in active 'In the embedding' mode for 'a tree' (1.35) and 'a house' (1.55),

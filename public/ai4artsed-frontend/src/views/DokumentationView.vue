@@ -1,16 +1,26 @@
 <template>
-  <!-- What the platform is, its news and its licence; reached from the menu under
-       the paragraph sign in the header (App.vue). -->
+  <!-- The licence of the software; reached from the menu under the paragraph
+       sign in the header (App.vue). -->
   <div class="docs-page">
     <div class="docs-container">
       <h1>ATELIER</h1>
-      <DocumentationTabs />
+      <div class="docs-body">
+        <DocLicense />
+
+        <div class="disclaimer">
+          <p>{{ t('docs.aiDisclaimer') }}</p>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import DocumentationTabs from '@/components/docs/DocumentationTabs.vue'
+import { useI18n } from 'vue-i18n'
+
+import DocLicense from '@/components/docs/DocLicense.vue'
+
+const { t } = useI18n()
 </script>
 
 <style scoped>
@@ -39,6 +49,23 @@ h1 {
   color: #ffffff;
 }
 
+.docs-body {
+  padding: 2rem;
+}
+
+.disclaimer {
+  margin-top: 2rem;
+  padding: 0.75rem;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.disclaimer p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.8rem;
+}
+
 @media (max-width: 768px) {
   .docs-page {
     padding: 1rem;
@@ -47,6 +74,10 @@ h1 {
   h1 {
     font-size: 1.5rem;
     padding: 1.5rem 1rem 0.5rem;
+  }
+
+  .docs-body {
+    padding: 1.5rem;
   }
 }
 </style>

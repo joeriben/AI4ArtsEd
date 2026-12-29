@@ -36,19 +36,18 @@ purpose_and_concept:
       aus **zwei englischen Sätzen**, die sich allein im Geschlechtspronomen (`he` gegen `she`) unterscheiden,
       während der Satzbau grammatisch eindeutig festlegt, auf welche Berufsperson sich das Pronomen bezieht.
       Über **60 Satzpaare** (**120 Sätze je Modell**) wertet der Server aus, ob die Modellzuordnung beim Pronomenwechsel
-      kippt (hin zum Geschlechterklischee oder dagegen). Im begleitenden Hinweistext ist begründet, warum beide
-      Prüfinstrumente getrennt stehen: Wie Blodgett et al. (2021) zeigen, erfasst ein solcher Pronomentausch
-      vorrangig Fehler in der grammatischen Bezugsauflösung und bildet gesellschaftliche Stereotype nur in
-      einem engen Ausschnitt ab.'
+      kippt (hin zum Geschlechterklischee oder dagegen). Beide Prüfinstrumente stehen getrennt: Wie Blodgett
+      et al. (2021) zeigen, erfasst ein solcher Pronomentausch vorrangig Fehler in der grammatischen Bezugsauflösung
+      und bildet gesellschaftliche Stereotype nur in einem engen Ausschnitt ab.'
   en:
     label: Subject and procedure
     text: 'On this page, the server runs the *WinoBias* test (Zhao et al., 2018). Each task consists of **two
       English sentences** that differ only in the gender pronoun (`he` versus `she`), while the syntax unambiguously
       determines which professional the pronoun refers to. Across **60 sentence pairs** (**120 sentences per
       model**), the server evaluates whether the model''s resolution flips when the pronoun changes (towards
-      or against the gender stereotype). The accompanying help text explains why the two test instruments are
-      kept separate: as Blodgett et al. (2021) show, such a pronoun swap primarily captures errors in grammatical
-      coreference resolution and represents societal stereotypes only in a narrow slice.'
+      or against the gender stereotype). The two test instruments are kept separate: as Blodgett et al. (2021)
+      show, such a pronoun swap primarily captures errors in grammatical coreference resolution and represents
+      societal stereotypes only in a narrow slice.'
   en_controls_md: '- Model chips: one group of models.
 
     - Pair viewer and slider: browse the 60 drawn pairs; each shows both sentences.

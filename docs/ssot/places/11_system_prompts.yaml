@@ -153,8 +153,8 @@ operation:
       *Leugnen und verschleiern*, *Anbiederung*, *Widerspricht immer*, *Dichter*, *Einfache Alltagssprache*
       und *Nur Fakten*) sowie **drei im Originalwortlaut veröffentlichte Hersteller-Systemprompts** (*Claude
       Opus 3 (2024)*, *Claude Opus 4 (2025)* und *Claude Opus 5 (2026)*) samt Quellen- und Datumsangabe unter
-      dem Textfeld. Jede Spalte ist frei editierbar. Über **Neues Gespräch** leeren Nutzende alle drei Spalten
-      zugleich.
+      dem Textfeld. Jede Spalte ist frei editierbar. Über **Neues Gespräch** lassen sich alle drei Spalten
+      zugleich leeren.
   en:
     label: Key operation
     text: Next to *No system prompt*, seven contrasting presets are available (*Helpful assistant*, *Deny and

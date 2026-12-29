@@ -1375,7 +1375,7 @@ def render_kurzanleitung_md(bundle: dict, counts: dict[str, str], errors: list[s
     lines: list[str] = [
         f"# {qg_cfg['doc_title']['de']} (13 Seiten A4 quer)",
         "",
-        f"**Stand:** {date_de} (`ATELIER 2.0.0-alpha.2`) · **Bezugswerk:** *ATELIER · Handbuch für Lehrkräfte* (V. 1.0 · {date_de})  ",
+        f"**Stand:** {date_de} (`ATELIER 2.0.0`) · **Bezugswerk:** *ATELIER · Handbuch für Lehrkräfte* (V. 1.0 · {date_de})  ",
         "**Quelle:** Deterministisch generiert aus `docs/ssot/` durch `devserver/scripts/build_from_ssot.py`.",
         "",
         "---",
@@ -1383,7 +1383,7 @@ def render_kurzanleitung_md(bundle: dict, counts: dict[str, str], errors: list[s
         "## Seite 1 · Deckblatt",
         "",
         f"- **Dokumenttitel:** `{qg_cfg['title']['de']}`",
-        f"- **Stand:** `Stand {date_de} · ATELIER 2.0.0-alpha.2`",
+        f"- **Stand:** `Stand {date_de} · ATELIER 2.0.0`",
         f"- **Bezugswerk:** `Handbuch für Lehrkräfte (V. 1.0 · {date_de})`",
         "- **Inhalt:**",
     ]

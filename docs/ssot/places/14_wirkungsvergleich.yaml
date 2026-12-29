@@ -174,7 +174,8 @@ operation:
     on the tile''s disc/badge (the fullscreen view shows only the adapted English image prompt). It should
     say that the Help has the pictures of the run and can be asked about two of them side by side, which its
     closing line says only in passing. And it should add that adding or removing a perspective recomputes only
-    the changed box; that the numbers in the note on the left come from the studies named there, it now says.'
+    the changed box; that the numbers in the note under "Research References" come from the studies named there,
+    it now says.'
   en_use_possibilities:
   - Drag a painting from the public domain onto the template field (Caspar David Friedrich's "Wanderer above
     the Sea of Fog", 1818, from Wikimedia Commons), read the description it becomes against the original while

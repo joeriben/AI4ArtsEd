@@ -7,6 +7,20 @@
 
 ---
 
+## 2026-12-29: „Über“ und „Neuigkeiten“ entfallen aus dem Menü §
+
+**Anlass:** Projektleitung, 2026-12-28, Anmerkungen zum Handbuchabschnitt „Rechtliches (§)“, und das Ja vom 2026-12-29 zur Karte in UCD-1006.
+
+**Entscheidung:**
+
+- **Menü §:** Es enthält Impressum, Datenschutzerklärung und nach der Anmeldung die Lizenz.
+- **Seiten:** „Über“, „Prinzipien“, „Praxiseinsatz“ und „Neuigkeiten“ sind samt ihren Texten in allen elf Sprachen entfernt. Die Grundsätze der Plattform und der Kursbetrieb stehen im Handbuch, Projektleitung, Verbund und Förderung auf seinem Deckblatt.
+- **`/dokumentation`:** Die Adresse bleibt und zeigt allein die Lizenz.
+
+**Folge:** `devserver/news.json` und `/api/news` bestehen weiter, werden aber von keiner Seite mehr gezeigt.
+
+**Betroffene Dateien:** `public/ai4artsed-frontend/src/App.vue`, `views/DokumentationView.vue`, `components/docs/DocLicense.vue`, die elf Sprachdateien, `docs/ssot/platform.yaml` (`in_app_docs_shared`); entfernt: `components/docs/DocumentationTabs.vue`, `DocWelcome.vue`, `DocPrinciples.vue`, `DocWorkshop.vue`, `DocNews.vue`
+
 ## 2026-12-24: Seitenverhältnis, Auflösung und Dauer stehen am Modellnamen im Flow
 
 **Anlass:** Projektleitung, 2026-12-23: „Der Name ist ein Chip. Ein Klick öffnet SELBSTVERSTÄNDLCIH NICHT die Modell-Liste, sondern eine Liste mit Parametern die gewählt werdne können / < 1:1 > / < 1k >“; zur Auflösung: „mit Begrenzung im Kursleiter-Menü“; keine rein technischen Parameter wie CFG. 2026-12-24: „Bei Sound/Video kann man - sofern im Kursleitermenü gewählt - auch Zeit einstellmbar machen (5, 10, 20 Sekunden etc.)“

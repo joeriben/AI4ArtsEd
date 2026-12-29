@@ -39,7 +39,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 ## 5. Where a newcomer stumbles
 
-- Once a run has been launched, the model chips stay locked until the recording is cleared with the trash icon (`reset()`), whereas before launching they can still be switched freely (`cover_band.vue:84`). On GPUs under 50 GB VRAM, the compact SA3 Music / SA3 SFX models cap output duration at two minutes (`parrot_service.py:1037–1040`).
+- During a run, the model chips stay locked. After the run, another model can be selected; the start triangle sends it the same lyrics without a new recording. On GPUs under 50 GB VRAM, the compact SA3 Music / SA3 SFX models cap output duration at two minutes (`parrot_service.py:1037–1040`).
 - "Send the recording through the four stations" names four, but the Audio analysis column holds two models (CLAP and MuQ-MuLan), so there are five names on the page.
 - The Cyrillic line of 170 letters overflows the column's width; the translation under it is the readable part.
 - The 46-entry list is mentioned but not shown; a user cannot see which words the models could choose from.

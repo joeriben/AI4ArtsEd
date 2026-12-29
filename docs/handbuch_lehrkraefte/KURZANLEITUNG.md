@@ -1,6 +1,6 @@
 # ATELIER · Kurzanleitung (13 Seiten A4 quer)
 
-**Stand:** 20.12.2026 (`ATELIER 2.0.0-alpha.2`) · **Bezugswerk:** *ATELIER · Handbuch für Lehrkräfte* (V. 1.0 · 20.12.2026)  
+**Stand:** 29.12.2026 (`ATELIER 2.0.0`) · **Bezugswerk:** *ATELIER · Handbuch für Lehrkräfte* (V. 1.0 · 29.12.2026)  
 **Quelle:** Deterministisch generiert aus `docs/ssot/` durch `devserver/scripts/build_from_ssot.py`.
 
 ---
@@ -8,8 +8,8 @@
 ## Seite 1 · Deckblatt
 
 - **Dokumenttitel:** `Kurzanleitung`
-- **Stand:** `Stand 20.12.2026 · ATELIER 2.0.0-alpha.2`
-- **Bezugswerk:** `Handbuch für Lehrkräfte (V. 1.0 · 20.12.2026)`
+- **Stand:** `Stand 29.12.2026 · ATELIER 2.0.0`
+- **Bezugswerk:** `Handbuch für Lehrkräfte (V. 1.0 · 29.12.2026)`
 - **Inhalt:**
   - `I` · **Einstieg & Grundorientierung** · *Anmeldung, Kopfzeile, Hilfe, Favoriten · Projekt & Förderung* · `S. 2`
   - `1` · **Together** · *Planen, Begleiten und Dokumentieren* · `S. 3`
@@ -44,13 +44,13 @@ Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkenn
 ### Bedienung
 
 1. **Anmelden:** Kursleitungen melden sich unter **Kursleitung** mit Benutzername oder E-Mail-Adresse und Passwort an. Teilnehmende wählen **Platz** und geben ohne Namen den fünfstelligen Platz-Code ein, den die Kursleitung für das jeweilige Gerät ausgibt.
-2. **Bereich öffnen:** Über das Menü links in der Kopfzeile lässt sich zwischen Kurs, Platz und dem Modus **Eigene Nutzung** wechseln. Kursleitungen öffnen dort auch den **Bereich der Kursleitung** (Kurse, Codes, Termine). Mittig liegen das Haus-Symbol der Startseite sowie die Symbole für *Together*, *Challenge*, *Flow*, *Latent Lab* und *Canvas Workflow*.
-3. **Hilfe und Favoriten:** Über das blaue Maskensymbol rechts in der Kopfzeile öffnet sich die **Hilfe** zur aktuellen Seite (*Kurzanleitung*, *Dialog* sowie Zugang zum **Gesamtverzeichnis** und zu Kurzanleitung und Handbuch als PDF). Über das Stern-Symbol (**Merken**) auf Ergebniskarten werden Werke, Code-Elemente und Workflows unter **Meine** in der unteren Leiste **Favoriten** gesichert und in aktiven Kursen über **Im Kurs teilen** unter **Alle** freigegeben.
-4. **Werkzeuge und Status:** Rechts liegen die Werkzeuge **Hilfe** (Maskensymbol), **Einstellungen** (Zahnrad), Sprachwahl, Vorlesefunktion (**Diese Plattform sprechen lassen** / **Stimme ausschalten**), **Impressum** und **Datenschutz** (`§`) sowie **Hintergrundton** für die Oberflächenhelligkeit. Daneben stehen Warteschlange samt Wartezeit, Strom- und CO₂-Schätzung lokaler Modelle, Datenschutzstatus (**DS-GVO**, *Datenschutz-Grundverordnung*: Grün bei konformer Modellwahl, Gelb bei unbekanntem Anbieter oder im *Canvas Workflow*, Rot bei Warnung) sowie die Sicherheitsstufe: **KIDS** oder **YOUTH** (Grün), **ADULTS** (Gelb) und **RESEARCH** (Rot, autorisierte Forschung ohne Inhaltsfilter).
+2. **Bereich öffnen:** Über das Menü links in der Kopfzeile lässt sich zwischen Kurs, Platz und dem Modus **Eigene Nutzung** wechseln. Kursleitende können dort auch den **Bereich der Kursleitung** öffnen (Kurse, Codes, Termine, Einstellungen). Mittig liegen das Haus-Symbol der Startseite sowie die Symbole für *Together*, *Challenge*, *Flow*, *Latent Lab* und *Canvas Workflow*.
+3. **Hilfe und Favoriten:** Über das blaue Maskensymbol in der Kopfzeile öffnet sich die **Hilfe** zur aktuellen Seite (Beschreibung und Fragefeld). Das Fragezeichen rechts in der Kopfzeile öffnet die **Kurzanleitung**. Dort lassen sich Kurzanleitung und Handbuch auch als PDF öffnen. Über das Stern-Symbol (**Merken**) auf Ergebniskarten werden Werke, Code-Elemente und Workflows unter **Meine** in der unteren Leiste **Favoriten** gesichert und in aktiven Kursen über **Im Kurs teilen** unter **Alle** freigegeben.
+4. **Werkzeuge und Status:** Rechts liegen die Werkzeuge **Kurzanleitung** (Fragezeichen), **Einstellungen** (Zahnrad), Sprachwahl, Vorlesefunktion (**Diese Plattform sprechen lassen** / **Stimme ausschalten**), **Impressum** und **Datenschutz** (`§`) sowie **Hintergrundton** für die Oberflächenhelligkeit. Daneben stehen Warteschlange samt Wartezeit, Strom- und CO₂-Schätzung lokaler Modelle, Datenschutzstatus (**DS-GVO**, *Datenschutz-Grundverordnung*: Grün bei konformer Modellwahl, Gelb bei unbekanntem Anbieter oder im *Canvas Workflow*, Rot bei Warnung) sowie die Sicherheitsstufe: **KIDS** oder **YOUTH** (Grün), **ADULTS** (Gelb) und **RESEARCH** (Rot, autorisierte Forschung ohne Inhaltsfilter).
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Teil I · Einleitung** · **Hilfe** und **Gesamtverzeichnis**.
+*Handbuch* (V. 1.0, 29.12.2026), **Teil I · Einleitung** · **Hilfe**.
 
 ---
 
@@ -79,7 +79,7 @@ Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkenn
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 1 · Together (1.1–1.7)** · **Hilfe** und **Gesamtverzeichnis**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 1 · Together (1.1–1.7)** · **Hilfe**.
 
 ---
 
@@ -108,7 +108,7 @@ Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkenn
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 2 · Challenge (2.1–2.7)** · **Hilfe** und **Gesamtverzeichnis**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 2 · Challenge (2.1–2.7)** · **Hilfe**.
 
 ---
 
@@ -131,12 +131,12 @@ Das Verbundprojekt **AI4ArtsEd** (Teilprojekt Allgemeine Pädagogik, Förderkenn
 
 1. **In der *Aktivzone* anordnen:** Nur Elemente in der *Aktivzone* gehen in den Lauf ein. Bei leerer *Aktivzone* ist der Start gesperrt. Die *Aktivzone* wird an Griffpunkten verschoben und skaliert, Elemente werden an der Kopfleiste verschoben. Gezoomt wird per Mausrad oder `+`, `−`, `1:1`.
 2. **Material, Perspektive, Adapter:** Über das grüne Plus-Symbol werden **Text**, **Bild** (auch per Ziehen), **Skizze** oder PDF-**Dokument** (mit Textauszügen) angelegt. Über das gelbe Punktsymbol öffnet sich **Perspektive** für einzelne oder verkettete Regeln sowie unter **Du bestimmst!** für eigene Regeln (*Prompt-Interception*). Über das violette Netzsymbol werden *LoRA*-Adapter (*Low-Rank Adaptation*, Stil- oder Motiv-Zusatzdateien ohne erneutes Training des Basismodells, S. 12) gewählt.
-3. **Zielmedium und Start:** Über die Symbole oben links wird das Zielmedium gewählt (Bild, Video, Klang, 3D, Code oder Text für Bildbeschreibungen). Bei langem Halten öffnet sich die Modellliste (**auto**) oder am Text-Symbol die Wahl aus **Deutungsrahmen**. Über das Start-Dreieck wird gestartet, am Ladekreis durch Halten abgebrochen. Über **3D-Studio** am 3D-Symbol oder **Manuell bearbeiten** an 3D-Objekten, Bildern und Videos der *Aktivzone* lassen sich räumliche Szenen im Dialog und von Hand zusammenstellen, mit *Blender* rendern oder als `.blend`-Datei speichern (Kapitel 3.6).
+3. **Zielmedium und Start:** Über die Symbole oben links wird das Zielmedium gewählt (Bild, Video, Klang, 3D, Code oder Text für Bildbeschreibungen). Bei langem Halten öffnet sich die Modellliste (**auto**) oder am Text-Symbol die Wahl aus **Deutungsrahmen**. Steht neben dem Modellnamen ein kleiner Pfeil, lassen sich per Klick je nach Modell Seitenverhältnis, Auflösung oder Dauer wählen. Über das Start-Dreieck wird gestartet, am Ladekreis durch Halten abgebrochen. Über **3D-Studio** am 3D-Symbol lassen sich aus 3D-Objekten, Bildern und Videos der *Aktivzone* räumliche Szenen im Dialog und von Hand zusammenstellen, mit *Blender* rendern oder als `.blend`-Datei speichern (Kapitel 3.6).
 4. **Prüfen und sichern:** Per Klick werden Bilder, 3D-Objekte und Code vergrößert, per Doppelklick Audio und Video abgespielt. Bei langem Halten erscheint die Rückseite mit Promptstufen, Modell, **Herunterladen**, bei Bildern **Drucken** und **Bildanalyse** sowie (außer bei Textkarten) **Merken** und **Im Kurs teilen**. Über **Board leeren** (**Einstellungen der Fläche**) wird die Arbeitsfläche nach Rückfrage geräumt, gemerkte Werke bleiben auch bei optionaler 24-Stunden-Aufbewahrung.
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 3 · Flow (3.1–3.9)** · **Hilfe** und **Gesamtverzeichnis**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 3 · Flow (3.1–3.9)** · **Hilfe**.
 
 ---
 
@@ -160,11 +160,11 @@ Das *Latent Lab* macht sonst verdeckte interne Abläufe und Bedingungen generati
 1. **Überblickskarte:** Die Überblickskarte ist eine interaktive Erkundungsfläche. Beim Überfahren werden passende Einträge in der linken Menüleiste hervorgehoben. Per Klick auf eine Kachel öffnet sich eine vergrößerte Detailansicht dieses Modellschritts mit direktem Zugang zu den jeweiligen Instrumenten.
 2. **Gemeinsamen Aufbau nutzen:** Die meisten Instrumente sind zweispaltig gegliedert: Links liegen Eingaben, Modellwahl und Regler, rechts Vergleichsraster, Textspalten, Diagramm oder Audioplayer. Die linke Spalte lässt sich über ihren Pfeil einklappen. Über die kleinen Symbole in der oberen rechten Ecke der Promptfelder lassen sich Texte kopieren, einfügen, übersetzen, löschen oder mit einer Perspektive versehen.
 3. **Starten und vergleichen:** Bei den meisten Instrumenten wird der Lauf über das Start-Dreieck oben ausgelöst. Während der Berechnung erscheint an derselben Stelle ein Ladekreis mit Stopp-Quadrat und Fortschrittsanzeige. Ein erneuter Klick bricht den Lauf ab.
-4. **Sichern und einordnen:** In ausgewählten Bild- und Klanginstrumenten werden die Läufe in einer eigenen Leiste (**Läufe**) unterhalb der Spalten für Bedienung und Output zwischengespeichert (bspw. zu Vergleichszwecken). Dauerhaft gesichert wird über **Merken** oder **Im Kurs teilen** in der Leiste **Favoriten**. Nach dem Lauf erscheint am Maskensymbol oben rechts auf den meisten Vergleichsseiten eine **Interpretationshilfe**.
+4. **Sichern und einordnen:** In ausgewählten Bild- und Klanginstrumenten werden die Läufe in einer eigenen Leiste (**Läufe**) unterhalb der Spalten für Bedienung und Output zwischengespeichert (bspw. zu Vergleichszwecken). Dauerhaft gesichert wird über **Merken** oder **Im Kurs teilen** in der Leiste **Favoriten**. Nach dem Lauf erscheint auf den meisten Vergleichsseiten bei der **Hilfe** die Schaltfläche **Interpretationshilfe**.
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Hilfe** und **Gesamtverzeichnis**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Hilfe**.
 
 ---
 
@@ -203,7 +203,7 @@ Die Instrumente dieser Gruppe dienen der Erkundung der KI-Modellen eintrainierte
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 4.2** · **Hilfe** und **Interpretationshilfe**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 4.2** · **Hilfe** und **Interpretationshilfe**.
 
 ---
 
@@ -240,7 +240,7 @@ Die Instrumente dieser Gruppe machen interne Verarbeitungslogiken bildgenerieren
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 4.3** · **Hilfe** und **Interpretationshilfe**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 4.3** · **Hilfe** und **Interpretationshilfe**.
 
 ---
 
@@ -275,7 +275,7 @@ Die Instrumente dieser Gruppe machen sichtbar, wie Sprachmodelle und Text-Encode
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 4.4** · **Hilfe** und **Interpretationshilfe**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 4.4** · **Hilfe** und **Interpretationshilfe**.
 
 ---
 
@@ -309,7 +309,7 @@ Die Instrumente dieser Gruppe eröffnen experimentelle Übergänge zwischen Text
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 4.5** · **Hilfe** und **Interpretationshilfe**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 4.5** · **Hilfe** und **Interpretationshilfe**.
 
 ---
 
@@ -343,7 +343,7 @@ Bei einer *Prompt-Interception* (bei deutscher Spracheinstellung als **Perspekti
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 4.6** · **Hilfe** und **Interpretationshilfe**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 4.6** · **Hilfe** und **Interpretationshilfe**.
 
 ---
 
@@ -376,7 +376,7 @@ Mit *LoRA* (*Low-Rank Adaptation*) wird *Stable Diffusion 3.5 Large* auf Grundla
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 4.7** · **Hilfe** und im *LoRA Explorer* **Interpretationshilfe**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 4.7** · **Hilfe** und im *LoRA Explorer* **Interpretationshilfe**.
 
 ---
 
@@ -404,4 +404,4 @@ Mit *LoRA* (*Low-Rank Adaptation*) wird *Stable Diffusion 3.5 Large* auf Grundla
 
 ### Vertiefung
 
-*Handbuch* (V. 1.0, 20.12.2026), **Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Hilfe** und **Gesamtverzeichnis**.
+*Handbuch* (V. 1.0, 29.12.2026), **Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Hilfe**.

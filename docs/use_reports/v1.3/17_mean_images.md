@@ -45,13 +45,12 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 - The noise picture with the "100 %" bar during the run looks like a result; it is replaced only when the whole row is done.
 - The Help text says that a language model writes the rewordings; which one is not named anywhere; the variants appear in a collapsible below the fold.
 - The counter says 9, the cells show 10 thumbnails.
-- The seed in Advanced settings (424242) is not the seed the run used (982146524, in the lightbox).
 - "Relief" is named in the Help text; no sentence says what it computes.
 - The slider goes to 50 with no estimate of what a run of that size means.
 
 ## 6. What the help text should tell a user
 
-The Help panel's own text, which opens on arrival, is quoted in 1: it says that the instrument generates many images from one prompt and averages them per model, which two means are computed (English variants of the prompt on one seed, the first being the English version of the prompt and the further ones written by a language model; the English version of the prompt on random seeds), that the models are selectable one row each, what the view switch shows, that the SD 3.5 means are taken before the decoder and the other models' pixel by pixel, and what the method is applied for. It should add: the Mean view is preselected, so the contact sheet stands behind it; the noise picture with the 100 % bar during the run is replaced when the whole row is done; the counter said 9 for ten thumbnails, which fits one picture shared by both cells; the seed the run used stands in the lightbox, not in Advanced settings; click a cell to see the prompt, the seed and the variants. What survives the average is what the model drew in every picture; what vanishes is what it placed differently each time. The help should also say what the mean is as a picture: with the seed fixed a ghosted multiple exposure in which house, chimney, fence posts and cows stay legible; with the prompt fixed a blur that keeps only what every picture had; and the relief a grey drawing of the lines that recur. It is a picture to be looked at and judged, and the note says what it is called: ‘a rendition of correlated averages’. The heart in the lightbox keeps the run in the favourites bar, from where it opens again in this instrument.
+The Help panel's own text, which opens on arrival, is quoted in 1: it says that the instrument generates many images from one prompt and averages them per model, which two means are computed (English variants of the prompt on one seed, the first being the English version of the prompt and the further ones written by a language model; the English version of the prompt on random seeds), that the models are selectable one row each, what the view switch shows, that the SD 3.5 means are taken before the decoder and the other models' pixel by pixel, and what the method is applied for. It should add: the Mean view is preselected, so the contact sheet stands behind it; the noise picture with the 100 % bar during the run is replaced when the whole row is done; the counter said 9 for ten thumbnails, which fits one picture shared by both cells; click a cell to see the prompt, the seed and the variants. What survives the average is what the model drew in every picture; what vanishes is what it placed differently each time. The help should also say what the mean is as a picture: with the seed fixed a ghosted multiple exposure in which house, chimney, fence posts and cows stay legible; with the prompt fixed a blur that keeps only what every picture had; and the relief a grey drawing of the lines that recur. It is a picture to be looked at and judged, and the note says what it is called: ‘a rendition of correlated averages’. The star on each cell places the cell in the favourites bar, from where it opens again in this instrument.
 
 ## 7. Use possibilities, action-oriented
 
@@ -61,7 +60,7 @@ The Help panel's own text, which opens on arrival, is quoted in 1: it says that 
 - Run the surface's second example, "the street where I live, in the morning, with an animal", with ten per cell on two models and hold the two means against your own street.
 - Run a word with no picture in it ("friendship", "loneliness") and read the mean as the one cliché the model falls into for it.
 - Run a profession ("a nurse at work") with ten per cell and read the mean as the model's average person for that word.
-- Keep a run with the heart and come back to it; a mean is a picture of a model at a date, and a second run months later is a comparison.
+- Keep a run with the star and come back to it; a mean is a picture of a model at a date, and a second run months later is a comparison.
 
 ## 8. Teaching scenarios
 

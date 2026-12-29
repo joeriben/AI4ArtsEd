@@ -43,7 +43,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 ## 5. Where a newcomer stumbles
 
 - Five strategies preselected: the first press would compute 15 pictures; the number stands only in the button's tooltip.
-- X, Y, Z and the formula block are the language of a parameter sweep; since 2026-11-08 the note box names each axis as a parameter of the run and the marks composition, semantics and detail as an orientation by noise level, and the Help text names the moment in the denoising at which the fusion acts as the subject of the page.
+- X, Y, Z and the formula block are the language of a parameter sweep; the note under "Research References" names each axis as a parameter of the run and the marks composition, semantics and detail as an orientation by noise level, and the Help text names the moment in the denoising at which the fusion acts as the subject of the page.
 - α stands in Advanced settings as a number (20); with the formula on the screen a user can compute that Centered Fade with α=20 sets w_C to −19 and w_T5 to 20, but nothing says what α means here or how it relates to the slider of the Encoder Fusion surface.
 - The T5 field stands under "T5 expand" (surface of 2026-11-21), and the hint under the prompt speaks of "Your Story", a perspective that the prompt field's own "Choose Perspective" button offers on this surface.
 - "Each cell is recorded to the research store (purpose: workbench)": a user does not know what the store is or who reads it.

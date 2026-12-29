@@ -33,10 +33,9 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 ## 5. Where a newcomer stumbles
 
-- "A − B + C = ?" was the only explanation on 2026-11-02; since the revisions of 2026-11-07 and 2026-11-08 the note box above the references and the Help text explain the calculation.
-- The note box and the Help text now say that the reference is A alone and that the result shares its seed (revisions of 2026-11-07 and 2026-11-08).
+- "A − B + C = ?" was the only explanation on 2026-11-02; since the revisions of 2026-11-07 and 2026-11-08 the note under "Research References" and the Help text explain the calculation.
+- The note under "Research References" and the Help text say that the reference is A alone and that the result shares its seed (revisions of 2026-11-07 and 2026-11-08).
 - The scales sit in Advanced settings; since 2026-11-08 the Help text says that at a larger "Addition scale" the style of the result picture can come away from the reference picture.
-- The example triples are long sentences; the classic word triple is not among them.
 - No progress display while a computation runs.
 
 ## 6. What the help text should tell a user

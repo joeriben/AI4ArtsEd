@@ -10,6 +10,14 @@ Commit-Historie nachweisbar.
 
 ## [Unreleased]
 
+### Geändert
+
+- Handbuch, Kurzanleitung und Hilfewissen auf dem Stand von v2.0.0 (29.12.): 25 offene Arbeitsaufträge sind eingearbeitet, 55 Abbildungen neu aufgenommen. Alle Ausgaben nennen „ATELIER 2.0.0“; `package.json` trägt dieselbe Bezeichnung (UCD-1006, UCD-841).
+
+### Entfernt
+
+- Seiten „Über“, „Prinzipien“, „Praxiseinsatz“ und „Neuigkeiten“ (29.12.): Das Menü § enthält Impressum, Datenschutzerklärung und nach der Anmeldung die Lizenz (UCD-1006).
+
 ## [v2.0.0] — 2026-12-28
 
 ### Geändert

@@ -1,6 +1,6 @@
 {
   "schema": "atelier.ssot_places_ui.v1",
-  "version": "2026-12-20",
+  "version": "2026-12-29",
   "register": [
     {
       "chapter_key": "I",
@@ -58,7 +58,7 @@
     "figure": {
       "file": "00_startseite.webp",
       "source": "abbildungen/00_startseite.png",
-      "source_sha": "d4345c25bd5552c8",
+      "source_sha": "c412785259736a20",
       "alt": {
         "de": "Startseite von ATELIER im Modus Eigene Nutzung",
         "en": "ATELIER start page in Own Use mode"
@@ -101,8 +101,8 @@
           "en": "Work area selection"
         },
         "text": {
-          "de": "Über das Menü links in der Kopfzeile lässt sich zwischen Kurs, Platz und dem Modus **Eigene Nutzung** wechseln. Kursleitungen öffnen dort auch den **Bereich der Kursleitung** (Kurse, Codes, Termine). Mittig liegen das Haus-Symbol {{icon:home}} der Startseite sowie die Symbole für *Together* {{icon:nav_together}}, *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}}, *Latent Lab* {{icon:nav_lab}} und *Canvas Workflow* {{icon:nav_canvas}}.",
-          "en": "Through the menu on the left of the header, the active context can be switched between a course, a seat, and **Own Use** mode. Course leaders also open the **Course Leader Area** there (courses, codes, dates). At the center sit the home icon {{icon:home}} for the start page and the icons for *Together* {{icon:nav_together}}, *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}}, *Latent Lab* {{icon:nav_lab}}, and *Canvas Workflow* {{icon:nav_canvas}}."
+          "de": "Über das Menü links in der Kopfzeile lässt sich zwischen Kurs, Platz und dem Modus **Eigene Nutzung** wechseln. Kursleitende können dort auch den **Bereich der Kursleitung** öffnen (Kurse, Codes, Termine, Einstellungen). Mittig liegen das Haus-Symbol {{icon:home}} der Startseite sowie die Symbole für *Together* {{icon:nav_together}}, *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}}, *Latent Lab* {{icon:nav_lab}} und *Canvas Workflow* {{icon:nav_canvas}}.",
+          "en": "Through the menu on the left of the header, the active context can be switched between a course, a seat, and **Own Use** mode. Course leaders can also open the **Course leader area** there (courses, codes, dates, settings). At the center sit the home icon {{icon:home}} for the start page and the icons for *Together* {{icon:nav_together}}, *Challenge* {{icon:nav_challenge}}, *Flow* {{icon:nav_flow}}, *Latent Lab* {{icon:nav_lab}}, and *Canvas Workflow* {{icon:nav_canvas}}."
         }
       },
       {
@@ -111,8 +111,8 @@
           "en": "Help and Favorites"
         },
         "text": {
-          "de": "Über das blaue Maskensymbol {{icon:help_mask}} rechts in der Kopfzeile öffnet sich die **Hilfe** zur aktuellen Seite (*Kurzanleitung*, *Dialog* sowie Zugang zum **Gesamtverzeichnis** und zu Kurzanleitung und Handbuch als PDF). Über das Stern-Symbol {{icon:star}} (**Merken**) auf Ergebniskarten werden Werke, Code-Elemente und Workflows unter **Meine** in der unteren Leiste **Favoriten** gesichert und in aktiven Kursen über **Im Kurs teilen** {{icon:share}} unter **Alle** freigegeben.",
-          "en": "Clicking the blue mask icon {{icon:help_mask}} on the right of the header opens **Help** for the current page (*Quick guide*, *Dialogue*, and access to the **Directory** and the Quick Guide and Handbook PDFs). Through the star icon {{icon:star}} (**Keep**) on result cards, works, code elements, and workflows are saved under **Mine** in the bottom **Favorites** bar and shared in active courses under **All** via **Share with course** {{icon:share}}."
+          "de": "Über das blaue Maskensymbol {{icon:help_mask}} in der Kopfzeile öffnet sich die **Hilfe** zur aktuellen Seite (Beschreibung und Fragefeld). Das Fragezeichen rechts in der Kopfzeile öffnet die **Kurzanleitung**. Dort lassen sich Kurzanleitung und Handbuch auch als PDF öffnen. Über das Stern-Symbol {{icon:star}} (**Merken**) auf Ergebniskarten werden Werke, Code-Elemente und Workflows unter **Meine** in der unteren Leiste **Favoriten** gesichert und in aktiven Kursen über **Im Kurs teilen** {{icon:share}} unter **Alle** freigegeben.",
+          "en": "Clicking the blue mask icon {{icon:help_mask}} in the header opens **Help** for the current page (description and question field). The question mark on the right of the header opens the **Quick guide**. The Quick guide and Handbook can also be opened there as PDFs. Through the star icon {{icon:star}} (**Keep**) on result cards, works, code elements, and workflows are saved under **Mine** in the bottom **Favorites** bar and shared in active courses under **All** via **Share with course** {{icon:share}}."
         }
       },
       {
@@ -121,14 +121,14 @@
           "en": "Tools and status"
         },
         "text": {
-          "de": "Rechts liegen die Werkzeuge **Hilfe** (Maskensymbol {{icon:help_mask}}), **Einstellungen** (Zahnrad {{icon:settings_gear}}), Sprachwahl, Vorlesefunktion (**Diese Plattform sprechen lassen** / **Stimme ausschalten** {{icon:voice}}), **Impressum** und **Datenschutz** (`§`) sowie **Hintergrundton** {{icon:bg_swatch}} für die Oberflächenhelligkeit. Daneben stehen Warteschlange samt Wartezeit, Strom- und CO₂-Schätzung lokaler Modelle, Datenschutzstatus (**DS-GVO**, *Datenschutz-Grundverordnung*: Grün bei konformer Modellwahl, Gelb bei unbekanntem Anbieter oder im *Canvas Workflow*, Rot bei Warnung) sowie die Sicherheitsstufe: **KIDS** oder **YOUTH** (Grün), **ADULTS** (Gelb) und **RESEARCH** (Rot, autorisierte Forschung ohne Inhaltsfilter).",
-          "en": "On the right sit **Help** (mask icon {{icon:help_mask}}), **Settings** (gear {{icon:settings_gear}}), language selection, read-aloud (**Let this platform speak** / **Turn voice off** {{icon:voice}}), **Legal Notice** and **Privacy** (`§`), and **Background Tone** {{icon:bg_swatch}} for interface brightness. Beside them appear the queue with wait time, power and CO₂ estimate for local models, privacy status (**GDPR**, *General Data Protection Regulation*: green for compliant model choices, yellow for an unknown provider or in *Canvas Workflow*, red for a warning), and the safety level: **KIDS** or **YOUTH** (green), **ADULTS** (yellow), and **RESEARCH** (red, authorized research without content filters)."
+          "de": "Rechts liegen die Werkzeuge **Kurzanleitung** (Fragezeichen), **Einstellungen** (Zahnrad {{icon:settings_gear}}), Sprachwahl, Vorlesefunktion (**Diese Plattform sprechen lassen** / **Stimme ausschalten** {{icon:voice}}), **Impressum** und **Datenschutz** (`§`) sowie **Hintergrundton** {{icon:bg_swatch}} für die Oberflächenhelligkeit. Daneben stehen Warteschlange samt Wartezeit, Strom- und CO₂-Schätzung lokaler Modelle, Datenschutzstatus (**DS-GVO**, *Datenschutz-Grundverordnung*: Grün bei konformer Modellwahl, Gelb bei unbekanntem Anbieter oder im *Canvas Workflow*, Rot bei Warnung) sowie die Sicherheitsstufe: **KIDS** oder **YOUTH** (Grün), **ADULTS** (Gelb) und **RESEARCH** (Rot, autorisierte Forschung ohne Inhaltsfilter).",
+          "en": "On the right sit **Quick guide** (question mark), **Settings** (gear {{icon:settings_gear}}), language selection, read-aloud (**Let this platform speak** / **Turn voice off** {{icon:voice}}), **Legal Notice** and **Privacy** (`§`), and **Background Tone** {{icon:bg_swatch}} for interface brightness. Beside them appear the queue with wait time, power and CO₂ estimate for local models, privacy status (**GDPR**, *General Data Protection Regulation*: green for compliant model choices, yellow for an unknown provider or in *Canvas Workflow*, red for a warning), and the safety level: **KIDS** or **YOUTH** (green), **ADULTS** (yellow), and **RESEARCH** (red, authorized research without content filters)."
         }
       }
     ],
     "further_reading": {
-      "de": "**Teil I · Einleitung** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
-      "en": "**Part I · Introduction** · **Help** {{icon:help_mask}} and **Directory**."
+      "de": "**Teil I · Einleitung** · **Hilfe** {{icon:help_mask}}.",
+      "en": "**Part I · Introduction** · **Help** {{icon:help_mask}}."
     },
     "route": "/",
     "project_context": {
@@ -154,7 +154,7 @@
       "figure": {
         "file": "02_together_arbeitsflaeche.webp",
         "source": "abbildungen/02_together_arbeitsflaeche.png",
-        "source_sha": "ef12d2bd3b649f6e",
+        "source_sha": "7a09c95a3a0b0af3",
         "alt": {
           "de": "Arbeitsfläche von Together mit Eigenem Regal, Mittelfläche und Agent-Regal",
           "en": "Together workspace with Own Shelf, center surface, and Agent Shelf"
@@ -233,8 +233,8 @@
         }
       ],
       "further_reading": {
-        "de": "**Kapitel 1 · Together (1.1–1.7)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
-        "en": "**Chapter 1 · Together (1.1–1.7)** · **Help** {{icon:help_mask}} and **Directory**."
+        "de": "**Kapitel 1 · Together (1.1–1.7)** · **Hilfe** {{icon:help_mask}}.",
+        "en": "**Chapter 1 · Together (1.1–1.7)** · **Help** {{icon:help_mask}}."
       },
       "number": "02",
       "id": "together",
@@ -260,7 +260,7 @@
       "figure": {
         "file": "03_contesting_medien.webp",
         "source": "abbildungen/03_contesting_medien.jpg",
-        "source_sha": "8ed496792f20d82b",
+        "source_sha": "28316903998ee985",
         "alt": {
           "de": "Gesprächsraum Challenge mit kritischer Rückfrage und erzeugter Bildkarte",
           "en": "Challenge space with critical follow-up question and generated image card"
@@ -339,8 +339,8 @@
         }
       ],
       "further_reading": {
-        "de": "**Kapitel 2 · Challenge (2.1–2.7)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
-        "en": "**Chapter 2 · Challenge (2.1–2.7)** · **Help** {{icon:help_mask}} and **Directory**."
+        "de": "**Kapitel 2 · Challenge (2.1–2.7)** · **Hilfe** {{icon:help_mask}}.",
+        "en": "**Chapter 2 · Challenge (2.1–2.7)** · **Help** {{icon:help_mask}}."
       },
       "number": "03",
       "id": "contesting",
@@ -368,7 +368,7 @@
       "figure": {
         "file": "01_flow_kurzanleitung_4k.webp",
         "source": "abbildungen/01_flow_kurzanleitung_4k.png",
-        "source_sha": "c10903cc4c3f1a05",
+        "source_sha": "050267e81339abf1",
         "alt": {
           "de": "Arbeitsfläche Flow mit Aktivzone, Perspektive Eine Welt, Ausgangsbild und umgeschriebenem Prompt",
           "en": "Flow workspace with active zone, One World perspective, initial image, and rewritten prompt"
@@ -421,8 +421,8 @@
             "en": "Target medium and start"
           },
           "text": {
-            "de": "Über die Symbole oben links wird das Zielmedium gewählt (Bild {{icon:medium_image}}, Video {{icon:medium_video}}, Klang {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, Code {{icon:medium_code}} oder Text {{icon:medium_text}} für Bildbeschreibungen). Bei langem Halten öffnet sich die Modellliste (**auto**) oder am Text-Symbol {{icon:medium_text}} die Wahl aus **Deutungsrahmen**. Über das Start-Dreieck {{icon:play_triangle}} wird gestartet, am Ladekreis durch Halten abgebrochen. Über **3D-Studio** am 3D-Symbol {{icon:medium_object3d}} oder **Manuell bearbeiten** an 3D-Objekten, Bildern und Videos der *Aktivzone* lassen sich räumliche Szenen im Dialog und von Hand zusammenstellen, mit *Blender* rendern oder als `.blend`-Datei speichern (Kapitel 3.6).",
-            "en": "The target medium is selected via the icons at the top left (image {{icon:medium_image}}, video {{icon:medium_video}}, sound {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, code {{icon:medium_code}}, or text {{icon:medium_text}} for image descriptions). Pressing and holding opens the model list (**auto**) or, on the text icon {{icon:medium_text}}, the **Reading Frames** chooser. Runs are started via the start triangle {{icon:play_triangle}} and canceled by pressing and holding the loading circle. Via **3D studio** on the 3D icon {{icon:medium_object3d}} or **Edit by hand** on 3D objects, images, and videos in the *active zone*, spatial scenes can be assembled in dialogue and by hand, rendered with *Blender*, or saved as a `.blend` file (Chapter 3.6)."
+            "de": "Über die Symbole oben links wird das Zielmedium gewählt (Bild {{icon:medium_image}}, Video {{icon:medium_video}}, Klang {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, Code {{icon:medium_code}} oder Text {{icon:medium_text}} für Bildbeschreibungen). Bei langem Halten öffnet sich die Modellliste (**auto**) oder am Text-Symbol {{icon:medium_text}} die Wahl aus **Deutungsrahmen**. Steht neben dem Modellnamen ein kleiner Pfeil, lassen sich per Klick je nach Modell Seitenverhältnis, Auflösung oder Dauer wählen. Über das Start-Dreieck {{icon:play_triangle}} wird gestartet, am Ladekreis durch Halten abgebrochen. Über **3D-Studio** am 3D-Symbol {{icon:medium_object3d}} lassen sich aus 3D-Objekten, Bildern und Videos der *Aktivzone* räumliche Szenen im Dialog und von Hand zusammenstellen, mit *Blender* rendern oder als `.blend`-Datei speichern (Kapitel 3.6).",
+            "en": "The target medium is selected via the icons at the top left (image {{icon:medium_image}}, video {{icon:medium_video}}, sound {{icon:medium_sound}}, 3D {{icon:medium_object3d}}, code {{icon:medium_code}}, or text {{icon:medium_text}} for image descriptions). Pressing and holding opens the model list (**auto**) or, on the text icon {{icon:medium_text}}, the **Reading Frames** chooser. If a small arrow appears next to the model name, aspect ratio, resolution, or duration can be selected by clicking it, depending on the model. Runs are started via the start triangle {{icon:play_triangle}} and canceled by pressing and holding the loading circle. Via **3D studio** on the 3D icon {{icon:medium_object3d}}, spatial scenes can be assembled in dialogue and by hand from 3D objects, images, and videos in the *active zone*, rendered with *Blender*, or saved as a `.blend` file (Chapter 3.6)."
           }
         },
         {
@@ -437,8 +437,8 @@
         }
       ],
       "further_reading": {
-        "de": "**Kapitel 3 · Flow (3.1–3.9)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
-        "en": "**Chapter 3 · Flow (3.1–3.9)** · **Help** {{icon:help_mask}} and **Directory**."
+        "de": "**Kapitel 3 · Flow (3.1–3.9)** · **Hilfe** {{icon:help_mask}}.",
+        "en": "**Chapter 3 · Flow (3.1–3.9)** · **Help** {{icon:help_mask}}."
       },
       "number": "01",
       "id": "flow",
@@ -466,7 +466,7 @@
       "figure": {
         "file": "05_ueberblick_karte.webp",
         "source": "abbildungen/05_ueberblick_karte.png",
-        "source_sha": "626a216bb179034e",
+        "source_sha": "5f90685f3f8258c9",
         "alt": {
           "de": "Seite Überblick des Latent Lab mit linker Seitenleiste und zwölf Kacheln der Überblickskarte",
           "en": "Latent Lab Overview page with left sidebar and twelve overview map tiles"
@@ -529,14 +529,14 @@
             "en": "Keep and contextualize"
           },
           "text": {
-            "de": "In ausgewählten Bild- und Klanginstrumenten werden die Läufe in einer eigenen Leiste (**Läufe**) unterhalb der Spalten für Bedienung und Output zwischengespeichert (bspw. zu Vergleichszwecken). Dauerhaft gesichert wird über **Merken** {{icon:star}} oder **Im Kurs teilen** {{icon:share}} in der Leiste **Favoriten**. Nach dem Lauf erscheint am Maskensymbol {{icon:help_mask}} oben rechts auf den meisten Vergleichsseiten eine **Interpretationshilfe**.",
-            "en": "In selected image and audio instruments, runs are temporarily collected in a dedicated **Runs** bar beneath the control and output columns (for example for comparison). Results are saved permanently into **Favorites** via **Keep** {{icon:star}} or **Share with course** {{icon:share}}. After a run, **Interpretation Help** appears at the mask icon {{icon:help_mask}} at the upper right on most comparison pages."
+            "de": "In ausgewählten Bild- und Klanginstrumenten werden die Läufe in einer eigenen Leiste (**Läufe**) unterhalb der Spalten für Bedienung und Output zwischengespeichert (bspw. zu Vergleichszwecken). Dauerhaft gesichert wird über **Merken** {{icon:star}} oder **Im Kurs teilen** {{icon:share}} in der Leiste **Favoriten**. Nach dem Lauf erscheint auf den meisten Vergleichsseiten bei der **Hilfe** {{icon:help_mask}} die Schaltfläche **Interpretationshilfe**.",
+            "en": "In selected image and audio instruments, runs are temporarily collected in a dedicated **Runs** bar beneath the control and output columns (for example for comparison). Results are saved permanently into **Favorites** via **Keep** {{icon:star}} or **Share with course** {{icon:share}}. After a run, the button **Interpretation Help** appears next to **Help** {{icon:help_mask}} on most comparison pages."
           }
         }
       ],
       "further_reading": {
-        "de": "**Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
-        "en": "**Chapter 4.1 · Structure of the Latent Lab and the “Overview” page** · **Help** {{icon:help_mask}} and **Directory**."
+        "de": "**Kapitel 4.1 · Aufbau des Latent Lab und Seite „Überblick“** · **Hilfe** {{icon:help_mask}}.",
+        "en": "**Chapter 4.1 · Structure of the Latent Lab and the “Overview” page** · **Help** {{icon:help_mask}}."
       },
       "number": "05",
       "id": "ueberblick",
@@ -566,7 +566,7 @@
       "figure": {
         "file": "04_canvas_kurzanleitung_4k.webp",
         "source": "abbildungen/04_canvas_kurzanleitung_4k.png",
-        "source_sha": "69a7698fb76adfa1",
+        "source_sha": "663529ccddb95d28",
         "alt": {
           "de": "Canvas Workflow Prüfschleife gegen Klischees mit Modulpalette, roter Rückkanalleitung und Ausgaben-Schublade",
           "en": "Canvas Workflow feedback loop against clichés with module palette, red feedback wire, and Outputs drawer"
@@ -635,8 +635,8 @@
         }
       ],
       "further_reading": {
-        "de": "**Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Hilfe** {{icon:help_mask}} und **Gesamtverzeichnis**.",
-        "en": "**Chapter 5 · Canvas Workflow (5.1–5.8)** · **Help** {{icon:help_mask}} and **Directory**."
+        "de": "**Kapitel 5 · Canvas Workflow (5.1–5.8)** · **Hilfe** {{icon:help_mask}}.",
+        "en": "**Chapter 5 · Canvas Workflow (5.1–5.8)** · **Help** {{icon:help_mask}}."
       },
       "number": "04",
       "id": "canvas",
@@ -664,7 +664,7 @@
       "figure": {
         "file": "07_stereotypen_analyse.webp",
         "source": "abbildungen/07_stereotypen_analyse.jpg",
-        "source_sha": "a992daa90f69321a",
+        "source_sha": "088a0a0b67d272e0",
         "alt": {
           "de": "Stereotypen-Analyse über SDXL, SD 3.5 Large und Flux 2",
           "en": "Stereotype Analysis across SDXL, SD 3.5 Large, and Flux 2"
@@ -763,7 +763,7 @@
       "figure": {
         "file": "22_composable_diffusion.webp",
         "source": "abbildungen/22_composable_diffusion.jpg",
-        "source_sha": "4c91e9fee0edee16",
+        "source_sha": "f8b10e131a964548",
         "alt": {
           "de": "Composable Diffusion mit zwei gewichteten Textprompts und kombiniertem Ergebnisbild",
           "en": "Composable Diffusion with two weighted text prompts and combined output image"
@@ -851,7 +851,7 @@
       "figure": {
         "file": "27_tokenizer.webp",
         "source": "abbildungen/27_tokenizer.png",
-        "source_sha": "01a45a0f3597d8fa",
+        "source_sha": "8f2d0f562cf75275",
         "alt": {
           "de": "Tokenizer am Bild-Encoder CLIP mit farbigen Wortstücken und Sprachvergleich",
           "en": "Tokenizer for the CLIP image encoder with colored word pieces and language comparison"
@@ -946,7 +946,7 @@
       "figure": {
         "file": "28_latent_audio_synth.webp",
         "source": "abbildungen/28_latent_audio_synth.png",
-        "source_sha": "f923ce7ecf682f04",
+        "source_sha": "aabf6ad0d73e3b73",
         "alt": {
           "de": "Latent Audio Synth mit Klang-Prompts, Vektorreglern und Looper / Sequenzer",
           "en": "Latent Audio Synth with sound prompts, vector controls, and Looper / Sequencer"
@@ -1031,7 +1031,7 @@
       "figure": {
         "file": "15_aesthetische_pole.webp",
         "source": "abbildungen/15_aesthetische_pole.jpg",
-        "source_sha": "50e0ac156c330102",
+        "source_sha": "a2c7607d26703251",
         "alt": {
           "de": "Ästhetische Pole mit Schnellwahlen zwischen best und worst sowie Vergleichsreihe",
           "en": "Aesthetic Poles with quick presets between best and worst and comparison grid"
@@ -1125,7 +1125,7 @@
       "figure": {
         "file": "33_lora_explorer.webp",
         "source": "abbildungen/33_lora_explorer.jpg",
-        "source_sha": "01538c87fbab5fe1",
+        "source_sha": "6834e1535c8e08fb",
         "alt": {
           "de": "LoRA Explorer im Vergleich zwischen Basismodell und Adapter solarization",
           "en": "LoRA Explorer comparing base model and solarization adapter"

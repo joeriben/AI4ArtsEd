@@ -46,7 +46,7 @@ Not measurable. A workshop replay backend on the same machine, running since 202
 
 - Four pictures per motif, as the Help text says; the total stands in the header only after pressing.
 - For pre-installed adapters without a training dataset folder (such as `solarization` on 2026-11-03) or projects whose training images were deleted via GDPR delete, switching the adapter chip leaves the previous trigger words in place because `project_trigger` reads `""` (`training_service.py:1192–1195, 1280–1290`); for projects with an intact training folder, clicking the chip updates the trigger automatically (`lora_reach.vue:417–427`). After GDPR deletion the trigger also disappears from the Example prompts list and must be typed by hand.
-- The four row names ("Model · no trigger …") are explained row by row in the Help text; the note on the page explains the trigger, not the rows.
+- The four row names ("Model · no trigger …") are explained row by row in the Help text; the note under "Research References" explains the trigger, not the rows.
 - One cell failed with "Service not reachable." and the run was reported complete; nothing offers to recompute the cell.
 - The near-identical adapter rows look like a mistake until the sentence about drift, in the Help text or in the note, is read.
 

@@ -113,10 +113,11 @@ operation:
       the audio player appears on the right with a download button. All session runs are also available at
       the bottom in the **Runs** bar (with a favorite star).
   en_help_guidance_md: Give a picture, a short text, or both; the model generates up to eight seconds of sound
-    that fits what it sees and reads, and the player shows the clip with the picture and the settings. The
-    seed is fixed unless "Random variation" is on, so two runs with the same inputs give the same clip, and
-    a run with and without the picture can be compared for what the picture adds. The model was built for sound
-    to video and here receives a still picture, so what it hears in a picture is a still frame's worth.
+    that fits what it sees and reads, and the player shows the clip with the picture and the settings. If something
+    is changed, the next run keeps the seed; an unchanged second run draws a new one unless "Manual seed setting"
+    is checked. Therefore, a run with and without the picture can be compared for what the picture adds. The
+    model was built for sound to video and here receives a still picture, so what it hears in a picture is
+    a still frame's worth.
   en_use_possibilities:
   - One picture, no prompt; the same picture with a prompt that contradicts it (a quiet lake with "thunder");
     listen for which wins.

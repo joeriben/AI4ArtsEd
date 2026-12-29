@@ -189,6 +189,18 @@ const { t, locale } = useI18n()
 </script>
 
 <style scoped>
+.contact-box {
+  padding: 1.25rem;
+  background: rgba(76, 175, 80, 0.1);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.contact-box p {
+  margin: 0 0 0.5rem 0;
+  color: rgba(255, 255, 255, 0.8);
+}
+
 .license-title {
   color: #ffffff;
   font-size: 1.2rem;

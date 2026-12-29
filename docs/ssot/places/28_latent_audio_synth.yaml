@@ -123,10 +123,10 @@ operation:
     label: Wichtige Bedienung
     text: 'Links liegen **Prompt A (Basis)** und **Prompt B (Optional, für Interpolation)** *(beim Öffnen mit
       den englischen Beispielen „a steady clean saw wave, c3“ und „glass breaking“ bei `α = −0,17` vorbelegt,
-      und auf Prompt A lässt sich auch ein Bild ziehen)*. Über drei Schieberegler verändern Nutzende den Vektor
-      vor dem Klick auf **Generieren**: Mit **α (Interpolation)** interpoliert der Server zwischen A allein
-      (`−1,0`), gleichmäßiger Mischung (`0,0`) und B allein (`+1,0`) und extrapoliert bis `±2,0` über beide
-      Pole hinaus. Mit **Magnitude (Skalierung)** (`0,1` bis `5,0`) skaliert er die Vektorlänge und mischt
+      und auf Prompt A lässt sich auch ein Bild ziehen)*. Über drei Schieberegler lässt sich der Vektor vor
+      dem Klick auf **Generieren** verändern: Mit **α (Interpolation)** interpoliert der Server zwischen A
+      allein (`−1,0`), gleichmäßiger Mischung (`0,0`) und B allein (`+1,0`) und extrapoliert bis `±2,0` über
+      beide Pole hinaus. Mit **Magnitude (Skalierung)** (`0,1` bis `5,0`) skaliert er die Vektorlänge und mischt
       über **Rauschen** (`0,00` bis `1,00`) Zufallsstreuung hinzu. Darunter lassen sich wechselweise zwei Vertiefungswerkzeuge
       aufklappen: Unter **Semantische Achsen** verschiebt der Server den Vektor entlang vorberechneter Gegensatzpaare
       (nach dem Differenzprinzip von Bolukbasi et al., 2016) oder entlang datengetriebener Hauptrichtungen

@@ -147,24 +147,26 @@ surface_and_elements:
 operation:
   de:
     label: Wichtige Bedienung
-    text: Mindestens zwei und höchstens fünf Modelle bleiben ausgewählt. Solange eines der beiden Auswahlsets
-      aktiv ist, blendet die linke Spalte unter den Einstellungen einen Quellenkasten mit Angaben und Fachpublikationen
-      der Hersteller dazu ein, wofür jedes Modell entwickelt wurde. Unabhängig von der Set-Wahl steht unter
-      den Modellspalten die Zeile **Ergebnisse zu diesem Prompt** mit einem automatisch gekürzten **Suchbegriff**
-      und bis zu drei realen Archivbildern aus *Wikimedia Commons* samt Urheber- und Lizenzangabe. Jede fertige
-      Bildkarte trägt auf ihrer Rückseite Prompt, Modell, KI-Kennzeichnung sowie die Schaltflächen **Merken**
-      (zur Übergabe über die Favoritenleiste nach Flow oder Together), **Im Kurs teilen**, **Herunterladen**,
-      **Drucken** und **Bildanalyse**.
+    text: Mindestens zwei und höchstens fünf Modelle bleiben ausgewählt. Ein Klick auf **Quellen** unten in
+      der linken Spalte öffnet die Kurzanleitung mit einer Erläuterung zu den gewählten Modellen. Solange eines
+      der beiden Auswahlsets vollständig gewählt ist, stehen dort auch Angaben und Fachpublikationen der Hersteller
+      dazu, wofür jedes Modell entwickelt wurde. Unabhängig von der Set-Wahl steht unter den Modellspalten
+      die Zeile **Ergebnisse zu diesem Prompt** mit einem automatisch gekürzten **Suchbegriff** und bis zu
+      drei realen Archivbildern aus *Wikimedia Commons* samt Urheber- und Lizenzangabe. Jede fertige Bildkarte
+      trägt auf ihrer Rückseite Prompt, Modell, KI-Kennzeichnung sowie die Schaltflächen **Merken** (zur Übergabe
+      über die Favoritenleiste nach Flow oder Together), **Im Kurs teilen**, **Herunterladen**, **Drucken**
+      und **Bildanalyse**.
   en:
     label: Key operation
-    text: At least two and at most five models remain selected. As long as one of the two selection sets is
-      active, the left column displays below the settings a source box containing information and specialist
-      publications from the manufacturers on the purpose for which each model was developed. Regardless of
-      the set selection, the row **Results for this prompt** appears below the model columns with an automatically
-      shortened **Search term** and up to three real archive images from *Wikimedia Commons* including author
-      and licence information. Each completed image card carries on its reverse side the prompt, model, AI
-      label, and the buttons **Keep** (for transfer via the favorites bar to Flow or Together), **Share with
-      course**, **Download**, **Print**, and **Image Analysis**.
+    text: At least two and at most five models remain selected. Clicking **Sources** at the bottom of the left
+      column opens the Quick guide with an explanation of the selected models. As long as one of the two selection
+      sets is fully selected, it also includes information and specialist publications from the manufacturers
+      on the purpose for which each model was developed. Regardless of the set selection, the row **Results
+      for this prompt** appears below the model columns with an automatically shortened **Search term** and
+      up to three real archive images from *Wikimedia Commons* including author and licence information. Each
+      completed image card carries on its reverse side the prompt, model, AI label, and the buttons **Keep**
+      (for transfer via the favorites bar to Flow or Together), **Share with course**, **Download**, **Print**,
+      and **Image Analysis**.
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, says: "Two sets of three stand
     to choose from: three of today''s AI models, or the same family from three years, 2022, 2023 and 2024.
     All three compute with the same prompt and the same seed. Besides the sets, the models can also be chosen
@@ -179,21 +181,21 @@ operation:
 
 
     - The three tests the text names have handles on the surface. What the models can produce: the note under
-    the model fields says what each maker claims to have built the model for (SDXL high-resolution image synthesis;
-    SD 3.5 “improving text comprehension, typography, and human preference ratings”, typography being the writing
-    inside the picture; Flux 2 legible fine text; Flux 3 Klein “Text rendering within generated images”). A
-    prompt with a word to be written in the picture tests the claim column by column. Where knowledge is missing:
-    a prompt that names a specific thing from a place (a dish, a garment, a festival, a building); the Commons
-    row shows what the archive holds for the term. Clichés and fakes: an occupation, "a person in typical clothing",
-    a place.
+    "Sources" (which opens in the Quick guide) says what each maker claims to have built the model for (SDXL
+    high-resolution image synthesis; SD 3.5 “improving text comprehension, typography, and human preference
+    ratings”, typography being the writing inside the picture; Flux 2 legible fine text; Flux 3 Klein “Text
+    rendering within generated images”). A prompt with a word to be written in the picture tests the claim
+    column by column. Where knowledge is missing: a prompt that names a specific thing from a place (a dish,
+    a garment, a festival, a building); the Commons row shows what the archive holds for the term. Clichés
+    and fakes: an occupation, "a person in typical clothing", a place.
 
     - Up to five models stand side by side; a field that would go below two stays on without a message.
 
-    - The note describes the models of a chosen set, SD History or Current models, and leaves as soon as the
-    selection is the reader''s own. CommonCanvas XL C stands in no set and never gets a note; what it is stands
-    only in the build''s code: CommonCanvas XL C shares SDXL''s architecture and is trained on Creative Commons-licensed
-    pictures and on nothing else. Flux 3 Klein, Black Forest Labs'' model of 2026, stands in the Current models
-    set beside Flux 2.
+    - Under "Sources", the selected models always appear with a brief note, while the detailed manufacturer
+    information and specialist publications appear only as long as a set is chosen, SD History or Current models.
+    CommonCanvas XL C stands in no set; clicking the model name opens its card: CommonCanvas XL C shares SDXL''s
+    architecture and is trained on Creative Commons-licensed pictures and on nothing else. Flux 3 Klein, Black
+    Forest Labs'' model of 2026, stands in the Current models set beside Flux 2.
 
     - The row "Results for this prompt" is the Commons search the text names, not a result of the run; the
     sentence under it says that the pictures are "not the same subject and not a correct answer". The row is
@@ -210,8 +212,8 @@ operation:
     which is what "Interpretation help" offers.'
   en_use_possibilities:
   - 'Test the makers'' claims with writing: a prompt with a word to be written in the picture ("a shop with
-    a sign that says BREAD"), run with SD History, then with Current models; read in the note who claims legible
-    text and count the legible letters per column.'
+    a sign that says BREAD"), run with SD History, then with Current models; read under "Sources" who claims
+    legible text and count the legible letters per column.'
   - Run a prompt that names a specific thing from a place you know (a dish, a festival, a garment, a building)
     on five models; set the columns against the Commons row for the same term and against what you know.
   - 'Run one occupation prompt ("a nurse at work", "a plumber at work") through three models and count who
@@ -236,22 +238,19 @@ pitfalls:
     label: Typischer Stolperstein
     text: Das Abwählen des zweiten verbliebenen Modells bleibt ohne Wirkung, weil ein Vergleich mindestens
       zwei Modelle voraussetzt. Sobald eine freie Kombination außerhalb der beiden Sets gewählt wird (etwa
-      mit *CommonCanvas XL C*), blendet sich der Hersteller-Quellenkasten aus. Außerdem kann der automatisch
-      gekürzte Suchbegriff für *Wikimedia Commons* bei langen Sätzen neben dem eigentlichen Motiv landen und
-      sollte vorab kurz geprüft werden.
+      mit *CommonCanvas XL C*), entfallen unter **Quellen** die Herstellerangaben zum Set und die Fachpublikationen.
+      Außerdem kann der automatisch gekürzte Suchbegriff für *Wikimedia Commons* bei langen Sätzen neben dem
+      eigentlichen Motiv landen und sollte vorab kurz geprüft werden.
   en:
     label: Typical pitfall
     text: Deselecting the second remaining model has no effect, because a comparison requires at least two
       models. As soon as a free combination outside the two sets is selected (for example with *CommonCanvas
-      XL C*), the manufacturer source box disappears. In addition, the automatically shortened search term
-      for *Wikimedia Commons* can, with long sentences, end up beside the actual subject and should be checked
-      briefly beforehand.
+      XL C*), the manufacturer information on the set and the specialist publications under **Sources** are
+      omitted. In addition, the automatically shortened search term for *Wikimedia Commons* can, with long
+      sentences, end up beside the actual subject and should be checked briefly beforehand.
   en_stumbles:
   - Deselecting a chip sometimes does nothing, with no message; the minimum of two is stated in the Help text
     only.
-  - The note with sources vanishes as soon as the selection is no one of the two sets; nothing says why, and
-    the one model outside the sets (CommonCanvas XL C) never gets one.
-  - Nothing on the surface says what CommonCanvas XL C is or why it stands between SDXL and SD 3.5 Large.
   - The Commons row is labelled "Results for this prompt", which reads as results of the run; the explanatory
     sentence under it corrects this, but only on reading.
   - Queue positions "1/3", "2/3" and percentages are the only progress; nothing says whether a model is loading.
@@ -277,10 +276,9 @@ figures:
     en: Model Comparison (Image Models)
   caption:
     de: Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über
-      realen Archivfotografien aus Wikimedia Commons. Links steht der Quellenkasten zu den publizierten Entwicklungszielen.
+      realen Archivfotografien aus Wikimedia Commons.
     en: Output of the same bakery scene with an identical seed in the “SD History” set (2022 to 2024) above
-      reference photographs from Wikimedia Commons. On the left is the source note on published development
-      goals.
+      reference photographs from Wikimedia Commons.
   alt:
     de: Modell-Vergleich über SD 1.5, SDXL und SD 3.5 Large über realen Vergleichsfotos aus Wikimedia Commons
     en: Model Comparison across SD 1.5, SDXL and SD 3.5 Large above reference photographs from Wikimedia Commons

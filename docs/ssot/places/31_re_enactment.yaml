@@ -151,15 +151,16 @@ operation:
       sowie *VoxCPM2* für Sprache) manuell festgelegt werden. Bleibt das Feld offen, wählt der Server das Zielmodell
       automatisch anhand der Analyse. Nach einem Klick auf **Die Aufnahme durch die vier Stationen schicken**
       führt die Plattform die vier Modellschritte nacheinander aus: Unter (1) **Audio-Analyse** stufen die Audio-Analysemodelle
-      *CLAP-Music&Speech* (acht höchste Werte und letzter Platz) sowie *MuQ-MuLan* (fünf Spitzenwerte) die
-      Aufnahme gegen eine vorab geschriebene Liste von **46 englischen Stil-, Stimm- und Stimmungsbegriffen**
-      ein (menschliche Hörerinnen und Hörer trennen musikalische Traditionen rund anderthalbmal schärfer als
-      solche Modelle, vgl. Papaioannou et al., 2026). Unter (2) **Erkannte Wörter** überführt *HeartTranscriptor*
-      (auf *Whisper*-Basis, Radford et al., 2023) das Audiosignal in Text samt automatisch zugeordneter Sprache
-      und Übersetzung in die Oberflächensprache. Unter (3) **Erzeugter Songtext** formuliert ein Sprachmodell
-      daraus ohne Rückprüfung an der Tonaufnahme Stil-Schlagworte (**Stil:**) und einen Liedtext (`[Verse]`,
-      `[Chorus]`), den das vierte Modell links unter **Ausgabe** vertont (bei langem Halten wendet die Plattform
-      das Element auf die Rückseite **Produktion** mit Modell, Eingabe und Dauer).'
+      *CLAP-Music&Speech* (acht höchste Werte und letzter Platz) sowie *MuQ-MuLan* (fünf Spitzenwerte) die Aufnahme
+      gegen eine vorab geschriebene Liste von **46 englischen Stil-, Stimm- und Stimmungsbegriffen** ein (menschliche
+      Hörerinnen und Hörer trennen musikalische Traditionen rund anderthalbmal schärfer als solche Modelle,
+      vgl. Papaioannou et al., 2026). Unter (2) **Erkannte Wörter** überführt *HeartTranscriptor* (auf *Whisper*-Basis,
+      Radford et al., 2023) das Audiosignal in Text samt automatisch zugeordneter Sprache und Übersetzung in
+      die Oberflächensprache. Unter (3) **Erzeugter Songtext** formuliert ein Sprachmodell daraus ohne Rückprüfung
+      an der Tonaufnahme Stil-Schlagworte (**Stil:**) und einen Liedtext (`[Verse]`, `[Chorus]`), den das vierte
+      Modell links unter **Ausgabe** vertont (bei langem Halten wendet die Plattform das Element auf die Rückseite
+      **Produktion** mit Modell, Eingabe und Dauer). Danach kann unter **Wahl des Modells** ein anderes Modell
+      gewählt und derselbe Liedtext über das Start-Dreieck erneut vertont werden.'
   en:
     label: Key operation
     text: 'Under **Record something!**, up to **four minutes** can be recorded via the microphone (the re-enactment
@@ -167,9 +168,9 @@ operation:
       the compact music and sound models ends at two minutes), previewed beforehand, or discarded via the trash.
       Under **Choice of model**, one of the four target models (*HeartMuLa* for singing with lyrics, *SA3 Music*
       and *SA3 SFX* based on *Stable Audio 3* for instrumental music and sounds respectively, and *VoxCPM2*
-      for speech) can be set manually before starting. If the field remains open, the server automatically
-      selects the target model based on the analysis. After clicking **Send the recording through the four
-      stations**, the platform runs the four model stages in sequence: Under (1) **Audio analysis**, the audio analysis
+      for speech) can be set manually before starting. If the field remains open, the server automatically selects
+      the target model based on the analysis. After clicking **Send the recording through the four stations**,
+      the platform runs the four model stages in sequence: Under (1) **Audio analysis**, the audio analysis
       models *CLAP-Music&Speech* (eight highest values and last place) and *MuQ-MuLan* (five top values) classify
       the recording against a pre-written list of **46 English style, voice, and mood terms** (human listeners
       distinguish musical traditions about one and a half times more sharply than such models, cf. Papaioannou
@@ -178,7 +179,9 @@ operation:
       into the interface language. Under (3) **Generated lyrics**, a language model formulates from this, without
       cross-checking against the audio recording, style keywords (**style:**) and lyrics (`[Verse]`, `[Chorus]`),
       which the fourth model sets to music on the left under **Output** (when long-pressed, the platform turns
-      the element over to the back side **Production** with model, input, and duration).'
+      the element over to the back side **Production** with model, input, and duration). Afterwards, another
+      model can be selected under **Choice of model** and the same lyrics can be set to music again via the
+      start triangle.'
   en_help_guidance_md: 'The Help panel''s own text, which opens on arrival, is quoted in 1: it says that the
     page listens through the microphone, tries to recognise singing and speech, then sound situations and styles,
     and rebuilds them as a chain of translations with losses and artefacts, and what is learned. It should
@@ -214,9 +217,9 @@ pitfalls:
       download nor a favorite star is provided. When clearing or leaving the page, the server immediately deletes
       the recording and the re-enactment.
   en_stumbles:
-  - Once a run has been launched, the model chips stay locked until the recording is cleared with the trash
-    icon (`reset()`), whereas before launching they can still be switched freely (`cover_band.vue:84`). On
-    GPUs under 50 GB VRAM, the compact SA3 Music / SA3 SFX models cap output duration at two minutes (`parrot_service.py:1037–1040`).
+  - During a run, the model chips stay locked. After the run, another model can be selected; the start triangle
+    sends it the same lyrics without a new recording. On GPUs under 50 GB VRAM, the compact SA3 Music / SA3
+    SFX models cap output duration at two minutes (`parrot_service.py:1037–1040`).
   - '"Send the recording through the four stations" names four, but the Audio analysis column holds two models
     (CLAP and MuQ-MuLan), so there are five names on the page.'
   - The Cyrillic line of 170 letters overflows the column's width; the translation under it is the readable

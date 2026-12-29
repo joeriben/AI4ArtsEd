@@ -154,7 +154,7 @@ operation:
   de:
     label: Wichtige Bedienung
     text: Nach **Sweep starten** baut die Plattform rechts das Raster aller Kombinationen aus X und Y auf.
-      Über den Z-Regler blättern Nutzende durch die dritte Achse. Eine gesonderte Leiste **Läufe** führt die
+      Über den Z-Regler lässt sich die dritte Achse durchblättern. Eine gesonderte Leiste **Läufe** führt die
       Workbench nicht. Einzelne Zellen lassen sich unmittelbar auf ihrer Kartenrückseite oder in der Großansicht
       über das Stern-Symbol (**Merken**) in der Favoritenleiste sichern, **im Kurs teilen**, herunterladen,
       drucken und analysieren.
@@ -195,9 +195,9 @@ pitfalls:
   en_stumbles:
   - 'Five strategies preselected: the first press would compute 15 pictures; the number stands only in the
     button''s tooltip.'
-  - X, Y, Z and the formula block are the language of a parameter sweep; since 2026-11-08 the note box names
-    each axis as a parameter of the run and the marks composition, semantics and detail as an orientation by
-    noise level, and the Help text names the moment in the denoising at which the fusion acts as the subject
+  - X, Y, Z and the formula block are the language of a parameter sweep; the note under "Research References"
+    names each axis as a parameter of the run and the marks composition, semantics and detail as an orientation
+    by noise level, and the Help text names the moment in the denoising at which the fusion acts as the subject
     of the page.
   - α stands in Advanced settings as a number (20); with the formula on the screen a user can compute that
     Centered Fade with α=20 sets w_C to −19 and w_T5 to 20, but nothing says what α means here or how it relates

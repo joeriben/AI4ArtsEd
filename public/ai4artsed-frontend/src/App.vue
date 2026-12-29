@@ -145,14 +145,7 @@
               <div v-if="legalMenuOpen" class="header-menu legal-menu">
                 <button class="header-menu-option" @click="openImpressum">{{ $t('nav.impressum') }}</button>
                 <button class="header-menu-option" @click="openDatenschutz">{{ $t('nav.privacy') }}</button>
-                <template v-if="signedIn">
-                  <button
-                    v-for="page in ['welcome', 'news', 'license']"
-                    :key="page"
-                    class="header-menu-option"
-                    @click="openAbout(page)"
-                  >{{ $t(`docs.tabs.${page}`) }}</button>
-                </template>
+                <button v-if="signedIn" class="header-menu-option" @click="openLicense">{{ $t('docs.tabs.license') }}</button>
               </div>
             </div>
             <div v-if="signedIn" class="bg-dropdown" ref="bgDropdownRef">
@@ -495,10 +488,10 @@ function openDatenschutz() {
   legalMenuOpen.value = false
 }
 
-/** What the platform is, its news and its licence (views/DokumentationView.vue). */
-function openAbout(page: string) {
+/** The licence of the software (views/DokumentationView.vue). */
+function openLicense() {
   legalMenuOpen.value = false
-  void router.push({ path: '/dokumentation', query: { tab: page } })
+  void router.push('/dokumentation')
 }
 
 </script>

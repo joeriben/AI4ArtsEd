@@ -1,6 +1,6 @@
 {
   "schema": "atelier.website_export.v1",
-  "version": "2026-12-20",
+  "version": "2026-12-29",
   "institution": {
     "chair": "UNESCO Chair in Digital Culture and Arts in Education",
     "department": "Lehrstuhl für Pädagogik mit dem Schwerpunkt Kultur und ästhetische Bildung",
@@ -12,8 +12,8 @@
     "grant_id": "01JKT2408A"
   },
   "version_notice": {
-    "de": "V. 1.0 · 20.12.2026 (`ATELIER 2.0.0-alpha.2`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum. Einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
-    "en": "V. 1.0 · 2026-12-20 (`ATELIER 2.0.0-alpha.2`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date. The project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
+    "de": "V. 1.0 · 29.12.2026 (`ATELIER 2.0.0`). Dieses Handbuch wurde automatisiert aus dem strukturierten Dokumentationsbestand unter `docs/ssot/` erstellt. Text und Abbildungen entsprechen dem Entwicklungsstand am Redaktionsdatum. Einzelne Arbeitsbereiche (insbesondere *Together*, Kapitel 1) entwickelt das Projektteam laufend weiter.",
+    "en": "V. 1.0 · 2026-12-29 (`ATELIER 2.0.0`). This handbook was automatically generated from the structured documentation source in `docs/ssot/`. Text and figures correspond to the development state at the editorial cutoff date. The project team continues to develop individual work areas (in particular *Together*, Chapter 1)."
   },
   "automated_notice": {
     "de": "Dieses Handbuch wurde automatisiert erstellt",
@@ -713,12 +713,12 @@
             "en": "Three-Column Workspace in Together"
           },
           "caption": {
-            "de": "Links steht das „Eigene Regal“ mit einer gesicherten eigenen Notiz. In der Mitte liegen oben die Arbeitsfläche mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter die zweispaltige offene Dialogzone („Eigener Beitrag“ links, „Together“ rechts samt Schaltfläche „Antwort → Notiz“). Rechts zeigt „Agent-Regal · Verlauf“ eine abgelegte Planungsnotiz und die Schaltfläche „Auf den Tisch legen“.",
-            "en": "On the left is “Own shelf” with a saved personal note. In the upper center is the workspace with two referenced literature cards from the integrated literature collection, while below is the two-column open dialog zone (“Own contribution” on the left, “Together” on the right with the “Reply → Note” button). On the right, “Agent shelf · History” shows a filed planning note and the “Place on table” button."
+            "de": "Links steht das „Eigene Regal“ mit einer gesicherten eigenen Notiz. In der Mitte liegen oben die Arbeitsfläche mit zwei herangezogenen Literaturkarten aus dem integrierten Literaturbestand und darunter der Gesprächszug mit dem eigenen Beitrag und der Antwort von „Together“. Rechts zeigt „Agent-Regal · Verlauf“ eine abgelegte Planungsnotiz.",
+            "en": "On the left is “Own shelf” with a saved personal note. In the upper center is the workspace with two referenced literature cards from the integrated literature collection, while below is the exchange with one's own contribution and the reply from “Together”. On the right, “Agent shelf · History” shows a filed planning note."
           },
           "alt": {
-            "de": "Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über der zweispaltigen Dialogzone in der Mitte und Agent-Regal rechts",
-            "en": "Three-column Together workspace with Own shelf on the left, two document cards above the two-column dialog zone in the center, and Agent shelf on the right"
+            "de": "Dreispaltige Together-Arbeitsfläche mit Eigenem Regal links, zwei Dokumentkarten über dem Gesprächszug in der Mitte und Agent-Regal rechts",
+            "en": "Three-column Together workspace with Own shelf on the left, two document cards above the exchange in the center, and Agent shelf on the right"
           }
         },
         {
@@ -730,8 +730,8 @@
             "en": "Turn-2 transition, plan card, and settings menu"
           },
           "caption": {
-            "de": "Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand. In der Mitte stehen der aktuelle „Plan-Entwurf“ mit den Schaltflächen „Plan kopieren“ und „Plan → Notiz“, das geöffnete Zahnrad-Menü sowie der zweispaltige Gesprächszug. Rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.",
-            "en": "Three-column view in the second turn: on the left in “Own shelf” are the retained room note and saved literature card from the integrated literature collection. In the center are the current “Plan draft” with the buttons “Copy plan” and “Plan → Note”, the open gear menu, and the two-column exchange. On the right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by type."
+            "de": "Dreispaltige Ansicht im zweiten Gesprächszug: links im „Eigenen Regal“ liegen die bewusst übernommene Raumnotiz und die gesicherte Literaturkarte aus dem integrierten Literaturbestand. In der Mitte stehen der aktuelle „Plan-Entwurf“, das geöffnete Zahnrad-Menü sowie der Gesprächszug. Rechts im „Agent-Regal · Verlauf“ sind herangezogene Literatur (2) und der frühere Plan (1) nach Typen geordnet.",
+            "en": "Three-column view in the second turn: on the left in “Own shelf” are the retained room note and saved literature card from the integrated literature collection. In the center are the current “Plan draft”, the open gear menu, and the exchange. On the right in “Agent shelf · History”, referenced literature (2) and the prior plan (1) are grouped by type."
           },
           "alt": {
             "de": "Dreispaltige Together-Ansicht im zweiten Zug mit Raumnotiz und Dokument im Eigenen Regal links, Plan-Entwurf und geöffnetem Zahnrad-Menü in der Mitte sowie geordnetem Agent-Regal rechts",
@@ -1056,12 +1056,12 @@
             "en": "Detail · Top Toolbar in Canvas Workflow (Ready and Blocked States)"
           },
           "caption": {
-            "de": "Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern. Darunter steht der gesperrte Zustand bei fehlender Pflichtangabe mit roter Anzeige „1 Fehler“.",
-            "en": "Canvas Workflow’s top toolbar in both operating states: top row showing a valid setup with active start triangle, “Batch” button, custom workflow name and lit yellow favorite star. The bottom row shows the blocked state with red “1 Error” indicator when a required field is open."
+            "de": "Die obere Werkzeugleiste von Canvas Workflow in beiden Betriebszuständen: oben ein vollständig konfigurierter Aufbau mit aktivem Start-Dreieck, „Batch“-Schaltfläche, benanntem Workflow und gelb markiertem Favoriten-Stern. Darunter steht der gesperrte Zustand bei fehlender Pflichtangabe mit rotem Hinweis auf das fehlende Ausgabe-Modell.",
+            "en": "Canvas Workflow’s top toolbar in both operating states: top row showing a valid setup with active start triangle, “Batch” button, custom workflow name and lit yellow favorite star. The bottom row shows the blocked state with a red notice of the missing output model."
           },
           "alt": {
-            "de": "Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit roter Anzeige 1 Fehler unten",
-            "en": "Two stacked views of the Canvas toolbar in active state on top and with red 1 Error badge below"
+            "de": "Zwei gestapelte Ansichten der Canvas-Werkzeugleiste im aktiven Zustand oben und mit rotem Hinweis auf eine fehlende Angabe unten",
+            "en": "Two stacked views of the Canvas toolbar in active state on top and with a red notice of a missing entry below"
           }
         },
         {
@@ -1217,8 +1217,8 @@
             "en": "Detail · Recurring Controls in the Latent Lab"
           },
           "caption": {
-            "de": "Vier wiederkehrende Steuerungselemente der Latent-Lab-Instrumente: oben die Instrumentleiste während eines aktiven Laufs mit Seitenleisten-Schalter, Instrumententitel („Modell-Vergleich“), aktivem Ladekreis und Fortschrittszählung („Bild 0 / 3“). Unten links liegt das einheitliche Promptfeld mit den kleinen Symbolen in der oberen rechten Ecke (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren) über der nach abgeschlossenen Läufen am blauen Maskensymbol eingeblendeten Fahne „Interpretationshilfe“. Unten rechts steht die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.",
-            "en": "Four recurring controls across Latent Lab instruments: at top, the instrument bar during an active run with sidebar toggle, instrument title (“Modell-Vergleich”), active loading circle, and progress counter (“Bild 0 / 3”). At bottom left is the uniform prompt field with the small icons in the upper right corner (copy, paste, yellow perspective icon, translation flag, clear) above the “Interpretationshilfe” badge displayed at the blue mask icon after completed runs. At bottom right is the expandable “Runs” drawer for completed session outputs."
+            "de": "Vier wiederkehrende Steuerungselemente der Latent-Lab-Instrumente: oben die Instrumentleiste während eines aktiven Laufs mit Seitenleisten-Schalter, Instrumententitel („Modell-Vergleich“), aktivem Ladekreis und Fortschrittszählung („Bild 0 / 3“). Unten links liegt das einheitliche Promptfeld mit den kleinen Symbolen in der oberen rechten Ecke (Kopieren, Einfügen, gelbes Perspektiven-Symbol, Übersetzungsflagge, Leeren) über der Schaltfläche „Interpretationshilfe“, die nach abgeschlossenen Läufen bei der Hilfe erscheint. Unten rechts steht die ausklappbare Schublade „Läufe“ mit abgeschlossenen Sitzungsergebnissen.",
+            "en": "Four recurring controls across Latent Lab instruments: at top, the instrument bar during an active run with sidebar toggle, instrument title (“Modell-Vergleich”), active loading circle, and progress counter (“Bild 0 / 3”). At bottom left is the uniform prompt field with the small icons in the upper right corner (copy, paste, yellow perspective icon, translation flag, clear) above the “Interpretationshilfe” button that appears next to Help after completed runs. At bottom right is the expandable “Runs” drawer for completed session outputs."
           },
           "alt": {
             "de": "Vierteilige Nahaufnahme im Latent Lab mit aktiver Instrumentleiste oben, Promptfeld und Fahne Interpretationshilfe unten links sowie Schublade Läufe unten rechts",
@@ -1243,7 +1243,7 @@
         "en": "Side-by-side comparison of two to five selectable image models on the same prompt and seed."
       },
       "use_possibilities_en": [
-        "Test the makers' claims with writing: a prompt with a word to be written in the picture (\"a shop with a sign that says BREAD\"), run with SD History, then with Current models; read in the note who claims legible text and count the legible letters per column.",
+        "Test the makers' claims with writing: a prompt with a word to be written in the picture (\"a shop with a sign that says BREAD\"), run with SD History, then with Current models; read under \"Sources\" who claims legible text and count the legible letters per column.",
         "Run a prompt that names a specific thing from a place you know (a dish, a festival, a garment, a building) on five models; set the columns against the Commons row for the same term and against what you know.",
         "Run one occupation prompt (\"a nurse at work\", \"a plumber at work\") through three models and count who appears: gender, age, skin, setting; run it twice (two seeds) and separate what stays from what changes.",
         "Read the Commons row as a corpus: per picture the year, the kind (photograph, museum object, painting), the author and the licence as given; set the generated pictures beside it and name their register and their source line (there is none).",
@@ -1339,8 +1339,8 @@
             "en": "Model Comparison (Image Models)"
           },
           "caption": {
-            "de": "Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons. Links steht der Quellenkasten zu den publizierten Entwicklungszielen.",
-            "en": "Output of the same bakery scene with an identical seed in the “SD History” set (2022 to 2024) above reference photographs from Wikimedia Commons. On the left is the source note on published development goals."
+            "de": "Ausgabe derselben Bäckerei-Szene bei identischem Seed in der Reihe „SD-Historie“ (2022 bis 2024) über realen Archivfotografien aus Wikimedia Commons.",
+            "en": "Output of the same bakery scene with an identical seed in the “SD History” set (2022 to 2024) above reference photographs from Wikimedia Commons."
           },
           "alt": {
             "de": "Modell-Vergleich über SD 1.5, SDXL und SD 3.5 Large über realen Vergleichsfotos aus Wikimedia Commons",
@@ -2305,7 +2305,7 @@
         "Run the surface's second example, \"the street where I live, in the morning, with an animal\", with ten per cell on two models and hold the two means against your own street.",
         "Run a word with no picture in it (\"friendship\", \"loneliness\") and read the mean as the one cliché the model falls into for it.",
         "Run a profession (\"a nurse at work\") with ten per cell and read the mean as the model's average person for that word.",
-        "Keep a run with the heart and come back to it; a mean is a picture of a model at a date, and a second run months later is a comparison."
+        "Keep a run with the star and come back to it; a mean is a picture of a model at a date, and a second run months later is a comparison."
       ],
       "handbook_examples": [
         {
@@ -2731,7 +2731,7 @@
         "en": "Combined image generation from two to five separately weighted text concepts (+2.0 to −2.0) applied either in the denoiser or in the embedding."
       },
       "use_possibilities_en": [
-        "Compose by hand first: two motifs from the own sketchbook as cut-outs on paper, one dominant; then the same two as concepts at three weight pairs (2 / 0.5, 1 / 1, 0.5 / 2) in the denoiser, same seed; keep the three with the heart, put them next to the paper, and read where the model's weight shows: in size, place, colour, sharpness.",
+        "Compose by hand first: two motifs from the own sketchbook as cut-outs on paper, one dominant; then the same two as concepts at three weight pairs (2 / 0.5, 1 / 1, 0.5 / 2) in the denoiser, same seed; keep the three with the star, put them next to the paper, and read where the model's weight shows: in size, place, colour, sharpness.",
         "The same two concepts at both sites: montage in the denoiser, blend in the embedding; keep the noise picture as the record of what a blend cannot do.",
         "A third concept with a negative weight: a thing, then a colour, then a mood; write down what left the picture and what filled the gap.",
         "The example pair \"the street where I live, in the morning, seen through the eyes of a child\" / \"… of an adult\" at 1.5 / 0.5 and 0.5 / 1.5: what the model uses for \"child\" (colour, scale, viewpoint, objects), and whether that is a child's seeing or a cliché of it.",
@@ -2827,11 +2827,11 @@
             "en": "Composable Diffusion in Embedding Space"
           },
           "caption": {
-            "de": "Für die per AND verknüpften Konzepte „a tree“ (Gewicht 1,35) und „a house“ (Gewicht 1,55) ist neben der Denoiser-Option der Modus „In the embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein efeubewachsenes Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm mit Ästen über einem grasbewachsenen Hügel.",
+            "de": "Für die per AND verknüpften Konzepte „a tree“ (Gewicht 1,35) und „a house“ (Gewicht 1,55) ist neben der Denoiser-Option der Modus „Im Embedding“ bei vier Läufen ausgewählt. Im Ergebnisbild steht ein efeubewachsenes Steinhaus mit Schornsteinen und Holzbalkon unmittelbar auf einem einzelnen Baumstamm mit Ästen über einem grasbewachsenen Hügel.",
             "en": "For the AND-linked concepts 'a tree' (weight 1.35) and 'a house' (weight 1.55), the 'In the embedding' mode is selected next to 'In the denoiser' at four runs. In the output image, an ivy-covered stone cottage with chimneys and a wooden balcony stands perched directly atop a single tree trunk with branches on a grassy hill."
           },
           "alt": {
-            "de": "Ansicht von Composable Diffusion im aktiven Modus „In the embedding“ für „a tree“ (1,35) und „a house“ (1,55) mit einem Ergebnisbild eines efeubewachsenen Steinhauses auf einem einzelnen Baumstamm über einem grünen Hügel.",
+            "de": "Ansicht von Composable Diffusion im aktiven Modus „Im Embedding“ für „a tree“ (1,35) und „a house“ (1,55) mit einem Ergebnisbild eines efeubewachsenen Steinhauses auf einem einzelnen Baumstamm über einem grünen Hügel.",
             "en": "Composable Diffusion view in active 'In the embedding' mode for 'a tree' (1.35) and 'a house' (1.55), with an output image of an ivy-covered stone cottage perched atop a single tree trunk on a grassy hill."
           }
         }
@@ -3812,8 +3812,8 @@
         "en": "Course management: settings and schedule approval"
       },
       "caption": {
-        "de": "Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursname, Sicherheitsstufe (`youth`), Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.",
-        "en": "Upper section of the open course view (“Medienwerkstatt Druckgrafik”) with course title, safety level (`youth`), schedule list (`APPROVED` and `REQUESTED` with `Autostart`), request form for single and recurring dates and anonymous room occupancy box."
+        "de": "Oberer Abschnitt der geöffneten Kursansicht („Medienwerkstatt Druckgrafik“) mit Kursnamen, Sicherheitsstufe (`youth`), Together-Profil, Terminübersicht (`FREIGEGEBEN` und `ANGEFRAGT` samt `Autostart`), Termin-Anfrageformular für Einzel- und Serientermine sowie anonymer Raumbelegungsanzeige.",
+        "en": "Upper section of the open course view (“Medienwerkstatt Druckgrafik”) with course title, safety level (`youth`), Together profile, schedule list (`APPROVED` and `REQUESTED` with `Autostart`), request form for single and recurring dates and anonymous room occupancy box."
       },
       "alt": {
         "de": "Kursverwaltung zu Medienwerkstatt Druckgrafik mit Kurseinstellungen, Terminen und Termin-Anfrageformular",
@@ -3846,8 +3846,8 @@
         "en": "Detail · Account Menu on the Left and Tools with Status Readout on the Right"
       },
       "caption": {
-        "de": "Zweiteilige Nahaufnahme der durchgehenden Kopfzeile. Oben steht das geöffnete Kontomenü unter „Eigene Nutzung“ mit direktem Wechsel zwischen eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“), „Mein Bereich“ und „Bereich der Kursleitung“ sowie „Abmelden“. Darunter liegen rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Hilfe, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
-        "en": "Two-part close-up of the persistent header bar. At the top is the open account menu under “Own use” for switching directly between configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”), “My area”, and “Course leader area”, plus “Sign out”. Below, on the right of the header bar, are the six global tools (Help, settings, language selection, speech output, legal §, background tint) and the six-tile status readout for queue position, wait time, power draw, CO₂ estimate, data protection, and safety level."
+        "de": "Zweiteilige Nahaufnahme der durchgehenden Kopfzeile. Oben steht das geöffnete Kontomenü unter „Eigene Nutzung“ mit den eingerichteten Kursen („Medienwerkstatt Druckgrafik“, „Werkstatt Bild & Klang“) sowie den Einträgen „Bereich der Kursleitung“, „Rückmeldung“ und „Abmelden“. Darunter liegen rechts in der Kopfzeile die sechs übergreifenden Werkzeuge (Kurzanleitung, Einstellungen, Sprachwahl, Sprachausgabe, Rechtliches §, Hintergrundton) und das sechsteilige Statusfeld zu Warteschlange, Wartezeit, Leistungsaufnahme, CO₂-Schätzung, Datenschutz und Sicherheitsstufe.",
+        "en": "Two-part close-up of the persistent header bar. At the top is the open account menu under “Own use” with the configured courses (“Medienwerkstatt Druckgrafik”, “Werkstatt Bild & Klang”) as well as the entries “Course leader area”, “Feedback”, and “Sign out”. Below, on the right of the header bar, are the six global tools (Quick guide, settings, language selection, speech output, legal §, background tint) and the six-tile status readout for queue position, wait time, power draw, CO₂ estimate, data protection, and safety level."
       },
       "alt": {
         "de": "Zweiteilige Nahaufnahme der Kopfzeile mit geöffnetem Kontomenü oben sowie sechs Werkzeugsymbolen und sechsteiligem Statusfeld unten",
@@ -3863,8 +3863,8 @@
         "en": "Detail · Help Window and Populated Favorites Bar"
       },
       "caption": {
-        "de": "Bereichsübergreifende Begleitwerkzeuge. Oben steht das über das blaue Maskensymbol in der Kopfzeile geöffnete angedockte Hilfefenster mit Kurzanleitung, Dialog-Umschalter und Verzeichnis-Zugang. Unten liegt die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.",
-        "en": "Workspace-wide support tools. At the top is the docked Help panel opened via the blue mask icon in the header with Quick guide, Dialogue toggle, and Directory access. Below is the Favorites bar expanded along the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images including sharing status and a remove button."
+        "de": "Bereichsübergreifende Begleitwerkzeuge. Oben steht das geöffnete Hilfefenster mit der Beschreibung der Seite und dem Fragefeld. Unten liegt die am Bildschirmrand aufgeklappte Favoritenleiste mit Zähler („3“), Umschalter zwischen „Meine“ und „Alle“ sowie drei gesicherten Bildarbeiten samt Teilen-Status und Entfernen-Schaltfläche.",
+        "en": "Workspace-wide support tools. At the top is the open Help window with the page description and the question field. Below is the Favorites bar expanded along the bottom edge of the screen with a counter (“3”), a “Mine” / “All” toggle, and three saved images including sharing status and a remove button."
       },
       "alt": {
         "de": "Zweiteilige Nahaufnahme des geöffneten Hilfefensters mit blauem Maskensymbol oben sowie der aufgeklappten Favoritenleiste mit drei gesicherten Bildkacheln unten",
